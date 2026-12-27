@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <vector>
+#include <cstdint>
 
 // ==========================================
 // 核心枚举类型 (Enums)
@@ -14,6 +15,48 @@ enum class CardType {
     POWER,    // 能力牌
     STATUS,   // 状态牌
     CURSE     // 诅咒牌
+};
+
+enum class CardColor : uint8_t {
+    RED = 0,        // 铁甲战士
+    GREEN = 1,      // 静默猎手
+    BLUE = 2,       // 故障机器人
+    PURPLE = 3,     // 观者
+    COLORLESS = 4,  // 无色（含状态牌）
+    CURSE = 5       // 诅咒
+};
+
+enum class ContentPool : uint8_t {
+    SHARED = 0,
+    RED = 1,
+    GREEN = 2,
+    BLUE = 3,
+    PURPLE = 4
+};
+
+enum class CardRarity : uint8_t {
+    BASIC = 0,
+    COMMON = 1,
+    UNCOMMON = 2,
+    RARE = 3,
+    SPECIAL = 4,
+    CURSE = 5
+};
+
+enum class RelicRarity : uint8_t {
+    STARTER = 0,
+    COMMON = 1,
+    UNCOMMON = 2,
+    RARE = 3,
+    SHOP = 4,
+    BOSS = 5,
+    EVENT = 6
+};
+
+enum class PotionRarity : uint8_t {
+    COMMON = 0,
+    UNCOMMON = 1,
+    RARE = 2
 };
 
 // 卡牌目标类型

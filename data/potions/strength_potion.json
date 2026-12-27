@@ -1,0 +1,11 @@
+{
+  "num_id": 1,
+  "id": "STRENGTH_POTION",
+  "name": "strength_potion",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": {
+    "strength": 2
+  }
+}

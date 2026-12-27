@@ -1,0 +1,33 @@
+{
+  "schema_hash": "0x719A074FE2ED6E05",
+  "cards": {
+    "STRIKE": 1,
+    "DEFEND": 2,
+    "BASH": 3,
+    "WHIRLWIND": 4,
+    "DEADLY_POISON": 5,
+    "SHURIKEN": 6
+  },
+  "powers": {
+    "VULNERABLE": 1,
+    "POISON": 2,
+    "STRENGTH": 3,
+    "AGILITY": 4
+  },
+  "relics": {
+    "CUSTOM_VAJRA": 1,
+    "CHEMICAL_X": 2,
+    "TORII": 3,
+    "TUNGSTEN_ROD": 4,
+    "RUNIC_DOME": 5
+  },
+  "potions": {
+    "STRENGTH_POTION": 1
+  },
+  "monsters": {
+    "JAW_WORM": 1
+  },
+  "characters": {
+    "IRONCLAD": 1
+  }
+}

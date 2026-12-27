@@ -1,0 +1,16 @@
+{
+  "num_id": 5,
+  "id": "DEADLY_POISON",
+  "name": "Deadly Poison",
+  "color": "GREEN",
+  "rarity": "COMMON",
+  "type": "SKILL",
+  "target": "ENEMY",
+  "base": {
+    "cost": 1,
+    "magic": 5
+  },
+  "upgraded": {
+    "magic": 7
+  }
+}

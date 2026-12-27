@@ -1,0 +1,18 @@
+{
+  "num_id": 3,
+  "id": "BASH",
+  "name": "Bash",
+  "color": "RED",
+  "rarity": "BASIC",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": {
+    "cost": 2,
+    "damage": 8,
+    "magic": 2
+  },
+  "upgraded": {
+    "damage": 10,
+    "magic": 3
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "num_id": 2,
+  "id": "DEFEND",
+  "name": "Defend",
+  "color": "RED",
+  "rarity": "BASIC",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": {
+    "cost": 1,
+    "block": 5
+  },
+  "upgraded": {
+    "block": 8
+  }
+}

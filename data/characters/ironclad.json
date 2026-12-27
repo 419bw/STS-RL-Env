@@ -1,0 +1,15 @@
+{
+  "num_id": 1,
+  "id": "IRONCLAD",
+  "name": "Ironclad",
+  "color": "RED",
+  "starting_hp": 80,
+  "starting_gold": 99,
+  "max_energy": 3,
+  "cards_per_turn": 5,
+  "starting_deck": [
+    "STRIKE", "STRIKE", "STRIKE", "STRIKE", "STRIKE",
+    "DEFEND", "DEFEND", "DEFEND", "DEFEND",
+    "BASH"
+  ]
+}

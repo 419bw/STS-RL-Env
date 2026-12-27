@@ -1,0 +1,9 @@
+{
+  "num_id": 1,
+  "id": "VULNERABLE",
+  "name": "易伤",
+  "type": "DEBUFF",
+  "params": {
+    "multiplier": 1.5
+  }
+}

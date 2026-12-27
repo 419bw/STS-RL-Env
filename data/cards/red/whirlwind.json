@@ -1,0 +1,16 @@
+{
+  "num_id": 4,
+  "id": "WHIRLWIND",
+  "name": "Whirlwind",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ALL_ENEMY",
+  "base": {
+    "cost": -1,
+    "damage": 5
+  },
+  "upgraded": {
+    "damage": 8
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "num_id": 2,
+  "id": "CHEMICAL_X",
+  "name": "化学物X",
+  "rarity": "SHOP",
+  "pool": "SHARED",
+  "params": {
+    "bonus_energy": 2
+  }
+}

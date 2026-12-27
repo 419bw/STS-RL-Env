@@ -1,0 +1,17 @@
+{
+  "num_id": 1,
+  "id": "STRIKE",
+  "name": "Strike",
+  "color": "RED",
+  "rarity": "BASIC",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": {
+    "cost": 1,
+    "damage": 6,
+    "flags": ["STRIKE"]
+  },
+  "upgraded": {
+    "damage": 9
+  }
+}

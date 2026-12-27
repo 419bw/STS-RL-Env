@@ -1,0 +1,10 @@
+{
+  "num_id": 4,
+  "id": "TUNGSTEN_ROD",
+  "name": "钨合金棍",
+  "rarity": "RARE",
+  "pool": "SHARED",
+  "params": {
+    "hp_loss_reduction": 1
+  }
+}

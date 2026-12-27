@@ -1,0 +1,18 @@
+{
+  "shop_card_common_price": [45, 55],
+  "shop_card_uncommon_price": [68, 82],
+  "shop_card_rare_price": [135, 165],
+  "shop_relic_common_price": [143, 157],
+  "shop_relic_uncommon_price": [238, 262],
+  "shop_relic_rare_price": [285, 315],
+  "shop_potion_common_price": 50,
+  "shop_potion_uncommon_price": 75,
+  "shop_potion_rare_price": 100,
+  "shop_sale_discount": 0.5,
+  "card_removal_base_cost": 75,
+  "card_removal_step": 25,
+  "rest_heal_fraction": 0.3,
+  "rare_card_offset_init": -5,
+  "potion_chance_init": 40,
+  "potion_chance_step": 10
+}

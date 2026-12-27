@@ -1,0 +1,11 @@
+{
+  "num_id": 3,
+  "id": "TORII",
+  "name": "鸟居",
+  "rarity": "RARE",
+  "pool": "SHARED",
+  "params": {
+    "max_hp_loss": 5,
+    "override_hp_loss": 1
+  }
+}

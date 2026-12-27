@@ -64,8 +64,12 @@ set(INTENT_SOURCES
     src/intent/brains/JawWormBrain.cpp
 )
 
+file(GLOB_RECURSE CARD_IMPL_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_SOURCE_DIR}/src/card/*/*.cpp
+)
 set(CARD_SOURCES
-    src/card/Cards.cpp
+    ${CARD_IMPL_SOURCES}
+    src/generated/CardFactory.gen.cpp
 )
 
 set(RELIC_SOURCES
@@ -231,7 +235,7 @@ set(ENGINE_SOURCES
     src/intent/RandomBrain.cpp
     src/intent/AdaptiveBrain.cpp
     src/intent/brains/JawWormBrain.cpp
-    src/card/Cards.cpp
+    ${CARD_SOURCES}
     src/relic/Relics.cpp
     src/relic/AbstractRelic.cpp
     src/gamestate/GameState.cpp
@@ -264,6 +268,20 @@ target_include_directories(STS_Tests PRIVATE
     ${CMAKE_SOURCE_DIR}
     ${CATCH2_INCLUDE_DIR}
 )
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_FOUND)
+    add_custom_target(gen_data
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/gen_data.py
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        COMMENT "Regenerating src/generated/ from data/*.json"
+    )
+    add_custom_target(check_data ALL
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/gen_data.py --check
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        COMMENT "Checking src/generated/ matches data/*.json"
+    )
+endif()
 
 include(CTest)
 add_test(NAME STS_Tests COMMAND STS_Tests)

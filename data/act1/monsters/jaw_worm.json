@@ -1,0 +1,16 @@
+{
+  "num_id": 1,
+  "id": "JAW_WORM",
+  "name": "Jaw Worm",
+  "hp": {
+    "asc0": [40, 44],
+    "asc7": [42, 46]
+  },
+  "moves": {
+    "chomp_dmg": { "asc0": 11, "asc2": 12 },
+    "thrash_dmg": { "asc0": 7 },
+    "thrash_blk": { "asc0": 5 },
+    "bellow_str": { "asc0": 3, "asc2": 4, "asc17": 5 },
+    "bellow_blk": { "asc0": 6, "asc17": 9 }
+  }
+}

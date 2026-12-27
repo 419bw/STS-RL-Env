@@ -1,0 +1,7 @@
+{
+  "max_potion_slots": { "asc0": 3, "asc11": 2 },
+  "starting_hp_penalty_pct": { "asc0": 0.0, "asc14": 0.0 },
+  "max_hp_penalty": { "asc0": 0, "asc14": 5 },
+  "starting_damage_pct": { "asc0": 0.0, "asc6": 0.1 },
+  "shop_price_mult": { "asc0": 1.0, "asc16": 1.1 }
+}
