@@ -106,7 +106,7 @@ TEST_CASE("Vulnerable stacking and justApplied protection", "[vulnerable][unit]"
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             player, monster, std::make_shared<VulnerablePower>(3)));
         engine.actionManager.executeUntilBlocked(engine, flow);
-        REQUIRE(monster->getPower("易伤")->getAmount() == 5);
+        REQUIRE(monster->getPower(PowerId::VULNERABLE)->getAmount() == 5);
     }
 
     SECTION("player apply has no protection") {
@@ -114,7 +114,7 @@ TEST_CASE("Vulnerable stacking and justApplied protection", "[vulnerable][unit]"
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             player, monster, std::make_shared<VulnerablePower>(2)));
         engine.actionManager.executeUntilBlocked(engine, flow);
-        REQUIRE(!monster->getPower("易伤")->isJustApplied());
+        REQUIRE(!monster->getPower(PowerId::VULNERABLE)->isJustApplied());
     }
 
     SECTION("monster apply during enemy turn is protected") {
@@ -122,7 +122,7 @@ TEST_CASE("Vulnerable stacking and justApplied protection", "[vulnerable][unit]"
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             monster, player, std::make_shared<VulnerablePower>(2)));
         engine.actionManager.executeUntilBlocked(engine, flow);
-        REQUIRE(player->getPower("易伤")->isJustApplied());
+        REQUIRE(player->getPower(PowerId::VULNERABLE)->isJustApplied());
     }
 }
 

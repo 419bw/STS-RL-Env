@@ -10,6 +10,7 @@
 #include "src/action/Actions.h"
 #include "src/action/PlayerActions.h"
 #include "src/rules/BasicRules.h"
+#include "src/generated/DataSchema.gen.h"
 
 static void runToPhase(GameEngine& engine, CombatFlow& flow, BattlePhase target, int maxTicks = 50) {
     for (int i = 0; i < maxTicks && flow.getCurrentPhase() != target; ++i) {
@@ -24,7 +25,7 @@ TEST_CASE("CombatFlow visits all phases and ends on player death via endTurn", "
     GameEngine engine;
     engine.startNewRun(42);
     for (int i = 0; i < 5; ++i) {
-        engine.runState->masterDeck.push_back(std::make_shared<StrikeCard>());
+        engine.runState->masterDeck.push_back(createCard(CardId::STRIKE));
     }
     engine.startCombat(std::make_shared<JawWorm>(0));
     engine.combatState->enableLogging = false;
@@ -74,7 +75,7 @@ TEST_CASE("Mid-combat death does not overwrite BATTLE_END", "[combatflow][regres
     GameEngine engine;
     engine.startNewRun(42);
     engine.runState->player->current_hp = 5;
-    engine.runState->masterDeck.push_back(std::make_shared<StrikeCard>());
+    engine.runState->masterDeck.push_back(createCard(CardId::STRIKE));
 
     auto monster = std::make_shared<JawWorm>(0);
     monster->setBrain(std::make_shared<FixedBrain>(std::vector<Intent>{
@@ -211,7 +212,7 @@ TEST_CASE("PlayerActions::playCard rejects invalid target with zero side effects
     CombatFlow flow;
     runToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
 
-    auto strike = std::make_shared<StrikeCard>();
+    auto strike = createCard(CardId::STRIKE);
     engine.combatState->hand.push_back(strike);
 
     int onCardPlayingCount = 0;
@@ -241,4 +242,47 @@ TEST_CASE("PlayerActions::playCard rejects invalid target with zero side effects
     REQUIRE(engine.combatState->hand.size() == handBefore);
     REQUIRE(engine.combatState->limbo.size() == limboBefore);
     REQUIRE(onCardPlayingCount == 0);
+}
+
+TEST_CASE("createCard factory, upgrade, clone, and CombatState cleanup", "[data][regression]") {
+    STATIC_REQUIRE(kDataSchemaHash != 0ULL);
+
+    auto bash = createCard(CardId::BASH);
+    REQUIRE(bash->color == CardColor::RED);
+    REQUIRE(bash->cost == 2);
+    REQUIRE(bash->stats().damage == 8);
+    REQUIRE(bash->stats().magic == 2);
+
+    bash->upgrade();
+    auto bashCopy = bash->clone();
+    REQUIRE(bashCopy->upgraded == true);
+    REQUIRE(bashCopy->upgradeCount == 1);
+    REQUIRE(bashCopy->stats().damage == 10);
+    REQUIRE(bashCopy->stats().magic == 3);
+
+    auto ww = createCard(CardId::WHIRLWIND);
+    REQUIRE(ww->cost == -1);
+    REQUIRE(ww->targetType == CardTarget::ALL_ENEMY);
+
+    GameEngine engine;
+    engine.startNewRun(42);
+    auto monster = std::make_shared<JawWorm>(0);
+    engine.startCombat(monster);
+    engine.combatState->enableLogging = false;
+    BasicRules::registerRules(engine);
+
+    CombatFlow flow;
+    runToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+    engine.combatState->hand.push_back(bashCopy);
+    REQUIRE(PlayerActions::playCard(engine, flow, bashCopy, monster) == true);
+    REQUIRE(monster->getPower(PowerId::VULNERABLE) != nullptr);
+    REQUIRE(monster->getPower(PowerId::VULNERABLE)->getAmount() == 3);
+
+    engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+        engine.combatState->player, engine.combatState->player, std::make_shared<StrengthPower>(2)));
+    engine.actionManager.executeUntilBlocked(engine, flow);
+    REQUIRE(engine.combatState->player->getPowerCount() == 1);
+
+    engine.combatState->cleanup(engine);
+    REQUIRE(engine.combatState->player->getPowerCount() == 0);
 }

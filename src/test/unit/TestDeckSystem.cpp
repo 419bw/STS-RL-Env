@@ -18,9 +18,9 @@ static GameEngine createTestEngine() {
 
 TEST_CASE("DrawCardsAction draws correct number of cards", "[deck][unit]") {
     GameEngine engine = createTestEngine();
-    engine.combatState->drawPile.push_back(std::make_shared<StrikeCard>());
-    engine.combatState->drawPile.push_back(std::make_shared<StrikeCard>());
-    engine.combatState->drawPile.push_back(std::make_shared<StrikeCard>());
+    engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
+    engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
+    engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
 
     CombatFlow flow;
     engine.actionManager.addAction(std::make_unique<DrawCardsAction>(3));
@@ -34,7 +34,7 @@ TEST_CASE("Shuffle discard into draw pile", "[deck][unit]") {
     GameEngine engine = createTestEngine();
 
     for (int i = 0; i < 5; ++i) {
-        engine.combatState->discardPile.push_back(std::make_shared<StrikeCard>());
+        engine.combatState->discardPile.push_back(createCard(CardId::STRIKE));
     }
 
     CombatFlow flow;
@@ -49,10 +49,10 @@ TEST_CASE("Draw more than available triggers shuffle", "[deck][unit]") {
     GameEngine engine = createTestEngine();
 
     for (int i = 0; i < 3; ++i) {
-        engine.combatState->drawPile.push_back(std::make_shared<StrikeCard>());
+        engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
     }
     for (int i = 0; i < 5; ++i) {
-        engine.combatState->discardPile.push_back(std::make_shared<StrikeCard>());
+        engine.combatState->discardPile.push_back(createCard(CardId::STRIKE));
     }
 
     CombatFlow flow;
@@ -74,8 +74,8 @@ TEST_CASE("Draw from empty piles does not crash", "[deck][unit]") {
 
 TEST_CASE("DiscardHandAction empties hand", "[deck][unit]") {
     GameEngine engine = createTestEngine();
-    engine.combatState->hand.push_back(std::make_shared<StrikeCard>());
-    engine.combatState->hand.push_back(std::make_shared<StrikeCard>());
+    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
+    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
 
     CombatFlow flow;
     engine.actionManager.addAction(std::make_unique<DiscardHandAction>());
@@ -89,10 +89,10 @@ TEST_CASE("Hand cap prevents drawing more than 10", "[deck][unit]") {
     GameEngine engine = createTestEngine();
 
     for (int i = 0; i < 8; ++i) {
-        engine.combatState->hand.push_back(std::make_shared<StrikeCard>());
+        engine.combatState->hand.push_back(createCard(CardId::STRIKE));
     }
     for (int i = 0; i < 10; ++i) {
-        engine.combatState->drawPile.push_back(std::make_shared<StrikeCard>());
+        engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
     }
 
     CombatFlow flow;

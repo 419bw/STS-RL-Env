@@ -9,6 +9,7 @@
 #include "src/power/Powers.h"
 #include "src/flow/CombatFlow.h"
 #include "src/rules/BasicRules.h"
+#include "src/generated/MonsterData.gen.h"
 
 static GameEngine createTestEngine(int playerHp = 100) {
     GameEngine engine;
@@ -140,12 +141,22 @@ TEST_CASE("Monster rollIntent without brain keeps default intent", "[monster][un
 }
 
 TEST_CASE("JawWorm ascension HP scaling", "[monster][jawworm][unit]") {
-    struct Case { int asc; int expectedHp; };
-    auto tc = GENERATE(Case{0, 42}, Case{7, 44}, Case{17, 44});
+    struct Case { int asc; int expectedMin; int expectedMax; int expectedDefaultHp; };
+    auto tc = GENERATE(
+        Case{0, 40, 44, 42},
+        Case{6, 40, 44, 42},
+        Case{7, 42, 46, 44},
+        Case{17, 42, 46, 44},
+        Case{20, 42, 46, 44}
+    );
+
+    const MonsterDef& def = getMonsterDef(MonsterId::JAW_WORM);
+    REQUIRE(def.hpMin[tc.asc] == tc.expectedMin);
+    REQUIRE(def.hpMax[tc.asc] == tc.expectedMax);
 
     JawWorm worm(tc.asc);
-    REQUIRE(worm.max_hp == tc.expectedHp);
-    REQUIRE(worm.current_hp == tc.expectedHp);
+    REQUIRE(worm.max_hp == tc.expectedDefaultHp);
+    REQUIRE(worm.current_hp == tc.expectedDefaultHp);
 }
 
 TEST_CASE("JawWorm first move is Chomp and Bellow grants block and strength", "[monster][jawworm][unit]") {
@@ -171,8 +182,8 @@ TEST_CASE("JawWorm first move is Chomp and Bellow grants block and strength", "[
     engine.actionManager.executeUntilBlocked(engine, flow);
 
     REQUIRE(worm->block == 6);
-    REQUIRE(worm->getPower("力量") != nullptr);
-    REQUIRE(worm->getPower("力量")->getAmount() == 3);
+    REQUIRE(worm->getPower(PowerId::STRENGTH) != nullptr);
+    REQUIRE(worm->getPower(PowerId::STRENGTH)->getAmount() == 3);
 }
 
 TEST_CASE("IntentBrain move history tracks lastMove and lastTwoMoves", "[monster][brain][unit]") {

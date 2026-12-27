@@ -43,12 +43,12 @@ static void setupIdenticalEngines(GameEngine& engine1, GameEngine& engine2, unsi
     engine2.startNewRun(seed);
 
     for (int i = 0; i < 5; ++i) {
-        engine1.runState->masterDeck.push_back(std::make_shared<StrikeCard>());
-        engine2.runState->masterDeck.push_back(std::make_shared<StrikeCard>());
+        engine1.runState->masterDeck.push_back(createCard(CardId::STRIKE));
+        engine2.runState->masterDeck.push_back(createCard(CardId::STRIKE));
     }
     for (int i = 0; i < 3; ++i) {
-        engine1.runState->masterDeck.push_back(std::make_shared<DeadlyPoisonCard>());
-        engine2.runState->masterDeck.push_back(std::make_shared<DeadlyPoisonCard>());
+        engine1.runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
+        engine2.runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
     }
 
     engine1.startCombat(std::make_shared<JawWorm>(0));
@@ -112,12 +112,12 @@ TEST_CASE("Different seeds produce different combat states", "[determinism][unit
     engine2.startNewRun(1337);
 
     for (int i = 0; i < 10; ++i) {
-        engine1.runState->masterDeck.push_back(std::make_shared<StrikeCard>());
-        engine2.runState->masterDeck.push_back(std::make_shared<StrikeCard>());
+        engine1.runState->masterDeck.push_back(createCard(CardId::STRIKE));
+        engine2.runState->masterDeck.push_back(createCard(CardId::STRIKE));
     }
     for (int i = 0; i < 5; ++i) {
-        engine1.runState->masterDeck.push_back(std::make_shared<DeadlyPoisonCard>());
-        engine2.runState->masterDeck.push_back(std::make_shared<DeadlyPoisonCard>());
+        engine1.runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
+        engine2.runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
     }
 
     engine1.startCombat(std::make_shared<JawWorm>(0));
@@ -143,8 +143,8 @@ TEST_CASE("Multiple engine resets maintain determinism", "[determinism][unit]") 
         engine2.startNewRun(seed);
 
         for (int i = 0; i < 5; ++i) {
-            engine1.runState->masterDeck.push_back(std::make_shared<StrikeCard>());
-            engine2.runState->masterDeck.push_back(std::make_shared<StrikeCard>());
+            engine1.runState->masterDeck.push_back(createCard(CardId::STRIKE));
+            engine2.runState->masterDeck.push_back(createCard(CardId::STRIKE));
         }
 
         engine1.startCombat(std::make_shared<JawWorm>(0));
@@ -191,7 +191,7 @@ TEST_CASE("Combat RNG is isolated from RunState RNG", "[determinism][unit]") {
     // 引擎 A：正常创建战斗，推进战斗内 tick
     GameEngine engineA;
     engineA.startNewRun(42);
-    for (int i = 0; i < 5; ++i) engineA.runState->masterDeck.push_back(std::make_shared<StrikeCard>());
+    for (int i = 0; i < 5; ++i) engineA.runState->masterDeck.push_back(createCard(CardId::STRIKE));
     engineA.startCombat(std::make_shared<JawWorm>(0));
     BasicRules::registerRules(engineA);
     CombatFlow flowA;
@@ -201,7 +201,7 @@ TEST_CASE("Combat RNG is isolated from RunState RNG", "[determinism][unit]") {
     // 引擎 B：同样的 seed，先消费 combatRNG（通过战斗 tick），再检查 runState.rng 无关结果
     GameEngine engineB;
     engineB.startNewRun(42);
-    for (int i = 0; i < 5; ++i) engineB.runState->masterDeck.push_back(std::make_shared<StrikeCard>());
+    for (int i = 0; i < 5; ++i) engineB.runState->masterDeck.push_back(createCard(CardId::STRIKE));
     engineB.startCombat(std::make_shared<JawWorm>(0));
     BasicRules::registerRules(engineB);
     CombatFlow flowB;

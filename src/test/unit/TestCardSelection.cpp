@@ -21,8 +21,8 @@ TEST_CASE("RequestCardSelectionAction sets phase", "[cardselection][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    engine.combatState->hand.push_back(std::make_shared<StrikeCard>());
-    engine.combatState->hand.push_back(std::make_shared<DeadlyPoisonCard>());
+    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
+    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
         PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
@@ -36,9 +36,9 @@ TEST_CASE("RequestCardSelectionAction sets minMax selection", "[cardselection][u
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    engine.combatState->hand.push_back(std::make_shared<StrikeCard>());
-    engine.combatState->hand.push_back(std::make_shared<DeadlyPoisonCard>());
-    engine.combatState->hand.push_back(std::make_shared<WhirlwindCard>());
+    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
+    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
+    engine.combatState->hand.push_back(createCard(CardId::WHIRLWIND));
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
         PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 0, 2));
@@ -65,9 +65,9 @@ TEST_CASE("ChooseCard single selection", "[cardselection][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto strike = std::make_shared<StrikeCard>();
+    auto strike = createCard(CardId::STRIKE);
     engine.combatState->hand.push_back(strike);
-    engine.combatState->hand.push_back(std::make_shared<DeadlyPoisonCard>());
+    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
         PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
@@ -87,9 +87,9 @@ TEST_CASE("ChooseCards multiple selection", "[cardselection][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    engine.combatState->hand.push_back(std::make_shared<StrikeCard>());
-    engine.combatState->hand.push_back(std::make_shared<DeadlyPoisonCard>());
-    engine.combatState->hand.push_back(std::make_shared<WhirlwindCard>());
+    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
+    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
+    engine.combatState->hand.push_back(createCard(CardId::WHIRLWIND));
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
         PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 0, 2));
@@ -105,8 +105,8 @@ TEST_CASE("ChooseCards invalid count rejected", "[cardselection][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    engine.combatState->hand.push_back(std::make_shared<StrikeCard>());
-    engine.combatState->hand.push_back(std::make_shared<DeadlyPoisonCard>());
+    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
+    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
         PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
@@ -134,7 +134,7 @@ TEST_CASE("Selection purpose routing: exhaust from hand", "[cardselection][unit]
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto card = std::make_shared<StrikeCard>();
+    auto card = createCard(CardId::STRIKE);
     engine.combatState->hand.push_back(card);
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
@@ -152,7 +152,7 @@ TEST_CASE("Selection purpose routing: discard from hand", "[cardselection][unit]
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto card = std::make_shared<StrikeCard>();
+    auto card = createCard(CardId::STRIKE);
     engine.combatState->hand.push_back(card);
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
@@ -170,7 +170,7 @@ TEST_CASE("Selection purpose routing: move to hand", "[cardselection][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto card = std::make_shared<StrikeCard>();
+    auto card = createCard(CardId::STRIKE);
     engine.combatState->discardPile.push_back(card);
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
@@ -187,7 +187,7 @@ TEST_CASE("Max selection clamped to pile size", "[cardselection][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    engine.combatState->hand.push_back(std::make_shared<StrikeCard>());
+    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
         PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 5));
@@ -201,7 +201,7 @@ TEST_CASE("Selection context preserves purpose", "[cardselection][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    engine.combatState->hand.push_back(std::make_shared<StrikeCard>());
+    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
         PileType::HAND, SelectionPurpose::MOVE_TO_HAND, 1, 1));
@@ -215,7 +215,7 @@ TEST_CASE("Pile type: draw pile selection", "[cardselection][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto card = std::make_shared<StrikeCard>();
+    auto card = createCard(CardId::STRIKE);
     engine.combatState->drawPile.push_back(card);
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
@@ -234,7 +234,7 @@ TEST_CASE("Pile type: exhaust pile selection", "[cardselection][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto card = std::make_shared<StrikeCard>();
+    auto card = createCard(CardId::STRIKE);
     engine.combatState->exhaustPile.push_back(card);
 
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
@@ -254,9 +254,9 @@ TEST_CASE("Timing: draw then select", "[cardselection][unit]") {
     CombatFlow flow;
 
     for (int i = 0; i < 4; i++) {
-        engine.combatState->drawPile.push_back(std::make_shared<StrikeCard>());
+        engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
     }
-    engine.combatState->hand.push_back(std::make_shared<DeadlyPoisonCard>());
+    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
 
     engine.actionManager.addAction(std::make_unique<DrawCardsAction>(4));
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
@@ -277,7 +277,7 @@ TEST_CASE("Timing: multiple draws before select", "[cardselection][unit]") {
     CombatFlow flow;
 
     for (int i = 0; i < 10; i++) {
-        engine.combatState->drawPile.push_back(std::make_shared<StrikeCard>());
+        engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
     }
 
     engine.actionManager.addAction(std::make_unique<DrawCardsAction>(3));
@@ -294,10 +294,10 @@ TEST_CASE("Timing: real-time hand update", "[cardselection][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    engine.combatState->drawPile.push_back(std::make_shared<StrikeCard>());
-    engine.combatState->drawPile.push_back(std::make_shared<DeadlyPoisonCard>());
-    engine.combatState->drawPile.push_back(std::make_shared<WhirlwindCard>());
-    engine.combatState->hand.push_back(std::make_shared<StrikeCard>());
+    engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
+    engine.combatState->drawPile.push_back(createCard(CardId::DEADLY_POISON));
+    engine.combatState->drawPile.push_back(createCard(CardId::WHIRLWIND));
+    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
 
     engine.actionManager.addAction(std::make_unique<DrawCardsAction>(2));
     engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
@@ -317,9 +317,9 @@ TEST_CASE("Selected card identity: exhaust correct card", "[cardselection][unit]
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto strike = std::make_shared<StrikeCard>();
-    auto poison = std::make_shared<DeadlyPoisonCard>();
-    auto whirlwind = std::make_shared<WhirlwindCard>();
+    auto strike = createCard(CardId::STRIKE);
+    auto poison = createCard(CardId::DEADLY_POISON);
+    auto whirlwind = createCard(CardId::WHIRLWIND);
     engine.combatState->hand.push_back(strike);
     engine.combatState->hand.push_back(poison);
     engine.combatState->hand.push_back(whirlwind);
@@ -340,8 +340,8 @@ TEST_CASE("Selected card identity: discard correct card", "[cardselection][unit]
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto strike = std::make_shared<StrikeCard>();
-    auto poison = std::make_shared<DeadlyPoisonCard>();
+    auto strike = createCard(CardId::STRIKE);
+    auto poison = createCard(CardId::DEADLY_POISON);
     engine.combatState->hand.push_back(strike);
     engine.combatState->hand.push_back(poison);
 
@@ -360,8 +360,8 @@ TEST_CASE("Selected card identity: move to hand correct card", "[cardselection][
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto strike = std::make_shared<StrikeCard>();
-    auto poison = std::make_shared<DeadlyPoisonCard>();
+    auto strike = createCard(CardId::STRIKE);
+    auto poison = createCard(CardId::DEADLY_POISON);
     engine.combatState->discardPile.push_back(strike);
     engine.combatState->discardPile.push_back(poison);
 
@@ -380,9 +380,9 @@ TEST_CASE("Selected card identity: multiple cards exhaust", "[cardselection][uni
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto strike = std::make_shared<StrikeCard>();
-    auto poison = std::make_shared<DeadlyPoisonCard>();
-    auto whirlwind = std::make_shared<WhirlwindCard>();
+    auto strike = createCard(CardId::STRIKE);
+    auto poison = createCard(CardId::DEADLY_POISON);
+    auto whirlwind = createCard(CardId::WHIRLWIND);
     engine.combatState->hand.push_back(strike);
     engine.combatState->hand.push_back(poison);
     engine.combatState->hand.push_back(whirlwind);
@@ -405,9 +405,9 @@ TEST_CASE("Selected card identity: draw then select correct card", "[cardselecti
     GameEngine engine = createTestEngine();
     CombatFlow flow;
 
-    auto originalCard = std::make_shared<StrikeCard>();
-    auto drawnCard1 = std::make_shared<DeadlyPoisonCard>();
-    auto drawnCard2 = std::make_shared<WhirlwindCard>();
+    auto originalCard = createCard(CardId::STRIKE);
+    auto drawnCard1 = createCard(CardId::DEADLY_POISON);
+    auto drawnCard2 = createCard(CardId::WHIRLWIND);
     engine.combatState->hand.push_back(originalCard);
     engine.combatState->drawPile.push_back(drawnCard1);
     engine.combatState->drawPile.push_back(drawnCard2);

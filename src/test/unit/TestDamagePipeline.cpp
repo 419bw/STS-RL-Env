@@ -69,7 +69,7 @@ class RemovableTrackingPower : public AbstractPower {
 public:
     int* removeCount;
     RemovableTrackingPower(int amount, int* count)
-        : AbstractPower("Trackable", amount, PowerType::BUFF), removeCount(count) {}
+        : AbstractPower("Trackable", amount, PowerType::BUFF, PowerId::STRENGTH), removeCount(count) {}
     void onRemove(GameEngine&) override { (*removeCount)++; }
 };
 
@@ -217,6 +217,6 @@ TEST_CASE("ApplyPowerAction removes power and calls onRemove when stacks cancel 
         player, player, std::make_shared<RemovableTrackingPower>(-2, &removeCount)));
     engine.actionManager.executeUntilBlocked(engine, flow);
 
-    REQUIRE(player->getPower("Trackable") == nullptr);
+    REQUIRE(player->getPower(PowerId::STRENGTH) == nullptr);
     REQUIRE(removeCount == 1);
 }

@@ -59,8 +59,8 @@ TEST_CASE("UsePotion StrengthPotion grants 2 strength and consumes potion", "[po
     engine.runState->potions.push_back(potion);
 
     REQUIRE(PlayerActions::usePotion(engine, flow, potion, engine.combatState->player) == true);
-    REQUIRE(engine.combatState->player->getPower("力量") != nullptr);
-    REQUIRE(engine.combatState->player->getPower("力量")->getAmount() == 2);
+    REQUIRE(engine.combatState->player->getPower(PowerId::STRENGTH) != nullptr);
+    REQUIRE(engine.combatState->player->getPower(PowerId::STRENGTH)->getAmount() == 2);
     REQUIRE(std::find(engine.runState->potions.begin(), engine.runState->potions.end(), potion)
             == engine.runState->potions.end());
 }
