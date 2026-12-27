@@ -40,7 +40,7 @@ void Monster::takeTurn(GameEngine& engine) {
     auto& state = *engine.combatState;
     STS_LOG(state, "    [" << name << "] 开始回合，意图: " << Intent_DebugString(currentIntent) << "\n");
 
-    if (currentIntent.type == IntentType::ATTACK || currentIntent.type == IntentType::ATTACK_DEFEND) {
+    if (hasAttack(currentIntent.type)) {
         auto targetPtr = currentIntent.target.lock();
         if (!targetPtr || targetPtr->isDead()) {
             STS_LOG(state, "    [" << name << "] 攻击意图但目标为空或已死亡，跳过攻击\n");
@@ -56,16 +56,16 @@ void Monster::takeTurn(GameEngine& engine) {
         }
     }
 
-    if (currentIntent.type == IntentType::DEFEND || currentIntent.type == IntentType::ATTACK_DEFEND) {
+    if (hasDefend(currentIntent.type)) {
         STS_LOG(state, "    [" << name << "] 防御，获得护盾: " << currentIntent.effect_value << "\n");
         engine.actionManager.addAction(std::make_unique<GainBlockAction>(
             shared_from_this(),
             currentIntent.effect_value));
     }
 
-    if (currentIntent.type == IntentType::BUFF || currentIntent.type == IntentType::DEBUFF) {
+    if (hasSpecial(currentIntent.type)) {
         STS_LOG(state, "    [" << name << "] 执行特殊意图: "
-            << (currentIntent.type == IntentType::BUFF ? "BUFF" : "DEBUFF") << "\n");
+            << intentTypeToString(currentIntent.type) << "\n");
         this->executeSpecialIntent(engine);
     }
 }

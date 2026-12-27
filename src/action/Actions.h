@@ -49,6 +49,22 @@ public:
     bool update(GameEngine& engine) override;
 };
 
+// 回合开始格挡衰减（走 BlockDecayQuery，支持壁垒/残影/卡尺）
+class ClearBlockAction : public AbstractAction {
+    std::shared_ptr<Character> target;
+public:
+    explicit ClearBlockAction(std::shared_ptr<Character> t) : target(std::move(t)) {}
+    bool update(GameEngine& engine) override;
+};
+
+// 回合开始能量恢复（走 EnergyRechargeQuery，支持最大能量/冰淇淋）
+class RechargeEnergyAction : public AbstractAction {
+    std::shared_ptr<Player> player;
+public:
+    explicit RechargeEnergyAction(std::shared_ptr<Player> p) : player(std::move(p)) {}
+    bool update(GameEngine& engine) override;
+};
+
 // ==========================================
 // 伤害动作 (DamageAction)
 //

@@ -26,6 +26,8 @@
 // 前向声明查询表单
 struct VulnerableMultiplierQuery;
 struct WeakMultiplierQuery;
+struct BlockDecayQuery;
+struct EnergyRechargeQuery;
 
 class Character : public std::enable_shared_from_this<Character> {
 public:
@@ -78,6 +80,12 @@ public:
     
     // 重载 2：处理虚弱表单
     void processQuery(WeakMultiplierQuery& query);
+
+    // 重载 3：处理回合开始格挡衰减表单
+    void processQuery(BlockDecayQuery& query);
+
+    // 重载 4：处理回合开始能量恢复表单
+    void processQuery(EnergyRechargeQuery& query);
 
     // ==========================================
     // 执行接口 (修改状态)
@@ -202,7 +210,7 @@ private:
 // ==========================================
 class Player : public Character {
 public:
-    Player(std::string n, int hp) : Character(n, hp), energy(3) {}
+    Player(std::string n, int hp) : Character(n, hp), energy(3), maxEnergy(3) {}
     
     // ==========================================
     // Energy 管理接口（封装 energy 成员）
@@ -210,6 +218,9 @@ public:
     
     // 获取当前费用
     int getEnergy() const { return energy; }
+
+    // 获取能量上限
+    int getMaxEnergy() const { return maxEnergy; }
     
     // 检查是否有足够费用
     bool hasEnoughEnergy(int cost) const { 
@@ -240,7 +251,8 @@ public:
     }
 
 private:
-    int energy;  // 当前费用
+    int energy;     // 当前费用
+    int maxEnergy;  // 费用上限
 };
 
 // ==========================================

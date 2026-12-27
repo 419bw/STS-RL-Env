@@ -14,6 +14,18 @@ enum class IntentType {
     UNKNOWN
 };
 
+inline bool hasAttack(IntentType type) {
+    return type == IntentType::ATTACK || type == IntentType::ATTACK_DEFEND || type == IntentType::ATTACK_DEBUFF;
+}
+
+inline bool hasDefend(IntentType type) {
+    return type == IntentType::DEFEND || type == IntentType::ATTACK_DEFEND;
+}
+
+inline bool hasSpecial(IntentType type) {
+    return type == IntentType::BUFF || type == IntentType::DEBUFF || type == IntentType::ATTACK_DEBUFF || type == IntentType::UNKNOWN;
+}
+
 inline std::string intentTypeToString(IntentType type) {
     switch (type) {
         case IntentType::ATTACK: return "ATTACK";

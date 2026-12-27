@@ -36,3 +36,27 @@ struct WeakMultiplierQuery {
     Character* target;       // 打谁
     float multiplier = 0.75f; // 基础底座（默认虚弱倍率）
 };
+
+// ==========================================
+// 回合开始格挡衰减查询表单
+// 默认规则：格挡清零 (nextBlock = 0)
+// 壁垒(Barricade)/残影(Blur) -> nextBlock = currentBlock
+// 卡尺(Calipers) -> nextBlock = std::max(0, currentBlock - 15)
+// ==========================================
+struct BlockDecayQuery {
+    Character* target;
+    int currentBlock;
+    int nextBlock = 0;
+};
+
+// ==========================================
+// 回合开始能量恢复查询表单
+// 默认规则：重置为 maxEnergy (nextEnergy = maxEnergy)
+// 冰淇淋(Ice Cream) -> nextEnergy = currentEnergy + maxEnergy
+// ==========================================
+struct EnergyRechargeQuery {
+    Player* player;
+    int currentEnergy;
+    int maxEnergy;
+    int nextEnergy;
+};

@@ -19,6 +19,8 @@
 // 前向声明查询表单
 struct VulnerableMultiplierQuery;
 struct WeakMultiplierQuery;
+struct BlockDecayQuery;
+struct EnergyRechargeQuery;
 
 class AbstractRelic : public std::enable_shared_from_this<AbstractRelic> {
 public:
@@ -125,6 +127,12 @@ public:
     
     // 重载 2：处理虚弱倍率查询
     virtual void onQuery(WeakMultiplierQuery& query) {}
+
+    // 重载 3：处理回合开始格挡衰减查询
+    virtual void onQuery(BlockDecayQuery& query) {}
+
+    // 重载 4：处理回合开始能量恢复查询
+    virtual void onQuery(EnergyRechargeQuery& query) {}
 
     // ==========================================
     // 视野拦截钩子

@@ -34,11 +34,14 @@ void BasicRules::registerRules(GameEngine& engine) {
             return true;
         });
 
-    // 规则 2：玩家回合开始时 - 抽 5 张牌（原版行为）
+    // 规则 2：玩家回合开始时 - 格挡衰减 -> 恢复能量 -> 抽 5 张牌
     engine.eventBus.subscribe(EventType::PHASE_PLAYER_TURN_START,
         [](GameEngine& eng, void*) -> bool {
             if (!eng.combatState) return true;
-            STS_LOG(*eng.combatState, "    [BasicRules] 玩家回合开始 -> 抽 5 张牌\n");
+            auto player = eng.combatState->player;
+            STS_LOG(*eng.combatState, "    [BasicRules] 玩家回合开始 -> 格挡衰减 + 恢复能量 + 抽 5 张牌\n");
+            eng.actionManager.addAction(std::make_unique<ClearBlockAction>(player));
+            eng.actionManager.addAction(std::make_unique<RechargeEnergyAction>(player));
             eng.actionManager.addAction(std::make_unique<DrawCardsAction>(5));
             return true;
         });
@@ -52,7 +55,19 @@ void BasicRules::registerRules(GameEngine& engine) {
             return true;
         });
 
-    // 规则 4：怪物回合结束时 - 刷新怪物意图（为下回合准备）
+    // 规则 4：怪物回合开始时 - 所有存活怪物格挡衰减
+    engine.eventBus.subscribe(EventType::PHASE_MONSTER_TURN_START,
+        [](GameEngine& eng, void*) -> bool {
+            if (!eng.combatState) return true;
+            for (auto& monster : eng.combatState->monsters) {
+                if (!monster->isDead()) {
+                    eng.actionManager.addAction(std::make_unique<ClearBlockAction>(monster));
+                }
+            }
+            return true;
+        });
+
+    // 规则 5：怪物回合结束时 - 刷新怪物意图（为下回合准备）
     engine.eventBus.subscribe(EventType::PHASE_MONSTER_TURN_END,
         [](GameEngine& eng, void*) -> bool {
             if (!eng.combatState) return true;
@@ -61,7 +76,7 @@ void BasicRules::registerRules(GameEngine& engine) {
             return true;
         });
 
-    // 规则 5：怪物回合 - 执行怪物意图（推入 MonsterTakeTurnAction）
+    // 规则 6：怪物回合 - 执行怪物意图（推入 MonsterTakeTurnAction）
     engine.eventBus.subscribe(EventType::PHASE_MONSTER_TURN,
         [](GameEngine& eng, void*) -> bool {
             if (!eng.combatState) return true;

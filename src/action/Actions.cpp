@@ -5,6 +5,7 @@
 #include "src/event/EventBus.h"
 #include "src/card/AbstractCard.h"
 #include "src/system/DeckSystem.h"
+#include "src/core/Queries.h"
 #include "src/utils/Logger.h"
 #include "src/intent/IntentBrain.h"
 #include <iostream>
@@ -36,6 +37,24 @@ bool RollAllMonsterIntentsAction::update(GameEngine& engine) {
 bool MonsterTakeTurnAction::update(GameEngine& engine) {
     if (!monster->isDead()) {
         monster->takeTurn(engine);
+    }
+    return true;
+}
+
+bool ClearBlockAction::update(GameEngine& engine) {
+    if (!target->isDead()) {
+        BlockDecayQuery query{target.get(), target->block, 0};
+        target->processQuery(query);
+        target->block = query.nextBlock;
+    }
+    return true;
+}
+
+bool RechargeEnergyAction::update(GameEngine& engine) {
+    if (!player->isDead()) {
+        EnergyRechargeQuery query{player.get(), player->getEnergy(), player->getMaxEnergy(), player->getMaxEnergy()};
+        player->processQuery(query);
+        player->resetEnergy(query.nextEnergy);
     }
     return true;
 }
@@ -249,6 +268,10 @@ bool ApplyPowerAction::update(GameEngine& engine) {
             auto existingPower = target->getPower(power->name);
             STS_LOG(*engine.combatState, "-> " << target->name << " 的 [" << power->name
                       << "] 叠加到 " << existingPower->getAmount() << " 层\n");
+            if (existingPower->getAmount() == 0) {
+                existingPower->onRemove(engine);
+                target->removePower(existingPower);
+            }
         }
     }
     return true;

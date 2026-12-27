@@ -5,6 +5,9 @@
 #include "src/core/Types.h"
 #include "src/core/ForwardDeclarations.h"
 
+struct BlockDecayQuery;
+struct EnergyRechargeQuery;
+
 // ==========================================
 // 状态效果基类 (Power System)
 // 
@@ -120,6 +123,10 @@ public:
     virtual int modifyHpLoss(int amount) const {
         return amount;
     }
+
+    // 查询表单处理（回合开始格挡保留/能量保留等）
+    virtual void onQuery(BlockDecayQuery& query) {}
+    virtual void onQuery(EnergyRechargeQuery& query) {}
 
     // ==========================================
     // 视野拦截查询

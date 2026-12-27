@@ -19,7 +19,7 @@
 class EventBus {
 private:
     // 监听器列表：事件类型 -> 回调函数列表
-    std::vector<std::function<bool(GameEngine&, void*)>> listeners[24];
+    std::vector<std::function<bool(GameEngine&, void*)>> listeners[static_cast<int>(EventType::EVENT_TYPE_COUNT)];
 
 public:
     // 订阅事件

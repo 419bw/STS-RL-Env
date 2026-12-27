@@ -202,6 +202,24 @@ void Character::processQuery(WeakMultiplierQuery& query) {
     }
 }
 
+void Character::processQuery(BlockDecayQuery& query) {
+    for (auto& power : powers) {
+        power->onQuery(query);
+    }
+    for (auto& relic : relics) {
+        relic->onQuery(query);
+    }
+}
+
+void Character::processQuery(EnergyRechargeQuery& query) {
+    for (auto& power : powers) {
+        power->onQuery(query);
+    }
+    for (auto& relic : relics) {
+        relic->onQuery(query);
+    }
+}
+
 // ==========================================
 // Power 管理接口实现
 // 

@@ -29,11 +29,12 @@ void CombatFlow::sbaGlobalCheck(GameEngine& engine) {
         if (monster->isDead()) {
             // 播报死亡（只播报一次）
             if (!monster->deathReported) {
+                monster->deathReported = true;
+                engine.eventBus.publish(EventType::ON_MONSTER_DEATH, engine, monster.get());
                 // 清理死亡怪物身上的所有 power
                 monster->clearPowers(engine);
 
                 STS_LOG(state, "\n>>> [死亡] " << monster->name << " 被击败！ <<<\n");
-                monster->deathReported = true;
                 ENGINE_TRACE("[SBA] " << monster->name << " 已死亡！");
             }
         } else {
@@ -82,13 +83,14 @@ void CombatFlow::tick(GameEngine& engine) {
     if (!engine.combatState) return;
 
     auto& state = *engine.combatState;
+    BattlePhase nextPhase = currentPhase;
 
     switch (currentPhase) {
         case BattlePhase::BATTLE_START:
             STS_LOG(state, "\n=== [PHASE] 战斗开始 ===\n");
             engine.eventBus.publish(EventType::PHASE_BATTLE_START, engine);
             engine.actionManager.executeUntilBlocked(engine, *this);
-            currentPhase = BattlePhase::ROUND_START;
+            nextPhase = BattlePhase::ROUND_START;
             break;
 
         case BattlePhase::ROUND_START:
@@ -96,12 +98,10 @@ void CombatFlow::tick(GameEngine& engine) {
             STS_LOG(state, "\n=== [PHASE] 第 " << state.turnCount << " 轮次开始 ===\n");
             engine.eventBus.publish(EventType::PHASE_ROUND_START, engine);
             engine.actionManager.executeUntilBlocked(engine, *this);
-            currentPhase = BattlePhase::PLAYER_TURN_START;
+            nextPhase = BattlePhase::PLAYER_TURN_START;
             break;
 
         case BattlePhase::PLAYER_TURN_START:
-            state.player->resetEnergy(3);
-            state.player->block = 0;
             state.isPlayerTurn = true;
             state.currentPhase = StatePhase::PLAYING_CARD;
             STS_LOG(state, "\n=== [PHASE] 玩家回合开始 ===\n");
@@ -110,7 +110,7 @@ void CombatFlow::tick(GameEngine& engine) {
             engine.eventBus.publish(EventType::ON_TURN_START, engine, state.player.get());
             engine.actionManager.executeUntilBlocked(engine, *this);
 
-            currentPhase = BattlePhase::PLAYER_ACTION;
+            nextPhase = BattlePhase::PLAYER_ACTION;
             break;
 
         case BattlePhase::PLAYER_ACTION:
@@ -124,7 +124,7 @@ void CombatFlow::tick(GameEngine& engine) {
             engine.eventBus.publish(EventType::ON_TURN_END, engine, state.player.get());
             engine.actionManager.executeUntilBlocked(engine, *this);
 
-            currentPhase = BattlePhase::MONSTER_TURN_START;
+            nextPhase = BattlePhase::MONSTER_TURN_START;
             break;
 
         case BattlePhase::MONSTER_TURN_START:
@@ -139,7 +139,7 @@ void CombatFlow::tick(GameEngine& engine) {
             }
             engine.actionManager.executeUntilBlocked(engine, *this);
 
-            currentPhase = BattlePhase::MONSTER_TURN;
+            nextPhase = BattlePhase::MONSTER_TURN;
             break;
 
         case BattlePhase::MONSTER_TURN:
@@ -148,7 +148,7 @@ void CombatFlow::tick(GameEngine& engine) {
             engine.eventBus.publish(EventType::PHASE_MONSTER_TURN, engine);
             engine.actionManager.executeUntilBlocked(engine, *this);
 
-            currentPhase = BattlePhase::MONSTER_TURN_END;
+            nextPhase = BattlePhase::MONSTER_TURN_END;
             break;
 
         case BattlePhase::MONSTER_TURN_END:
@@ -162,7 +162,7 @@ void CombatFlow::tick(GameEngine& engine) {
                 }
             }
             engine.actionManager.executeUntilBlocked(engine, *this);
-            currentPhase = BattlePhase::ROUND_END;
+            nextPhase = BattlePhase::ROUND_END;
             break;
 
         case BattlePhase::ROUND_END:
@@ -174,9 +174,7 @@ void CombatFlow::tick(GameEngine& engine) {
 
             sbaGlobalCheck(engine);
             checkBattleEndCondition(engine);
-            if (currentPhase != BattlePhase::BATTLE_END) {
-                currentPhase = BattlePhase::ROUND_START;
-            }
+            nextPhase = BattlePhase::ROUND_START;
             break;
 
         case BattlePhase::BATTLE_END:
@@ -192,5 +190,9 @@ void CombatFlow::tick(GameEngine& engine) {
 
         default:
             break;
+    }
+
+    if (currentPhase != BattlePhase::BATTLE_END) {
+        currentPhase = nextPhase;
     }
 }

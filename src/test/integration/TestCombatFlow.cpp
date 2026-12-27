@@ -65,7 +65,7 @@ TEST_CASE("CombatFlow transitions through all phases", "[combatflow][integration
         }
 
         // Simulate AI/player: advance PLAYER_ACTION when queue is empty
-        if (CurrentPhase == BattlePhase::PLAYER_ACTION &&
+        if (currentPhase == BattlePhase::PLAYER_ACTION &&
             engine.actionManager.isQueueEmpty()) {
             flow.setPhase(BattlePhase::PLAYER_TURN_END);
             // Also record the advanced phase

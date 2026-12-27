@@ -1,5 +1,7 @@
 #include "src/map/MapRenderer.h"
+#ifdef _WIN32
 #include <windows.h>
+#endif
 #include <iostream>
 #include <vector>
 #include <string>
@@ -130,10 +132,12 @@ void MapRenderer::render(const MapData& map) {
     // ========================================================
     // 启用 Windows Virtual Terminal（ANSI 颜色）
     // ========================================================
+#ifdef _WIN32
     HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD dwMode = 0;
     GetConsoleMode(hOut, &dwMode);
     SetConsoleMode(hOut, ENABLE_VIRTUAL_TERMINAL_PROCESSING | dwMode);
+#endif
 
     int maxFloor = maxFloorFromMap(map);
     if (maxFloor == 0) return;

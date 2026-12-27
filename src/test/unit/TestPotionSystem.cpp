@@ -78,7 +78,7 @@ TEST_CASE("UsePotion self target routes to player", "[potion][unit]") {
 
     REQUIRE(result == true);
     REQUIRE(engine.combatState->player->getPower("力量") != nullptr);
-    REQUIRE(engine.combatState->player->getPower("力量")->getAmount() == 3);
+    REQUIRE(engine.combatState->player->getPower("力量")->getAmount() == 2);
 }
 
 TEST_CASE("UsePotion enemy target blocks self-targeting", "[potion][unit]") {

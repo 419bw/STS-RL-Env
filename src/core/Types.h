@@ -84,7 +84,12 @@ enum class EventType {
     ON_CARD_EXHAUSTED,     // 卡牌进入消耗堆时
 
     // 药水事件 (由 PlayerActions 发布)
-    ON_POTION_USED        // 药水被使用时
+    ON_POTION_USED,       // 药水被使用时
+
+    // 扩展战斗事件
+    ON_MONSTER_DEATH,     // 怪物死亡（在 clearPowers 之前发布）
+
+    EVENT_TYPE_COUNT
 };
 
 // 状态效果类型
