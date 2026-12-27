@@ -37,14 +37,14 @@ private:
         if (roll < 25) {
             bool blocked = (asc_ >= 17) ? lastMove(WEAKEN) : lastTwoMoves(WEAKEN);
             if (!blocked) {
-                return Intent(IntentType::DEBUFF, 0, 1, 0, combat.player).withMove(WEAKEN, "Spit Web");
+                return Intent::debuff(combat.player).withMove(WEAKEN, "Spit Web");
             }
-            return Intent(IntentType::ATTACK, biteDmg_, 1, 0, combat.player).withMove(BITE, "Bite");
+            return Intent::attack(biteDmg_, 1, combat.player).withMove(BITE, "Bite");
         }
         if (lastTwoMoves(BITE)) {
-            return Intent(IntentType::DEBUFF, 0, 1, 0, combat.player).withMove(WEAKEN, "Spit Web");
+            return Intent::debuff(combat.player).withMove(WEAKEN, "Spit Web");
         }
-        return Intent(IntentType::ATTACK, biteDmg_, 1, 0, combat.player).withMove(BITE, "Bite");
+        return Intent::attack(biteDmg_, 1, combat.player).withMove(BITE, "Bite");
     }
 };
 

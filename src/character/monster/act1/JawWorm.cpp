@@ -34,7 +34,7 @@ public:
         if (firstMove) {
             firstMove = false;
             recordMoveId(CHOMP);
-            return Intent(IntentType::ATTACK, chompDmg, 1, 0, combat.player)
+            return Intent::attack(chompDmg, 1, combat.player)
                    .withMove(CHOMP, "Chomp");
         }
 
@@ -55,13 +55,13 @@ private:
         if (randomNum < 25) {
             if (lastMove(CHOMP)) {
                 if (std::bernoulli_distribution(PROB_BELLOW_VS_THRASH)(combat.combatRng.aiRng)) {
-                    return Intent(IntentType::BUFF, 0, 1, bellowBlock, {})
+                    return Intent::defendBuff(bellowBlock)
                            .withMove(BELLOW, "Bellow");
                 }
-                return Intent(IntentType::ATTACK_DEFEND, thrashDmg, 1, thrashBlock, combat.player)
+                return Intent::attackDefend(thrashDmg, 1, thrashBlock, combat.player)
                        .withMove(THRASH, "Thrash");
             }
-            return Intent(IntentType::ATTACK, chompDmg, 1, 0, combat.player)
+            return Intent::attack(chompDmg, 1, combat.player)
                    .withMove(CHOMP, "Chomp");
         }
         if (randomNum < 55) {
@@ -70,10 +70,10 @@ private:
                     return Intent(IntentType::ATTACK, chompDmg, 1, 0, combat.player)
                            .withMove(CHOMP, "Chomp");
                 }
-                return Intent(IntentType::BUFF, 0, 1, bellowBlock, {})
+                return Intent::defendBuff(bellowBlock)
                        .withMove(BELLOW, "Bellow");
             }
-            return Intent(IntentType::ATTACK_DEFEND, thrashDmg, 1, thrashBlock, combat.player)
+            return Intent::attackDefend(thrashDmg, 1, thrashBlock, combat.player)
                    .withMove(THRASH, "Thrash");
         }
         if (lastMove(BELLOW)) {
@@ -81,10 +81,10 @@ private:
                 return Intent(IntentType::ATTACK, chompDmg, 1, 0, combat.player)
                        .withMove(CHOMP, "Chomp");
             }
-            return Intent(IntentType::ATTACK_DEFEND, thrashDmg, 1, thrashBlock, combat.player)
+            return Intent::attackDefend(thrashDmg, 1, thrashBlock, combat.player)
                    .withMove(THRASH, "Thrash");
         }
-        return Intent(IntentType::BUFF, 0, 1, bellowBlock, {})
+        return Intent::defendBuff(bellowBlock)
                .withMove(BELLOW, "Bellow");
     }
 };
@@ -112,9 +112,7 @@ public:
         auto& combat = *engine.combatState;
         const Intent& intent = getRealIntent();
         if (intent.move_id == BELLOW) {
-            STS_LOG(combat, "    [" << name << "] BELLOW，获得护盾 + 力量\n");
-            engine.actionManager.addAction(std::make_unique<GainBlockAction>(
-                shared_from_this(), intent.effect_value));
+            STS_LOG(combat, "    [" << name << "] BELLOW，获得力量\n");
             engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
                 shared_from_this(), shared_from_this(), createPower(PowerId::STRENGTH, bellowStr)));
         }

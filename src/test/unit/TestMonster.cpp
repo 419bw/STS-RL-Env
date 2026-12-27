@@ -175,7 +175,7 @@ TEST_CASE("JawWorm first move is Chomp and Bellow grants block and strength", "[
 
     CombatFlow flow;
     worm->setBrain(std::make_shared<FixedBrain>(std::vector<Intent>{
-        Intent(IntentType::BUFF, 0, 1, 6, {}).withMove(2, "Bellow")
+        Intent::defendBuff(6).withMove(2, "Bellow")
     }));
     worm->rollIntent(engine);
     engine.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(worm));

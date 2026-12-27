@@ -21,7 +21,7 @@ public:
 
     Intent decide(CombatState& combat, Monster*) override {
         recordMoveId(TACKLE);
-        return Intent(IntentType::ATTACK, tackleDmg_, 1, 0, combat.player).withMove(TACKLE, "Tackle");
+        return Intent::attack(tackleDmg_, 1, combat.player).withMove(TACKLE, "Tackle");
     }
 
 private:

@@ -30,10 +30,10 @@ public:
         if (firstMove_) {
             firstMove_ = false;
             recordMoveId(INCANTATION);
-            return Intent(IntentType::BUFF, 0, 1, 0, {}).withMove(INCANTATION, "Incantation");
+            return Intent::buff().withMove(INCANTATION, "Incantation");
         }
         recordMoveId(DARK_STRIKE);
-        return Intent(IntentType::ATTACK, darkStrikeDmg_, 1, 0, combat.player)
+        return Intent::attack(darkStrikeDmg_, 1, combat.player)
                .withMove(DARK_STRIKE, "Dark Strike");
     }
 

@@ -35,12 +35,12 @@ private:
     int tackleDmg_ = 0;
 
     Intent makeTackle(CombatState& combat) const {
-        return Intent(IntentType::ATTACK_DEBUFF, tackleDmg_, 1, 0, combat.player)
+        return Intent::attackDebuff(tackleDmg_, 1, combat.player)
                .withMove(FLAME_TACKLE, "Flame Tackle");
     }
 
     Intent makeLick(CombatState& combat) const {
-        return Intent(IntentType::DEBUFF, 0, 1, 0, combat.player)
+        return Intent::debuff(combat.player)
                .withMove(FRAIL_LICK, "Lick");
     }
 

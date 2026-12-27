@@ -41,9 +41,9 @@ public:
         }
         recordMoveId(move);
         if (move == TACKLE) {
-            return Intent(IntentType::ATTACK, tackleDmg_, 1, 0, combat.player).withMove(TACKLE, "Tackle");
+            return Intent::attack(tackleDmg_, 1, combat.player).withMove(TACKLE, "Tackle");
         }
-        return Intent(IntentType::DEBUFF, 0, 1, 0, combat.player).withMove(DEBUFF, "Lick");
+        return Intent::debuff(combat.player).withMove(DEBUFF, "Lick");
     }
 
 private:

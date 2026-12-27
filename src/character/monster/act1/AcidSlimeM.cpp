@@ -37,17 +37,17 @@ private:
     int tackleDmg_ = 0;
 
     Intent makeSpit(CombatState& combat) const {
-        return Intent(IntentType::ATTACK_DEBUFF, spitDmg_, 1, 0, combat.player)
+        return Intent::attackDebuff(spitDmg_, 1, combat.player)
                .withMove(WOUND_TACKLE, "Corrosive Spit");
     }
 
     Intent makeTackle(CombatState& combat) const {
-        return Intent(IntentType::ATTACK, tackleDmg_, 1, 0, combat.player)
+        return Intent::attack(tackleDmg_, 1, combat.player)
                .withMove(NORMAL_TACKLE, "Tackle");
     }
 
     Intent makeLick(CombatState& combat) const {
-        return Intent(IntentType::DEBUFF, 0, 1, 0, combat.player)
+        return Intent::debuff(combat.player)
                .withMove(WEAK_LICK, "Lick");
     }
 
