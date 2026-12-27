@@ -12,7 +12,7 @@ public:
         auto& combat = *engine.combatState;
         STS_LOG(combat, "打出了 致命毒药!\n");
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-            combat.player, target, std::make_shared<PoisonPower>(stats().magic)));
+            combat.player, target, createPower(PowerId::POISON, stats().magic)));
     }
 };
 

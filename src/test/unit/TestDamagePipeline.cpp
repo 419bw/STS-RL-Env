@@ -111,7 +111,7 @@ TEST_CASE("Damage calculation pipeline stages", "[damage][unit]") {
     if (tc.intangible) monster->addPower(std::make_shared<TestIntangiblePower>(1));
     if (tc.vuln != 0) {
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-            player, monster, std::make_shared<VulnerablePower>(tc.vuln)));
+            player, monster, createPower(PowerId::VULNERABLE, tc.vuln)));
         engine.actionManager.executeUntilBlocked(engine, flow);
     }
 
@@ -146,8 +146,8 @@ TEST_CASE("Torii and TungstenRod damage mitigation", "[damage][relic][unit]") {
     auto player = engine.combatState->player;
     auto monster = engine.combatState->monsters[0];
 
-    if (tc.torii) player->addRelic(std::make_shared<ToriiRelic>(), engine);
-    if (tc.rod) player->addRelic(std::make_shared<TungstenRodRelic>(), engine);
+    if (tc.torii) player->addRelic(createRelic(RelicId::TORII), engine);
+    if (tc.rod) player->addRelic(createRelic(RelicId::TUNGSTEN_ROD), engine);
     if (tc.block > 0) {
         engine.actionManager.addAction(std::make_unique<GainBlockAction>(player, tc.block));
     }
@@ -164,7 +164,7 @@ TEST_CASE("TungstenRod reduces direct HP loss", "[damage][tungsten][unit]") {
     GameEngine engine = createTestEngine();
     CombatFlow flow;
     auto player = engine.combatState->player;
-    player->addRelic(std::make_shared<TungstenRodRelic>(), engine);
+    player->addRelic(createRelic(RelicId::TUNGSTEN_ROD), engine);
     int initialHp = player->current_hp;
 
     engine.actionManager.addAction(std::make_unique<LoseHpAction>(player, 5));
@@ -179,10 +179,10 @@ TEST_CASE("Vulnerable combines with TungstenRod in DamageAction", "[damage][unit
     CombatFlow flow;
     auto player = engine.combatState->player;
     auto monster = engine.combatState->monsters[0];
-    player->addRelic(std::make_shared<TungstenRodRelic>(), engine);
+    player->addRelic(createRelic(RelicId::TUNGSTEN_ROD), engine);
 
     engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-        monster, player, std::make_shared<VulnerablePower>(2)));
+        monster, player, createPower(PowerId::VULNERABLE, 2)));
     int initialHp = player->current_hp;
     engine.actionManager.addAction(std::make_unique<DamageAction>(monster, player, 10));
     engine.actionManager.executeUntilBlocked(engine, flow);

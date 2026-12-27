@@ -14,7 +14,7 @@ public:
         engine.actionManager.addAction(std::make_unique<DamageAction>(
             combat.player, target, stats().damage, DamageType::ATTACK));
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-            combat.player, target, std::make_shared<VulnerablePower>(stats().magic)));
+            combat.player, target, createPower(PowerId::VULNERABLE, stats().magic)));
     }
 };
 

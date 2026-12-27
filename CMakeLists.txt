@@ -49,10 +49,14 @@ set(SYSTEM_SOURCES
     src/system/DeckSystem.cpp
 )
 
+file(GLOB_RECURSE MONSTER_IMPL_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_SOURCE_DIR}/src/character/monster/*/*.cpp
+)
 set(CHARACTER_SOURCES
     src/character/Character.cpp
     src/character/Monster.cpp
-    src/character/monster/JawWorm.cpp
+    ${MONSTER_IMPL_SOURCES}
+    src/generated/MonsterFactory.gen.cpp
 )
 
 set(INTENT_SOURCES
@@ -61,7 +65,6 @@ set(INTENT_SOURCES
     src/intent/FixedBrain.cpp
     src/intent/RandomBrain.cpp
     src/intent/AdaptiveBrain.cpp
-    src/intent/brains/JawWormBrain.cpp
 )
 
 file(GLOB_RECURSE CARD_IMPL_SOURCES CONFIGURE_DEPENDS
@@ -72,8 +75,12 @@ set(CARD_SOURCES
     src/generated/CardFactory.gen.cpp
 )
 
+file(GLOB_RECURSE RELIC_IMPL_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_SOURCE_DIR}/src/relic/relics/*.cpp
+)
 set(RELIC_SOURCES
-    src/relic/Relics.cpp
+    ${RELIC_IMPL_SOURCES}
+    src/generated/RelicFactory.gen.cpp
     src/relic/AbstractRelic.cpp
 )
 
@@ -89,12 +96,20 @@ set(RULES_SOURCES
     src/rules/BasicRules.cpp
 )
 
+file(GLOB_RECURSE POWER_IMPL_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_SOURCE_DIR}/src/power/powers/*.cpp
+)
 set(POWER_SOURCES
-    src/power/Powers.cpp
+    ${POWER_IMPL_SOURCES}
+    src/generated/PowerFactory.gen.cpp
 )
 
+file(GLOB_RECURSE POTION_IMPL_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_SOURCE_DIR}/src/potion/potions/*.cpp
+)
 set(POTION_SOURCES
-    src/potion/Potions.cpp
+    ${POTION_IMPL_SOURCES}
+    src/generated/PotionFactory.gen.cpp
 )
 
 set(MAP_SOURCES
@@ -224,20 +239,12 @@ set(ENGINE_SOURCES
     src/system/DeckSystem.cpp
     src/flow/CombatFlow.cpp
     src/rules/BasicRules.cpp
-    src/power/Powers.cpp
-    src/potion/Potions.cpp
-    src/character/Character.cpp
-    src/character/Monster.cpp
-    src/character/monster/JawWorm.cpp
-    src/intent/Intent.cpp
-    src/intent/IntentBrain.cpp
-    src/intent/FixedBrain.cpp
-    src/intent/RandomBrain.cpp
-    src/intent/AdaptiveBrain.cpp
-    src/intent/brains/JawWormBrain.cpp
+    ${POWER_SOURCES}
+    ${POTION_SOURCES}
+    ${CHARACTER_SOURCES}
+    ${INTENT_SOURCES}
     ${CARD_SOURCES}
-    src/relic/Relics.cpp
-    src/relic/AbstractRelic.cpp
+    ${RELIC_SOURCES}
     src/gamestate/GameState.cpp
     src/map/MapGenerator.cpp
     src/map/MapRenderer.cpp

@@ -1,15 +1,6 @@
 #pragma once
 
-#include "AbstractPotion.h"
-#include "src/core/ForwardDeclarations.h"
+#include <memory>
+#include "src/potion/AbstractPotion.h"
 
-// ==========================================
-// 力量药水 (StrengthPotion)
-// ==========================================
-
-class StrengthPotion : public AbstractPotion {
-public:
-    StrengthPotion();
-
-    void use(GameEngine& engine, std::shared_ptr<Character> target) override;
-};
+std::shared_ptr<AbstractPotion> createPotion(PotionId id);

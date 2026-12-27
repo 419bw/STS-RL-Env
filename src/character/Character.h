@@ -8,6 +8,7 @@
 #include "src/relic/AbstractRelic.h"
 #include "src/intent/Intent.h"
 #include "src/intent/IntentBrain.h"
+#include "src/generated/MonsterData.gen.h"
 
 // ==========================================
 // 实体基类 (Character) - 玩家和怪物的通用属性
@@ -263,9 +264,10 @@ private:
 // ==========================================
 class Monster : public Character {
 public:
+    MonsterId monsterId = MonsterId::UNKNOWN;
     bool deathReported;
 
-    Monster(std::string n, int hp);
+    Monster(std::string n, int hp, MonsterId id = MonsterId::UNKNOWN);
     void rollIntent(GameEngine& engine);
     void setBrain(IntentBrainPtr b);
     IntentBrainPtr getBrain() const { return brain; }

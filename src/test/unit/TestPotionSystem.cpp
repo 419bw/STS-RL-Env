@@ -24,7 +24,7 @@ static GameEngine createReadyEngine(CombatFlow& flow) {
 TEST_CASE("UsePotion rejects invalid states without consuming potion", "[potion][unit]") {
     CombatFlow flow;
     GameEngine engine = createReadyEngine(flow);
-    auto potion = std::make_shared<StrengthPotion>();
+    auto potion = createPotion(PotionId::STRENGTH_POTION);
 
     SECTION("wrong phase") {
         engine.runState->potions.push_back(potion);
@@ -55,7 +55,7 @@ TEST_CASE("UsePotion rejects invalid states without consuming potion", "[potion]
 TEST_CASE("UsePotion StrengthPotion grants 2 strength and consumes potion", "[potion][unit]") {
     CombatFlow flow;
     GameEngine engine = createReadyEngine(flow);
-    auto potion = std::make_shared<StrengthPotion>();
+    auto potion = createPotion(PotionId::STRENGTH_POTION);
     engine.runState->potions.push_back(potion);
 
     REQUIRE(PlayerActions::usePotion(engine, flow, potion, engine.combatState->player) == true);

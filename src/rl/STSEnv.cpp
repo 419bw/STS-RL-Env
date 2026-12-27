@@ -1,7 +1,7 @@
 #include "src/rl/STSEnv.h"
 #include "src/action/PlayerActions.h"
 #include "src/card/Cards.h"
-#include "src/character/monster/JawWorm.h"
+#include "src/character/Monsters.h"
 #include "src/rules/BasicRules.h"
 #include "src/power/AbstractPower.h"
 #include "src/core/Types.h"
@@ -39,7 +39,7 @@ std::vector<float> STSEnv::reset() {
 }
 
 void STSEnv::setupCombat() {
-    auto jawWorm = std::make_shared<JawWorm>(0);
+    auto jawWorm = createMonster(MonsterId::JAW_WORM, 0);
     engine_->startCombat(jawWorm);
     engine_->combatState->enableLogging = false;
 

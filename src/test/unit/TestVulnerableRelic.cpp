@@ -64,7 +64,7 @@ TEST_CASE("Relics modify vulnerable multiplier on correct sides", "[vulnerable][
     }
 
     engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-        player, monster, std::make_shared<VulnerablePower>(2)));
+        player, monster, createPower(PowerId::VULNERABLE, 2)));
     engine.actionManager.executeUntilBlocked(engine, flow);
 
     REQUIRE(monster->calculateFinalDamage(10, player.get()) == tc.expectedDmg);
@@ -86,7 +86,7 @@ TEST_CASE("Vulnerable multiplier relics do not trigger without vulnerable or on 
 
     SECTION("attacker relic does not amplify incoming damage") {
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-            monster, player, std::make_shared<VulnerablePower>(2)));
+            monster, player, createPower(PowerId::VULNERABLE, 2)));
         int initialHp = player->current_hp;
         engine.actionManager.addAction(std::make_unique<DamageAction>(monster, player, 10));
         engine.actionManager.executeUntilBlocked(engine, flow);
@@ -102,9 +102,9 @@ TEST_CASE("Vulnerable stacking and justApplied protection", "[vulnerable][unit]"
 
     SECTION("stacks duration") {
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-            player, monster, std::make_shared<VulnerablePower>(2)));
+            player, monster, createPower(PowerId::VULNERABLE, 2)));
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-            player, monster, std::make_shared<VulnerablePower>(3)));
+            player, monster, createPower(PowerId::VULNERABLE, 3)));
         engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(monster->getPower(PowerId::VULNERABLE)->getAmount() == 5);
     }
@@ -112,7 +112,7 @@ TEST_CASE("Vulnerable stacking and justApplied protection", "[vulnerable][unit]"
     SECTION("player apply has no protection") {
         engine.combatState->isPlayerTurn = true;
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-            player, monster, std::make_shared<VulnerablePower>(2)));
+            player, monster, createPower(PowerId::VULNERABLE, 2)));
         engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(!monster->getPower(PowerId::VULNERABLE)->isJustApplied());
     }
@@ -120,7 +120,7 @@ TEST_CASE("Vulnerable stacking and justApplied protection", "[vulnerable][unit]"
     SECTION("monster apply during enemy turn is protected") {
         engine.combatState->isPlayerTurn = false;
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-            monster, player, std::make_shared<VulnerablePower>(2)));
+            monster, player, createPower(PowerId::VULNERABLE, 2)));
         engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(player->getPower(PowerId::VULNERABLE)->isJustApplied());
     }
@@ -134,7 +134,7 @@ TEST_CASE("Vulnerable damage interacts with block", "[vulnerable][unit]") {
 
     engine.actionManager.addAction(std::make_unique<GainBlockAction>(monster, 5));
     engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-        player, monster, std::make_shared<VulnerablePower>(2)));
+        player, monster, createPower(PowerId::VULNERABLE, 2)));
     int initialHp = monster->current_hp;
     engine.actionManager.addAction(std::make_unique<DamageAction>(player, monster, 10));
     engine.actionManager.executeUntilBlocked(engine, flow);

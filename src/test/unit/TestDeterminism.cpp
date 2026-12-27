@@ -3,7 +3,7 @@
 #include "src/flow/CombatFlow.h"
 #include "src/action/PlayerActions.h"
 #include "src/card/Cards.h"
-#include "src/character/monster/JawWorm.h"
+#include "src/character/Monsters.h"
 #include "src/rules/BasicRules.h"
 
 static std::string serializePile(const std::vector<std::shared_ptr<AbstractCard>>& pile) {
@@ -51,8 +51,8 @@ static void setupIdenticalEngines(GameEngine& engine1, GameEngine& engine2, unsi
         engine2.runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
     }
 
-    engine1.startCombat(std::make_shared<JawWorm>(0));
-    engine2.startCombat(std::make_shared<JawWorm>(0));
+    engine1.startCombat(createMonster(MonsterId::JAW_WORM, 0));
+    engine2.startCombat(createMonster(MonsterId::JAW_WORM, 0));
 
     BasicRules::registerRules(engine1);
     BasicRules::registerRules(engine2);
@@ -120,8 +120,8 @@ TEST_CASE("Different seeds produce different combat states", "[determinism][unit
         engine2.runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
     }
 
-    engine1.startCombat(std::make_shared<JawWorm>(0));
-    engine2.startCombat(std::make_shared<JawWorm>(0));
+    engine1.startCombat(createMonster(MonsterId::JAW_WORM, 0));
+    engine2.startCombat(createMonster(MonsterId::JAW_WORM, 0));
     BasicRules::registerRules(engine1);
     BasicRules::registerRules(engine2);
 
@@ -147,8 +147,8 @@ TEST_CASE("Multiple engine resets maintain determinism", "[determinism][unit]") 
             engine2.runState->masterDeck.push_back(createCard(CardId::STRIKE));
         }
 
-        engine1.startCombat(std::make_shared<JawWorm>(0));
-        engine2.startCombat(std::make_shared<JawWorm>(0));
+        engine1.startCombat(createMonster(MonsterId::JAW_WORM, 0));
+        engine2.startCombat(createMonster(MonsterId::JAW_WORM, 0));
         BasicRules::registerRules(engine1);
         BasicRules::registerRules(engine2);
 
@@ -192,7 +192,7 @@ TEST_CASE("Combat RNG is isolated from RunState RNG", "[determinism][unit]") {
     GameEngine engineA;
     engineA.startNewRun(42);
     for (int i = 0; i < 5; ++i) engineA.runState->masterDeck.push_back(createCard(CardId::STRIKE));
-    engineA.startCombat(std::make_shared<JawWorm>(0));
+    engineA.startCombat(createMonster(MonsterId::JAW_WORM, 0));
     BasicRules::registerRules(engineA);
     CombatFlow flowA;
     for (int i = 0; i < 10; ++i) flowA.tick(engineA);
@@ -202,7 +202,7 @@ TEST_CASE("Combat RNG is isolated from RunState RNG", "[determinism][unit]") {
     GameEngine engineB;
     engineB.startNewRun(42);
     for (int i = 0; i < 5; ++i) engineB.runState->masterDeck.push_back(createCard(CardId::STRIKE));
-    engineB.startCombat(std::make_shared<JawWorm>(0));
+    engineB.startCombat(createMonster(MonsterId::JAW_WORM, 0));
     BasicRules::registerRules(engineB);
     CombatFlow flowB;
     for (int i = 0; i < 10; ++i) flowB.tick(engineB);

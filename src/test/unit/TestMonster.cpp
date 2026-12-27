@@ -1,10 +1,9 @@
 #include <catch_amalgamated.hpp>
 #include "src/engine/GameEngine.h"
 #include "src/character/Character.h"
-#include "src/character/monster/JawWorm.h"
+#include "src/character/Monsters.h"
 #include "src/intent/Intent.h"
 #include "src/intent/FixedBrain.h"
-#include "src/intent/brains/JawWormBrain.h"
 #include "src/action/Actions.h"
 #include "src/power/Powers.h"
 #include "src/flow/CombatFlow.h"
@@ -154,28 +153,29 @@ TEST_CASE("JawWorm ascension HP scaling", "[monster][jawworm][unit]") {
     REQUIRE(def.hpMin[tc.asc] == tc.expectedMin);
     REQUIRE(def.hpMax[tc.asc] == tc.expectedMax);
 
-    JawWorm worm(tc.asc);
-    REQUIRE(worm.max_hp == tc.expectedDefaultHp);
-    REQUIRE(worm.current_hp == tc.expectedDefaultHp);
+    auto worm = createMonster(MonsterId::JAW_WORM, tc.asc);
+    REQUIRE(worm->monsterId == MonsterId::JAW_WORM);
+    REQUIRE(worm->max_hp == tc.expectedDefaultHp);
+    REQUIRE(worm->current_hp == tc.expectedDefaultHp);
 }
 
 TEST_CASE("JawWorm first move is Chomp and Bellow grants block and strength", "[monster][jawworm][unit]") {
     GameEngine engine;
     engine.startNewRun(1337);
-    engine.startCombat(std::make_shared<JawWorm>(0));
+    engine.startCombat(createMonster(MonsterId::JAW_WORM, 0));
     engine.combatState->enableLogging = false;
     engine.combatState->currentPhase = StatePhase::PLAYING_CARD;
     BasicRules::registerRules(engine);
 
-    auto worm = std::dynamic_pointer_cast<JawWorm>(engine.combatState->monsters[0]);
+    auto worm = engine.combatState->monsters[0];
     worm->rollIntent(engine);
     REQUIRE(worm->getRealIntent().type == IntentType::ATTACK);
-    REQUIRE(worm->getRealIntent().move_id == JawWormBrain::CHOMP);
+    REQUIRE(worm->getRealIntent().move_name == "Chomp");
     REQUIRE(worm->getRealIntent().base_damage == 11);
 
     CombatFlow flow;
     worm->setBrain(std::make_shared<FixedBrain>(std::vector<Intent>{
-        Intent(IntentType::BUFF, 0, 1, 6, {}).withMove(JawWormBrain::BELLOW, "Bellow")
+        Intent(IntentType::BUFF, 0, 1, 6, {}).withMove(2, "Bellow")
     }));
     worm->rollIntent(engine);
     engine.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(worm));
@@ -188,22 +188,22 @@ TEST_CASE("JawWorm first move is Chomp and Bellow grants block and strength", "[
 
 TEST_CASE("IntentBrain move history tracks lastMove and lastTwoMoves", "[monster][brain][unit]") {
     GameEngine engine = createTestEngine();
-    JawWorm worm(0);
+    auto worm = createMonster(MonsterId::JAW_WORM, 0);
     auto brain = std::make_shared<FixedBrain>(std::vector<Intent>{
         Intent(IntentType::ATTACK, 10, 1, 0, engine.combatState->player).withMove(1, "Attack1"),
         Intent(IntentType::DEFEND, 0, 1, 5, {}).withMove(2, "Defend"),
         Intent(IntentType::ATTACK, 10, 1, 0, engine.combatState->player).withMove(3, "Attack2")
     });
 
-    brain->decide(*engine.combatState, &worm);
+    brain->decide(*engine.combatState, worm.get());
     REQUIRE(brain->lastMove(1));
     REQUIRE(!brain->lastMove(2));
 
-    brain->decide(*engine.combatState, &worm);
+    brain->decide(*engine.combatState, worm.get());
     REQUIRE(brain->lastMove(2));
     REQUIRE(!brain->lastTwoMoves(2));
 
-    brain->decide(*engine.combatState, &worm);
+    brain->decide(*engine.combatState, worm.get());
     REQUIRE(brain->lastMove(3));
     REQUIRE(!brain->lastTwoMoves(3));
 }

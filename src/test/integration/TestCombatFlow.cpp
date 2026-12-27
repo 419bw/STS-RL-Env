@@ -3,7 +3,7 @@
 #include <vector>
 #include "src/engine/GameEngine.h"
 #include "src/flow/CombatFlow.h"
-#include "src/character/monster/JawWorm.h"
+#include "src/character/Monsters.h"
 #include "src/intent/FixedBrain.h"
 #include "src/card/Cards.h"
 #include "src/power/Powers.h"
@@ -27,7 +27,7 @@ TEST_CASE("CombatFlow visits all phases and ends on player death via endTurn", "
     for (int i = 0; i < 5; ++i) {
         engine.runState->masterDeck.push_back(createCard(CardId::STRIKE));
     }
-    engine.startCombat(std::make_shared<JawWorm>(0));
+    engine.startCombat(createMonster(MonsterId::JAW_WORM, 0));
     engine.combatState->enableLogging = false;
     BasicRules::registerRules(engine);
 
@@ -77,7 +77,7 @@ TEST_CASE("Mid-combat death does not overwrite BATTLE_END", "[combatflow][regres
     engine.runState->player->current_hp = 5;
     engine.runState->masterDeck.push_back(createCard(CardId::STRIKE));
 
-    auto monster = std::make_shared<JawWorm>(0);
+    auto monster = createMonster(MonsterId::JAW_WORM, 0);
     monster->setBrain(std::make_shared<FixedBrain>(std::vector<Intent>{
         Intent(IntentType::ATTACK, 10, 1, 0, engine.runState->player)
     }));
@@ -133,7 +133,7 @@ TEST_CASE("ON_MONSTER_DEATH fires once before clearPowers", "[combatflow][regres
     });
 
     engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-        engine.combatState->player, monster, std::make_shared<VulnerablePower>(2)));
+        engine.combatState->player, monster, createPower(PowerId::VULNERABLE, 2)));
     engine.actionManager.addAction(std::make_unique<DamageAction>(
         engine.combatState->player, monster, 10));
     engine.actionManager.executeUntilBlocked(engine, flow);
@@ -146,7 +146,7 @@ TEST_CASE("ON_MONSTER_DEATH fires once before clearPowers", "[combatflow][regres
 TEST_CASE("Turn start decays block for both sides and recharges player energy", "[combatflow][regression]") {
     GameEngine engine;
     engine.startNewRun(42);
-    auto monster = std::make_shared<JawWorm>(0);
+    auto monster = createMonster(MonsterId::JAW_WORM, 0);
     monster->setBrain(std::make_shared<FixedBrain>(std::vector<Intent>{
         Intent(IntentType::DEFEND, 0, 1, 7, {})
     }));
@@ -180,7 +180,7 @@ TEST_CASE("Turn start decays block for both sides and recharges player energy", 
 TEST_CASE("PlayerActions::endTurn ignores calls outside idle PLAYER_ACTION", "[combatflow][unit]") {
     GameEngine engine;
     engine.startNewRun(42);
-    engine.startCombat(std::make_shared<JawWorm>(0));
+    engine.startCombat(createMonster(MonsterId::JAW_WORM, 0));
     engine.combatState->enableLogging = false;
     BasicRules::registerRules(engine);
 
@@ -204,7 +204,7 @@ TEST_CASE("PlayerActions::endTurn ignores calls outside idle PLAYER_ACTION", "[c
 TEST_CASE("PlayerActions::playCard rejects invalid target with zero side effects", "[combatflow][regression]") {
     GameEngine engine;
     engine.startNewRun(42);
-    auto monster = std::make_shared<JawWorm>(0);
+    auto monster = createMonster(MonsterId::JAW_WORM, 0);
     engine.startCombat(monster);
     engine.combatState->enableLogging = false;
     BasicRules::registerRules(engine);
@@ -266,7 +266,7 @@ TEST_CASE("createCard factory, upgrade, clone, and CombatState cleanup", "[data]
 
     GameEngine engine;
     engine.startNewRun(42);
-    auto monster = std::make_shared<JawWorm>(0);
+    auto monster = createMonster(MonsterId::JAW_WORM, 0);
     engine.startCombat(monster);
     engine.combatState->enableLogging = false;
     BasicRules::registerRules(engine);
@@ -279,7 +279,7 @@ TEST_CASE("createCard factory, upgrade, clone, and CombatState cleanup", "[data]
     REQUIRE(monster->getPower(PowerId::VULNERABLE)->getAmount() == 3);
 
     engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-        engine.combatState->player, engine.combatState->player, std::make_shared<StrengthPower>(2)));
+        engine.combatState->player, engine.combatState->player, createPower(PowerId::STRENGTH, 2)));
     engine.actionManager.executeUntilBlocked(engine, flow);
     REQUIRE(engine.combatState->player->getPowerCount() == 1);
 

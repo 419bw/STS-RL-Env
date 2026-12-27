@@ -5,7 +5,8 @@
 #include "src/utils/Logger.h"
 #include "src/intent/Intent.h"
 
-Monster::Monster(std::string n, int hp) : Character(n, hp), deathReported(false), brain(nullptr) {}
+Monster::Monster(std::string n, int hp, MonsterId id)
+    : Character(n, hp), monsterId(id), deathReported(false), brain(nullptr) {}
 
 void Monster::rollIntent(GameEngine& engine) {
     auto& state = *engine.combatState;

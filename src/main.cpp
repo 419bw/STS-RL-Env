@@ -11,7 +11,7 @@
 #include "src/action/PlayerActions.h"
 #include "src/card/Cards.h"
 #include "src/character/Character.h"
-#include "src/character/monster/JawWorm.h"
+#include "src/character/Monsters.h"
 #include "src/intent/FixedBrain.h"
 #include "src/core/Types.h"
 #include "src/utils/Logger.h"
@@ -34,7 +34,7 @@ int main() {
     STS_LOG(*runState, "\n=== [初始化] 怪物阵容 ===\n");
 
     // JawWorm - 有趣的 AI 行为：基于 move history 做决策
-    auto jawWorm = std::make_shared<JawWorm>(0);
+    auto jawWorm = createMonster(MonsterId::JAW_WORM, 0);
     jawWorm->name = "JawWorm";
     STS_LOG(*runState, "  [AI类型] JawWorm: 基于 move history 做决策\n");
     STS_LOG(*runState, "    HP: " << jawWorm->current_hp << "/" << jawWorm->max_hp << "\n");
