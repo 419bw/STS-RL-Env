@@ -1,0 +1,13 @@
+{
+  "num_id": 7,
+  "id": "SLIMED",
+  "name": "黏液",
+  "color": "COLORLESS",
+  "rarity": "COMMON",
+  "type": "STATUS",
+  "target": "SELF",
+  "base": {
+    "cost": 1,
+    "flags": ["EXHAUST"]
+  }
+}

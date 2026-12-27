@@ -1,0 +1,16 @@
+{
+  "num_id": 4,
+  "id": "LOUSE_DEFENSIVE",
+  "name": "Louse",
+  "hp": {
+    "asc0": [11, 17],
+    "asc7": [12, 18]
+  },
+  "moves": {
+    "bite_min": { "asc0": 5, "asc2": 6 },
+    "bite_max": { "asc0": 7, "asc2": 8 },
+    "spit_web_weak": { "asc0": 2 },
+    "curl_up_min": { "asc0": 3, "asc7": 4, "asc17": 9 },
+    "curl_up_max": { "asc0": 7, "asc7": 8, "asc17": 12 }
+  }
+}

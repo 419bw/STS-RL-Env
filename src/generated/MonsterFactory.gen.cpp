@@ -2,10 +2,24 @@
 #include "src/character/Monsters.h"
 
 std::shared_ptr<Monster> makeMonster_JAW_WORM(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_CULTIST(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_LOUSE_NORMAL(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_LOUSE_DEFENSIVE(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_ACID_SLIME_S(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_SPIKE_SLIME_S(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_ACID_SLIME_M(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_SPIKE_SLIME_M(int ascensionLevel);
 
 std::shared_ptr<Monster> createMonster(MonsterId id, int ascensionLevel) {
     switch (id) {
         case MonsterId::JAW_WORM: return makeMonster_JAW_WORM(ascensionLevel);
+        case MonsterId::CULTIST: return makeMonster_CULTIST(ascensionLevel);
+        case MonsterId::LOUSE_NORMAL: return makeMonster_LOUSE_NORMAL(ascensionLevel);
+        case MonsterId::LOUSE_DEFENSIVE: return makeMonster_LOUSE_DEFENSIVE(ascensionLevel);
+        case MonsterId::ACID_SLIME_S: return makeMonster_ACID_SLIME_S(ascensionLevel);
+        case MonsterId::SPIKE_SLIME_S: return makeMonster_SPIKE_SLIME_S(ascensionLevel);
+        case MonsterId::ACID_SLIME_M: return makeMonster_ACID_SLIME_M(ascensionLevel);
+        case MonsterId::SPIKE_SLIME_M: return makeMonster_SPIKE_SLIME_M(ascensionLevel);
         default: return nullptr;
     }
 }

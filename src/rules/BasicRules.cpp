@@ -27,6 +27,11 @@ void BasicRules::registerRules(GameEngine& engine) {
             if (!eng.combatState) return true;
             //重置怪物意图（战斗开始时，所有怪物意图重置为默认值）
             eng.actionManager.addAction(std::make_unique<ResetAllBrainsAction>());
+            for (auto& monster : eng.combatState->monsters) {
+                if (!monster->isDead()) {
+                    monster->usePreBattleAction(eng);
+                }
+            }
             STS_LOG(*eng.combatState, "    [BasicRules] 战斗开始 -> 洗牌 + 刷新怪物意图\n");
             eng.actionManager.addAction(std::make_unique<ShuffleDiscardIntoDrawAction>());
             // 刷新所有怪物意图（为下回合准备）

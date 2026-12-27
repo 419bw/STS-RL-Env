@@ -8,7 +8,14 @@
 enum class MonsterId : uint16_t {
     UNKNOWN = 0,
     JAW_WORM = 1,
-    COUNT = 2,
+    CULTIST = 2,
+    LOUSE_NORMAL = 3,
+    LOUSE_DEFENSIVE = 4,
+    ACID_SLIME_S = 5,
+    SPIKE_SLIME_S = 6,
+    ACID_SLIME_M = 7,
+    SPIKE_SLIME_M = 8,
+    COUNT = 9,
 };
 
 struct MonsterDef {
@@ -19,10 +26,17 @@ struct MonsterDef {
     std::array<int16_t, 21> hpMax{};
 };
 
-inline constexpr size_t kMaxMonsterNumId = 1;
+inline constexpr size_t kMaxMonsterNumId = 8;
 inline constexpr MonsterDef kMonsterDefs[kMaxMonsterNumId + 1] = {
     {false, MonsterId::UNKNOWN, "", {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}, {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}},
     {true, MonsterId::JAW_WORM, "Jaw Worm", {{40, 40, 40, 40, 40, 40, 40, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42}}, {{44, 44, 44, 44, 44, 44, 44, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46}}},
+    {true, MonsterId::CULTIST, "Cultist", {{48, 48, 48, 48, 48, 48, 48, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50}}, {{54, 54, 54, 54, 54, 54, 54, 56, 56, 56, 56, 56, 56, 56, 56, 56, 56, 56, 56, 56, 56}}},
+    {true, MonsterId::LOUSE_NORMAL, "Louse", {{10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11}}, {{15, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16}}},
+    {true, MonsterId::LOUSE_DEFENSIVE, "Louse", {{11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}}, {{17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18}}},
+    {true, MonsterId::ACID_SLIME_S, "Acid Slime (S)", {{8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9}}, {{12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13}}},
+    {true, MonsterId::SPIKE_SLIME_S, "Spike Slime (S)", {{10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11}}, {{14, 14, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15}}},
+    {true, MonsterId::ACID_SLIME_M, "Acid Slime (M)", {{28, 28, 28, 28, 28, 28, 28, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29}}, {{32, 32, 32, 32, 32, 32, 32, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34}}},
+    {true, MonsterId::SPIKE_SLIME_M, "Spike Slime (M)", {{28, 28, 28, 28, 28, 28, 28, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29}}, {{32, 32, 32, 32, 32, 32, 32, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34}}},
 };
 
 inline const MonsterDef& getMonsterDef(MonsterId id) {
@@ -39,3 +53,53 @@ struct JawWormMoves {
     std::array<int16_t, 21> bellowBlk{{6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 9, 9, 9, 9}};
 };
 inline constexpr JawWormMoves kJawWormMoves{};
+
+struct CultistMoves {
+    std::array<int16_t, 21> darkStrikeDmg{{6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}};
+    std::array<int16_t, 21> ritual{{3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5}};
+};
+inline constexpr CultistMoves kCultistMoves{};
+
+struct LouseNormalMoves {
+    std::array<int16_t, 21> biteMin{{5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}};
+    std::array<int16_t, 21> biteMax{{7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}};
+    std::array<int16_t, 21> growStr{{3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4}};
+    std::array<int16_t, 21> curlUpMin{{3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 9, 9, 9, 9}};
+    std::array<int16_t, 21> curlUpMax{{7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 12, 12, 12, 12}};
+};
+inline constexpr LouseNormalMoves kLouseNormalMoves{};
+
+struct LouseDefensiveMoves {
+    std::array<int16_t, 21> biteMin{{5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}};
+    std::array<int16_t, 21> biteMax{{7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}};
+    std::array<int16_t, 21> spitWebWeak{{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}};
+    std::array<int16_t, 21> curlUpMin{{3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 9, 9, 9, 9}};
+    std::array<int16_t, 21> curlUpMax{{7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 12, 12, 12, 12}};
+};
+inline constexpr LouseDefensiveMoves kLouseDefensiveMoves{};
+
+struct AcidSlimeSMoves {
+    std::array<int16_t, 21> tackleDmg{{3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}};
+    std::array<int16_t, 21> weak{{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}};
+};
+inline constexpr AcidSlimeSMoves kAcidSlimeSMoves{};
+
+struct SpikeSlimeSMoves {
+    std::array<int16_t, 21> tackleDmg{{5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}};
+};
+inline constexpr SpikeSlimeSMoves kSpikeSlimeSMoves{};
+
+struct AcidSlimeMMoves {
+    std::array<int16_t, 21> spitDmg{{7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}};
+    std::array<int16_t, 21> tackleDmg{{10, 10, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}};
+    std::array<int16_t, 21> slimedCount{{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}};
+    std::array<int16_t, 21> weak{{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}};
+};
+inline constexpr AcidSlimeMMoves kAcidSlimeMMoves{};
+
+struct SpikeSlimeMMoves {
+    std::array<int16_t, 21> tackleDmg{{8, 8, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}};
+    std::array<int16_t, 21> slimedCount{{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}};
+    std::array<int16_t, 21> frail{{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}};
+};
+inline constexpr SpikeSlimeMMoves kSpikeSlimeMMoves{};

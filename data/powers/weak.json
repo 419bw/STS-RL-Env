@@ -1,0 +1,9 @@
+{
+  "num_id": 5,
+  "id": "WEAK",
+  "name": "虚弱",
+  "type": "DEBUFF",
+  "params": {
+    "multiplier": 0.75
+  }
+}

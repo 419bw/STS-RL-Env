@@ -13,7 +13,8 @@ enum class CardId : uint16_t {
     WHIRLWIND = 4,
     DEADLY_POISON = 5,
     SHURIKEN = 6,
-    COUNT = 7,
+    SLIMED = 7,
+    COUNT = 8,
 };
 
 enum CardFlag : uint16_t {
@@ -45,7 +46,7 @@ struct CardDef {
     CardStats upgraded{};
 };
 
-inline constexpr size_t kMaxCardNumId = 6;
+inline constexpr size_t kMaxCardNumId = 7;
 inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {false, CardId::UNKNOWN, "", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::STRIKE, "Strike", CardColor::RED, CardRarity::BASIC, CardType::ATTACK, CardTarget::ENEMY, {1, 6, 0, 0, CARD_FLAG_STRIKE}, {1, 9, 0, 0, CARD_FLAG_STRIKE}},
@@ -54,6 +55,7 @@ inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {true, CardId::WHIRLWIND, "Whirlwind", CardColor::RED, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ALL_ENEMY, {-1, 5, 0, 0, CARD_FLAG_NONE}, {-1, 8, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::DEADLY_POISON, "Deadly Poison", CardColor::GREEN, CardRarity::COMMON, CardType::SKILL, CardTarget::ENEMY, {1, 0, 0, 5, CARD_FLAG_NONE}, {1, 0, 0, 7, CARD_FLAG_NONE}},
     {true, CardId::SHURIKEN, "Shuriken", CardColor::COLORLESS, CardRarity::SPECIAL, CardType::ATTACK, CardTarget::RANDOM, {1, 3, 0, 3, CARD_FLAG_NONE}, {1, 4, 0, 3, CARD_FLAG_NONE}},
+    {true, CardId::SLIMED, "黏液", CardColor::COLORLESS, CardRarity::COMMON, CardType::STATUS, CardTarget::SELF, {1, 0, 0, 0, CARD_FLAG_EXHAUST}, {1, 0, 0, 0, CARD_FLAG_EXHAUST}},
 };
 
 inline const CardDef& getCardDef(CardId id) {

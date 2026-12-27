@@ -1,0 +1,13 @@
+{
+  "num_id": 2,
+  "id": "CULTIST",
+  "name": "Cultist",
+  "hp": {
+    "asc0": [48, 54],
+    "asc7": [50, 56]
+  },
+  "moves": {
+    "dark_strike_dmg": { "asc0": 6 },
+    "ritual": { "asc0": 3, "asc2": 4, "asc17": 5 }
+  }
+}

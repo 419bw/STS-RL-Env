@@ -1,0 +1,13 @@
+{
+  "num_id": 5,
+  "id": "ACID_SLIME_S",
+  "name": "Acid Slime (S)",
+  "hp": {
+    "asc0": [8, 12],
+    "asc7": [9, 13]
+  },
+  "moves": {
+    "tackle_dmg": { "asc0": 3, "asc2": 4 },
+    "weak": { "asc0": 1 }
+  }
+}

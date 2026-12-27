@@ -7,6 +7,7 @@ std::shared_ptr<AbstractCard> makeCard_BASH();
 std::shared_ptr<AbstractCard> makeCard_WHIRLWIND();
 std::shared_ptr<AbstractCard> makeCard_DEADLY_POISON();
 std::shared_ptr<AbstractCard> makeCard_SHURIKEN();
+std::shared_ptr<AbstractCard> makeCard_SLIMED();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -16,6 +17,7 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::WHIRLWIND: return makeCard_WHIRLWIND();
         case CardId::DEADLY_POISON: return makeCard_DEADLY_POISON();
         case CardId::SHURIKEN: return makeCard_SHURIKEN();
+        case CardId::SLIMED: return makeCard_SLIMED();
         default: return nullptr;
     }
 }

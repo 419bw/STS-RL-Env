@@ -5,6 +5,10 @@ std::shared_ptr<AbstractPower> makePower_VULNERABLE(int amount);
 std::shared_ptr<AbstractPower> makePower_POISON(int amount);
 std::shared_ptr<AbstractPower> makePower_STRENGTH(int amount);
 std::shared_ptr<AbstractPower> makePower_AGILITY(int amount);
+std::shared_ptr<AbstractPower> makePower_WEAK(int amount);
+std::shared_ptr<AbstractPower> makePower_RITUAL(int amount);
+std::shared_ptr<AbstractPower> makePower_CURL_UP(int amount);
+std::shared_ptr<AbstractPower> makePower_FRAIL(int amount);
 
 std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
     switch (id) {
@@ -12,6 +16,10 @@ std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
         case PowerId::POISON: return makePower_POISON(amount);
         case PowerId::STRENGTH: return makePower_STRENGTH(amount);
         case PowerId::AGILITY: return makePower_AGILITY(amount);
+        case PowerId::WEAK: return makePower_WEAK(amount);
+        case PowerId::RITUAL: return makePower_RITUAL(amount);
+        case PowerId::CURL_UP: return makePower_CURL_UP(amount);
+        case PowerId::FRAIL: return makePower_FRAIL(amount);
         default: return nullptr;
     }
 }

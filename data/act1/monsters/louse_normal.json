@@ -1,0 +1,16 @@
+{
+  "num_id": 3,
+  "id": "LOUSE_NORMAL",
+  "name": "Louse",
+  "hp": {
+    "asc0": [10, 15],
+    "asc7": [11, 16]
+  },
+  "moves": {
+    "bite_min": { "asc0": 5, "asc2": 6 },
+    "bite_max": { "asc0": 7, "asc2": 8 },
+    "grow_str": { "asc0": 3, "asc17": 4 },
+    "curl_up_min": { "asc0": 3, "asc7": 4, "asc17": 9 },
+    "curl_up_max": { "asc0": 7, "asc7": 8, "asc17": 12 }
+  }
+}

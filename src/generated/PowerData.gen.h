@@ -12,7 +12,11 @@ enum class PowerId : uint16_t {
     POISON = 2,
     STRENGTH = 3,
     AGILITY = 4,
-    COUNT = 5,
+    WEAK = 5,
+    RITUAL = 6,
+    CURL_UP = 7,
+    FRAIL = 8,
+    COUNT = 9,
 };
 
 struct PowerDef {
@@ -22,13 +26,17 @@ struct PowerDef {
     PowerType type = PowerType::BUFF;
 };
 
-inline constexpr size_t kMaxPowerNumId = 4;
+inline constexpr size_t kMaxPowerNumId = 8;
 inline constexpr PowerDef kPowerDefs[kMaxPowerNumId + 1] = {
     {false, PowerId::NONE, "", PowerType::BUFF},
     {true, PowerId::VULNERABLE, "易伤", PowerType::DEBUFF},
     {true, PowerId::POISON, "中毒", PowerType::DEBUFF},
     {true, PowerId::STRENGTH, "力量", PowerType::BUFF},
     {true, PowerId::AGILITY, "敏捷", PowerType::BUFF},
+    {true, PowerId::WEAK, "虚弱", PowerType::DEBUFF},
+    {true, PowerId::RITUAL, "仪式", PowerType::BUFF},
+    {true, PowerId::CURL_UP, "蜷缩", PowerType::BUFF},
+    {true, PowerId::FRAIL, "脆弱", PowerType::DEBUFF},
 };
 
 inline const PowerDef& getPowerDef(PowerId id) {
@@ -41,3 +49,13 @@ struct VulnerableParams {
     float multiplier = 1.5f;
 };
 inline constexpr VulnerableParams kVulnerableParams{};
+
+struct WeakParams {
+    float multiplier = 0.75f;
+};
+inline constexpr WeakParams kWeakParams{};
+
+struct FrailParams {
+    float multiplier = 0.75f;
+};
+inline constexpr FrailParams kFrailParams{};

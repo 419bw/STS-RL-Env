@@ -289,6 +289,7 @@ public:
     const Intent& getRealIntent() const { return currentIntent; }
     Intent getVisibleIntent(const CombatState& combat) const;
 
+    virtual void usePreBattleAction(GameEngine& engine) {}
     virtual void takeTurn(GameEngine& engine);
 protected:
     virtual void executeSpecialIntent(GameEngine& engine) {}

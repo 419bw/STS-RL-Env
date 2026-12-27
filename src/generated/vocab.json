@@ -1,18 +1,23 @@
 {
-  "schema_hash": "0x719A074FE2ED6E05",
+  "schema_hash": "0x035B041D14608321",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
     "BASH": 3,
     "WHIRLWIND": 4,
     "DEADLY_POISON": 5,
-    "SHURIKEN": 6
+    "SHURIKEN": 6,
+    "SLIMED": 7
   },
   "powers": {
     "VULNERABLE": 1,
     "POISON": 2,
     "STRENGTH": 3,
-    "AGILITY": 4
+    "AGILITY": 4,
+    "WEAK": 5,
+    "RITUAL": 6,
+    "CURL_UP": 7,
+    "FRAIL": 8
   },
   "relics": {
     "CUSTOM_VAJRA": 1,
@@ -25,7 +30,14 @@
     "STRENGTH_POTION": 1
   },
   "monsters": {
-    "JAW_WORM": 1
+    "JAW_WORM": 1,
+    "CULTIST": 2,
+    "LOUSE_NORMAL": 3,
+    "LOUSE_DEFENSIVE": 4,
+    "ACID_SLIME_S": 5,
+    "SPIKE_SLIME_S": 6,
+    "ACID_SLIME_M": 7,
+    "SPIKE_SLIME_M": 8
   },
   "characters": {
     "IRONCLAD": 1

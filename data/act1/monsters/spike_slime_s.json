@@ -1,0 +1,12 @@
+{
+  "num_id": 6,
+  "id": "SPIKE_SLIME_S",
+  "name": "Spike Slime (S)",
+  "hp": {
+    "asc0": [10, 14],
+    "asc7": [11, 15]
+  },
+  "moves": {
+    "tackle_dmg": { "asc0": 5, "asc2": 6 }
+  }
+}

@@ -45,10 +45,10 @@ public:
     }
 
 private:
-    int chompDmg = 11;
-    int thrashDmg = 7;
-    int bellowBlock = 6;
-    int thrashBlock = 5;
+    int chompDmg = 0;
+    int thrashDmg = 0;
+    int bellowBlock = 0;
+    int thrashBlock = 0;
     bool firstMove = true;
 
     Intent decideNextMove(CombatState& combat, Monster*, int randomNum) {
@@ -92,7 +92,7 @@ private:
 class JawWorm final : public Monster {
 public:
     explicit JawWorm(int ascensionLevel)
-        : Monster(getMonsterDef(MonsterId::JAW_WORM).name, 42, MonsterId::JAW_WORM),
+        : Monster(getMonsterDef(MonsterId::JAW_WORM).name, 0, MonsterId::JAW_WORM),
           brain_(std::make_shared<JawWormBrain>(ascensionLevel)) {
         setBrain(brain_);
         initializeStats(ascensionLevel);
@@ -122,7 +122,7 @@ public:
 
 private:
     std::shared_ptr<JawWormBrain> brain_;
-    int bellowStr = 3;
+    int bellowStr = 0;
 };
 
 }  // namespace

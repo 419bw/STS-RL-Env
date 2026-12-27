@@ -1,0 +1,9 @@
+{
+  "num_id": 8,
+  "id": "FRAIL",
+  "name": "脆弱",
+  "type": "DEBUFF",
+  "params": {
+    "multiplier": 0.75
+  }
+}
