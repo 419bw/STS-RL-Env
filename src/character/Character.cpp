@@ -236,10 +236,14 @@ bool Character::addPower(std::shared_ptr<AbstractPower> power) {
         return false;
     }
     
-    // 2. 查找是否存在同名状态
+    // 2. 查找是否存在同 ID 状态（PowerId::NONE 时回退为 name，方便纯测试 mock）
     for (auto& existingPower : powers) {
-        if (existingPower && existingPower->name == power->name) {
-            // 3. 找到同名状态，委托给状态自身处理叠加逻辑
+        if (!existingPower) continue;
+        bool same = (power->powerId != PowerId::NONE)
+            ? (existingPower->powerId == power->powerId)
+            : (existingPower->powerId == PowerId::NONE && existingPower->name == power->name);
+        if (same) {
+            // 3. 找到已有状态，委托给状态自身处理叠加逻辑
             existingPower->stackPower(power->getAmount());
             return false;  // 叠加完成，不是新添加
         }
@@ -263,22 +267,31 @@ void Character::removePower(std::shared_ptr<AbstractPower> power) {
     }
 }
 
-bool Character::hasPower(const std::string& powerName) const {
+bool Character::hasPower(PowerId id) const {
     for (const auto& power : powers) {
-        if (power && power->name == powerName) {
+        if (power && power->powerId == id) {
             return true;
         }
     }
     return false;
 }
 
-std::shared_ptr<AbstractPower> Character::getPower(const std::string& powerName) const {
+std::shared_ptr<AbstractPower> Character::getPower(PowerId id) const {
     for (const auto& power : powers) {
-        if (power && power->name == powerName) {
+        if (power && power->powerId == id) {
             return power;
         }
     }
     return nullptr;
+}
+
+void Character::removePower(PowerId id) {
+    auto it = std::find_if(powers.begin(), powers.end(), [id](const auto& p) {
+        return p && p->powerId == id;
+    });
+    if (it != powers.end()) {
+        powers.erase(it);
+    }
 }
 
 // clearPowers - 清空所有状态（用于死亡时清理）

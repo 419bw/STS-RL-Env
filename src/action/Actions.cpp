@@ -265,7 +265,7 @@ bool ApplyPowerAction::update(GameEngine& engine) {
             power->onApply(engine);
         } else {
             // 叠加到已有状态
-            auto existingPower = target->getPower(power->name);
+            auto existingPower = target->getPower(power->powerId);
             STS_LOG(*engine.combatState, "-> " << target->name << " 的 [" << power->name
                       << "] 叠加到 " << existingPower->getAmount() << " 层\n");
             if (existingPower->getAmount() == 0) {

@@ -4,6 +4,7 @@
 #include <memory>
 #include "src/core/ForwardDeclarations.h"
 #include "src/core/Types.h"
+#include "src/generated/RelicData.gen.h"
 
 // ==========================================
 // 遗物基类 (AbstractRelic)
@@ -25,8 +26,17 @@ struct EnergyRechargeQuery;
 class AbstractRelic : public std::enable_shared_from_this<AbstractRelic> {
 public:
     std::string name;
+    RelicId relicId = RelicId::NONE;
+    RelicRarity rarity = RelicRarity::COMMON;
+    ContentPool pool = ContentPool::SHARED;
+    int counter = -1;
 
-    AbstractRelic(std::string n) : name(n) {}
+    explicit AbstractRelic(RelicId id)
+        : name(getRelicDef(id).name), relicId(id),
+          rarity(getRelicDef(id).rarity), pool(getRelicDef(id).pool) {}
+    AbstractRelic(std::string n, RelicId id = RelicId::NONE,
+                  RelicRarity r = RelicRarity::COMMON, ContentPool p = ContentPool::SHARED)
+        : name(std::move(n)), relicId(id), rarity(r), pool(p) {}
     virtual ~AbstractRelic() = default;
 
     // ==========================================

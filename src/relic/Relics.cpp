@@ -50,7 +50,7 @@ void ChemicalXRelic::onEquip(GameEngine& engine, Character* target) {
             AbstractCard* playingCard = static_cast<AbstractCard*>(context);
 
             if (playingCard->cost == -1) {
-                playingCard->energyOnUse += 2;
+                playingCard->energyOnUse += kChemicalXParams.bonusEnergy;
                 STS_LOG(*eng.combatState, "[" << self->name << "] 触发！为 X 费牌注入额外能量。当前实际释放能量: "
                           << playingCard->energyOnUse << "\n");
             }

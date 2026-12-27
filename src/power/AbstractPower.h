@@ -4,6 +4,7 @@
 #include <memory>
 #include "src/core/Types.h"
 #include "src/core/ForwardDeclarations.h"
+#include "src/generated/PowerData.gen.h"
 
 struct BlockDecayQuery;
 struct EnergyRechargeQuery;
@@ -20,11 +21,15 @@ struct EnergyRechargeQuery;
 
 class AbstractPower : public std::enable_shared_from_this<AbstractPower> {
 public:
+    PowerId powerId = PowerId::NONE;
     std::string name;
     PowerType type;
 
-    AbstractPower(std::string n, int a, PowerType t) 
-        : name(n), amount(a), type(t), justApplied(false) {}
+    AbstractPower(PowerId id, int a)
+        : powerId(id), name(getPowerDef(id).name), type(getPowerDef(id).type),
+          amount(a), justApplied(false) {}
+    AbstractPower(std::string n, int a, PowerType t, PowerId id = PowerId::NONE)
+        : powerId(id), name(std::move(n)), type(t), amount(a), justApplied(false) {}
     virtual ~AbstractPower() = default;
 
     // ==========================================

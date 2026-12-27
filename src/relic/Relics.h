@@ -9,7 +9,7 @@
 // ==========================================
 class CustomVajraRelic : public AbstractRelic {
 public:
-    CustomVajraRelic() : AbstractRelic("魔改金刚杵") {}
+    CustomVajraRelic() : AbstractRelic(RelicId::CUSTOM_VAJRA) {}
     void onEquip(GameEngine& engine, Character* target) override;
 };
 
@@ -18,25 +18,24 @@ public:
 // ==========================================
 class ChemicalXRelic : public AbstractRelic {
 public:
-    ChemicalXRelic() : AbstractRelic("化学物X") {}
+    ChemicalXRelic() : AbstractRelic(RelicId::CHEMICAL_X) {}
     void onEquip(GameEngine& engine, Character* target) override;
 };
 
 // ==========================================
 // 具体遗物：鸟居
 //
-// 效果：受到不大于5的实际扣血时，将扣血改为1
+// 效果：受到不大于 maxHpLoss 的实际扣血时，改为 overrideHpLoss
 // 注意：这是在护甲之后触发，只影响伤害扣血
 // 阶段：在 onActualHpLoss 生效（只对伤害生效）
 // ==========================================
 class ToriiRelic : public AbstractRelic {
 public:
-    ToriiRelic() : AbstractRelic("鸟居") {}
+    ToriiRelic() : AbstractRelic(RelicId::TORII) {}
 
-    // 实际扣血时触发（护甲之后，只对伤害生效）
     int onActualHpLoss(int hpLoss, DamageType type) override {
-        if (hpLoss > 0 && hpLoss <= 5) {
-            return 1;
+        if (hpLoss > 0 && hpLoss <= kToriiParams.maxHpLoss) {
+            return kToriiParams.overrideHpLoss;
         }
         return hpLoss;
     }
@@ -45,17 +44,16 @@ public:
 // ==========================================
 // 具体遗物：钨合金棍
 //
-// 效果：受到的所有血量减少都减1
+// 效果：受到的所有血量减少都减 hpLossReduction
 // 注意：对所有掉血生效（伤害、中毒、献祭等）
 // 阶段：在 modifyHpLoss 生效（在 loseHp 中调用）
 // ==========================================
 class TungstenRodRelic : public AbstractRelic {
 public:
-    TungstenRodRelic() : AbstractRelic("钨合金棍") {}
+    TungstenRodRelic() : AbstractRelic(RelicId::TUNGSTEN_ROD) {}
 
-    // 所有掉血都会经过这里
     int modifyHpLoss(int amount) const override {
-        return std::max(0, amount - 1);
+        return std::max(0, amount - kTungstenRodParams.hpLossReduction);
     }
 };
 
@@ -67,7 +65,7 @@ public:
 // ==========================================
 class RunicDomeRelic : public AbstractRelic {
 public:
-    RunicDomeRelic() : AbstractRelic("符文圆顶") {}
+    RunicDomeRelic() : AbstractRelic(RelicId::RUNIC_DOME) {}
 
     bool canSeeEnemyIntents() const override { return false; }
 };

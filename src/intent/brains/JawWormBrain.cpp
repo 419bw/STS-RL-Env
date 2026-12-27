@@ -1,5 +1,7 @@
 #include "JawWormBrain.h"
 #include "src/state/CombatState.h"
+#include "src/generated/MonsterData.gen.h"
+#include <algorithm>
 #include <random>
 
 constexpr double BELLOW_WEIGHT = 45.0;
@@ -11,25 +13,12 @@ constexpr double PROB_CHOMP_VS_THRASH_FROM_BELLOW = 0.416;
 JawWormBrain::JawWormBrain(int ascensionLevel) : ascensionLevel_(ascensionLevel) {}
 
 void JawWormBrain::initializeStats(int ascensionLevel) {
-    if (ascensionLevel >= 17) {
-        bellowStr = 5;
-        bellowBlock = 9;
-        chompDmg = 12;
-        thrashDmg = 7;
-        thrashBlock = 5;
-    } else if (ascensionLevel >= 2) {
-        bellowStr = 4;
-        bellowBlock = 6;
-        chompDmg = 12;
-        thrashDmg = 7;
-        thrashBlock = 5;
-    } else {
-        bellowStr = 3;
-        bellowBlock = 6;
-        chompDmg = 11;
-        thrashDmg = 7;
-        thrashBlock = 5;
-    }
+    int asc = std::max(0, std::min(20, ascensionLevel));
+    bellowStr = kJawWormMoves.bellowStr[asc];
+    bellowBlock = kJawWormMoves.bellowBlk[asc];
+    chompDmg = kJawWormMoves.chompDmg[asc];
+    thrashDmg = kJawWormMoves.thrashDmg[asc];
+    thrashBlock = kJawWormMoves.thrashBlk[asc];
 }
 
 Intent JawWormBrain::decide(CombatState& combat, Monster* owner) {

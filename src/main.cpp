@@ -66,19 +66,19 @@ int main() {
 
     // 攻击牌：Strike x5
     for (int i = 0; i < 5; ++i) {
-        runState->masterDeck.push_back(std::make_shared<StrikeCard>());
+        runState->masterDeck.push_back(createCard(CardId::STRIKE));
     }
     // 毒素牌：Deadly Poison x3
     for (int i = 0; i < 3; ++i) {
-        runState->masterDeck.push_back(std::make_shared<DeadlyPoisonCard>());
+        runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
     }
     // AOE牌：Whirlwind x2
     for (int i = 0; i < 2; ++i) {
-        runState->masterDeck.push_back(std::make_shared<WhirlwindCard>());
+        runState->masterDeck.push_back(createCard(CardId::WHIRLWIND));
     }
     // 飞刀牌：Shuriken x3
     for (int i = 0; i < 3; ++i) {
-        runState->masterDeck.push_back(std::make_shared<ShurikenCard>());
+        runState->masterDeck.push_back(createCard(CardId::SHURIKEN));
     }
 
     STS_LOG(*runState, "  总卡组: " << runState->masterDeck.size() << " 张\n");

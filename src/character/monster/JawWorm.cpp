@@ -3,18 +3,23 @@
 #include "src/action/Actions.h"
 #include "src/power/Powers.h"
 #include "src/utils/Logger.h"
+#include "src/generated/MonsterData.gen.h"
 
 JawWorm::JawWorm(int ascensionLevel)
-    : Monster("Jaw Worm", 44), brain_(std::make_shared<JawWormBrain>(ascensionLevel)) {
+    : Monster(getMonsterDef(MonsterId::JAW_WORM).name, 42),
+      brain_(std::make_shared<JawWormBrain>(ascensionLevel)) {
     setBrain(brain_);
     initializeStats(ascensionLevel);
 }
 
 void JawWorm::initializeStats(int ascensionLevel) {
-    max_hp = (ascensionLevel >= 7) ? 44 : 42;
+    int asc = std::max(0, std::min(20, ascensionLevel));
+    const MonsterDef& def = getMonsterDef(MonsterId::JAW_WORM);
+    // 无 RNG 构造默认取区间中值；Phase 3 spawnEncounter 将用 monsterHpRng 在 [hpMin, hpMax] 掷值
+    max_hp = (def.hpMin[asc] + def.hpMax[asc]) / 2;
     current_hp = max_hp;
-    brain_->initializeStats(ascensionLevel);
-    bellowStr = (ascensionLevel >= 17) ? 5 : (ascensionLevel >= 2) ? 4 : 3;
+    brain_->initializeStats(asc);
+    bellowStr = kJawWormMoves.bellowStr[asc];
 }
 
 void JawWorm::executeSpecialIntent(GameEngine& engine) {

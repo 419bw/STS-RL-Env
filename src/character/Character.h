@@ -122,11 +122,14 @@ public:
     // 移除指定状态
     void removePower(std::shared_ptr<AbstractPower> power);
     
-    // 检查是否存在指定名称的状态
-    bool hasPower(const std::string& powerName) const;
-    
-    // 获取指定名称的状态（返回 nullptr 表示不存在）
-    std::shared_ptr<AbstractPower> getPower(const std::string& powerName) const;
+    // 检查是否存在指定 ID 的状态
+    bool hasPower(PowerId id) const;
+
+    // 获取指定 ID 的状态（返回 nullptr 表示不存在）
+    std::shared_ptr<AbstractPower> getPower(PowerId id) const;
+
+    // 移除指定 ID 的状态
+    void removePower(PowerId id);
     
     // 获取状态数量
     size_t getPowerCount() const { return powers.size(); }

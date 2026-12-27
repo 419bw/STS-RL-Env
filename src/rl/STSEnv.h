@@ -69,7 +69,7 @@ private:
     std::shared_ptr<Character> resolveTarget(
         const std::shared_ptr<AbstractCard>& card) const;
 
-    float getPowerAmount(const Character& c, const std::string& name) const;
+    float getPowerAmount(const Character& c, PowerId id) const;
     void encodePlayer(std::vector<float>& obs) const;
     void encodeMonster(std::vector<float>& obs) const;
     void encodeHand(std::vector<float>& obs) const;

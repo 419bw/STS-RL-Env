@@ -16,8 +16,8 @@
 // ==========================================
 class VulnerablePower : public AbstractPower {
 public:
-    VulnerablePower(int amount) 
-        : AbstractPower("易伤", amount, PowerType::DEBUFF) {}
+    VulnerablePower(int amount)
+        : AbstractPower(PowerId::VULNERABLE, amount) {}
     
     // 阶段2: 防御者受到伤害时应用易伤倍率
     float atDamageReceive(float damage, DamageType type, Character* source = nullptr) override;
@@ -36,7 +36,7 @@ public:
 class PoisonPower : public AbstractPower {
 public:
     PoisonPower(int amount)
-        : AbstractPower("中毒", amount, PowerType::DEBUFF) {}
+        : AbstractPower(PowerId::POISON, amount) {}
 
     void onApply(GameEngine& engine) override;
 };
@@ -44,13 +44,13 @@ public:
 class StrengthPower : public AbstractPower {
 public:
     StrengthPower(int amount)
-        : AbstractPower("力量", amount, PowerType::BUFF) {}
+        : AbstractPower(PowerId::STRENGTH, amount) {}
     float atDamageGive(float damage, DamageType type) override;
 };
 
 class AgilityPower : public AbstractPower {
 public:
     AgilityPower(int amount)
-        : AbstractPower("敏捷", amount, PowerType::BUFF) {}
+        : AbstractPower(PowerId::AGILITY, amount) {}
     float atBlockGive(float block) override;
 };

@@ -25,10 +25,10 @@ std::vector<float> STSEnv::reset() {
     engine_->runState->enableLogging = false;
 
     for (int i = 0; i < 5; ++i)
-        engine_->runState->masterDeck.push_back(std::make_shared<StrikeCard>());
+        engine_->runState->masterDeck.push_back(createCard(CardId::STRIKE));
     for (int i = 0; i < 5; ++i)
-        engine_->runState->masterDeck.push_back(std::make_shared<DefendCard>());
-    engine_->runState->masterDeck.push_back(std::make_shared<PainCard>());
+        engine_->runState->masterDeck.push_back(createCard(CardId::DEFEND));
+    engine_->runState->masterDeck.push_back(createCard(CardId::BASH));
 
     setupCombat();
 
@@ -220,8 +220,8 @@ std::vector<bool> STSEnv::getLegalActionMask() const {
 // Observation 编码
 // ==========================================
 
-float STSEnv::getPowerAmount(const Character& c, const std::string& name) const {
-    auto p = c.getPower(name);
+float STSEnv::getPowerAmount(const Character& c, PowerId id) const {
+    auto p = c.getPower(id);
     return p ? static_cast<float>(p->getAmount()) : 0.0f;
 }
 
@@ -230,10 +230,10 @@ void STSEnv::encodePlayer(std::vector<float>& obs) const {
     obs.push_back(static_cast<float>(p.current_hp) / p.max_hp);
     obs.push_back(std::min(static_cast<float>(p.block) / p.max_hp, 1.0f));
     obs.push_back(static_cast<float>(p.getEnergy()) / 3.0f);
-    obs.push_back(getPowerAmount(p, "力量") / 999.0f);
-    obs.push_back(getPowerAmount(p, "敏捷") / 999.0f);
-    obs.push_back(getPowerAmount(p, "易伤") / 999.0f);
-    obs.push_back(getPowerAmount(p, "中毒") / 999.0f);
+    obs.push_back(getPowerAmount(p, PowerId::STRENGTH) / 999.0f);
+    obs.push_back(getPowerAmount(p, PowerId::AGILITY) / 999.0f);
+    obs.push_back(getPowerAmount(p, PowerId::VULNERABLE) / 999.0f);
+    obs.push_back(getPowerAmount(p, PowerId::POISON) / 999.0f);
 }
 
 void STSEnv::encodeMonster(std::vector<float>& obs) const {
@@ -251,9 +251,9 @@ void STSEnv::encodeMonster(std::vector<float>& obs) const {
     obs.push_back(static_cast<float>(intent.base_damage) / 50.0f);
     obs.push_back(static_cast<float>(intent.effect_value) / 20.0f);
 
-    obs.push_back(getPowerAmount(m, "力量") / 999.0f);
-    obs.push_back(getPowerAmount(m, "易伤") / 999.0f);
-    obs.push_back(getPowerAmount(m, "中毒") / 999.0f);
+    obs.push_back(getPowerAmount(m, PowerId::STRENGTH) / 999.0f);
+    obs.push_back(getPowerAmount(m, PowerId::VULNERABLE) / 999.0f);
+    obs.push_back(getPowerAmount(m, PowerId::POISON) / 999.0f);
 }
 
 // ==========================================
