@@ -1,0 +1,14 @@
+{
+  "num_id": 10,
+  "id": "FUNGI_BEAST",
+  "name": "Fungi Beast",
+  "hp": {
+    "asc0": [22, 28],
+    "asc7": [24, 28]
+  },
+  "moves": {
+    "bite_dmg": { "asc0": 6 },
+    "str": { "asc0": 3, "asc2": 4, "asc17": 5 },
+    "spore_cloud": { "asc0": 2 }
+  }
+}

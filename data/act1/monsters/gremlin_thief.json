@@ -1,0 +1,12 @@
+{
+  "num_id": 12,
+  "id": "GREMLIN_THIEF",
+  "name": "Sneaky Gremlin",
+  "hp": {
+    "asc0": [10, 14],
+    "asc7": [11, 15]
+  },
+  "moves": {
+    "puncture_dmg": { "asc0": 9, "asc2": 10 }
+  }
+}

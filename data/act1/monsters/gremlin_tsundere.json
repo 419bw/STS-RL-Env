@@ -1,0 +1,13 @@
+{
+  "num_id": 13,
+  "id": "GREMLIN_TSUNDERE",
+  "name": "Shield Gremlin",
+  "hp": {
+    "asc0": [12, 15],
+    "asc7": [13, 17]
+  },
+  "moves": {
+    "block": { "asc0": 7, "asc7": 8, "asc17": 11 },
+    "bash_dmg": { "asc0": 6, "asc2": 8 }
+  }
+}

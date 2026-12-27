@@ -9,6 +9,13 @@ std::shared_ptr<Monster> makeMonster_ACID_SLIME_S(int ascensionLevel);
 std::shared_ptr<Monster> makeMonster_SPIKE_SLIME_S(int ascensionLevel);
 std::shared_ptr<Monster> makeMonster_ACID_SLIME_M(int ascensionLevel);
 std::shared_ptr<Monster> makeMonster_SPIKE_SLIME_M(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_SLAVER_BLUE(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_FUNGI_BEAST(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_GREMLIN_FAT(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_GREMLIN_THIEF(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_GREMLIN_TSUNDERE(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_GREMLIN_WARRIOR(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_GREMLIN_WIZARD(int ascensionLevel);
 
 std::shared_ptr<Monster> createMonster(MonsterId id, int ascensionLevel) {
     switch (id) {
@@ -20,6 +27,13 @@ std::shared_ptr<Monster> createMonster(MonsterId id, int ascensionLevel) {
         case MonsterId::SPIKE_SLIME_S: return makeMonster_SPIKE_SLIME_S(ascensionLevel);
         case MonsterId::ACID_SLIME_M: return makeMonster_ACID_SLIME_M(ascensionLevel);
         case MonsterId::SPIKE_SLIME_M: return makeMonster_SPIKE_SLIME_M(ascensionLevel);
+        case MonsterId::SLAVER_BLUE: return makeMonster_SLAVER_BLUE(ascensionLevel);
+        case MonsterId::FUNGI_BEAST: return makeMonster_FUNGI_BEAST(ascensionLevel);
+        case MonsterId::GREMLIN_FAT: return makeMonster_GREMLIN_FAT(ascensionLevel);
+        case MonsterId::GREMLIN_THIEF: return makeMonster_GREMLIN_THIEF(ascensionLevel);
+        case MonsterId::GREMLIN_TSUNDERE: return makeMonster_GREMLIN_TSUNDERE(ascensionLevel);
+        case MonsterId::GREMLIN_WARRIOR: return makeMonster_GREMLIN_WARRIOR(ascensionLevel);
+        case MonsterId::GREMLIN_WIZARD: return makeMonster_GREMLIN_WIZARD(ascensionLevel);
         default: return nullptr;
     }
 }

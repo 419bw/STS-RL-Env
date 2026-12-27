@@ -1,0 +1,14 @@
+{
+  "num_id": 9,
+  "id": "SLAVER_BLUE",
+  "name": "Blue Slaver",
+  "hp": {
+    "asc0": [46, 50],
+    "asc7": [48, 52]
+  },
+  "moves": {
+    "stab_dmg": { "asc0": 12, "asc2": 13 },
+    "rake_dmg": { "asc0": 7, "asc2": 8 },
+    "weak": { "asc0": 1, "asc17": 2 }
+  }
+}

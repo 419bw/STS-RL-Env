@@ -17,7 +17,9 @@ enum class PowerId : uint16_t {
     CURL_UP = 7,
     FRAIL = 8,
     LOSE_STRENGTH = 9,
-    COUNT = 10,
+    SPORE_CLOUD = 10,
+    ANGRY = 11,
+    COUNT = 12,
 };
 
 struct PowerDef {
@@ -27,7 +29,7 @@ struct PowerDef {
     PowerType type = PowerType::BUFF;
 };
 
-inline constexpr size_t kMaxPowerNumId = 9;
+inline constexpr size_t kMaxPowerNumId = 11;
 inline constexpr PowerDef kPowerDefs[kMaxPowerNumId + 1] = {
     {false, PowerId::NONE, "", PowerType::BUFF},
     {true, PowerId::VULNERABLE, "易伤", PowerType::DEBUFF},
@@ -39,6 +41,8 @@ inline constexpr PowerDef kPowerDefs[kMaxPowerNumId + 1] = {
     {true, PowerId::CURL_UP, "蜷缩", PowerType::BUFF},
     {true, PowerId::FRAIL, "脆弱", PowerType::DEBUFF},
     {true, PowerId::LOSE_STRENGTH, "力量流失", PowerType::DEBUFF},
+    {true, PowerId::SPORE_CLOUD, "孢子云", PowerType::BUFF},
+    {true, PowerId::ANGRY, "激怒", PowerType::BUFF},
 };
 
 inline const PowerDef& getPowerDef(PowerId id) {

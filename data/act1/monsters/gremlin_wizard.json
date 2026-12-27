@@ -1,0 +1,12 @@
+{
+  "num_id": 15,
+  "id": "GREMLIN_WIZARD",
+  "name": "Gremlin Wizard",
+  "hp": {
+    "asc0": [21, 25],
+    "asc7": [22, 26]
+  },
+  "moves": {
+    "blast_dmg": { "asc0": 25, "asc2": 30 }
+  }
+}

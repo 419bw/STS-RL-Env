@@ -318,6 +318,35 @@ bool GainBlockAction::update(GameEngine& engine) {
     return true;
 }
 
+GainBlockRandomMonsterAction::GainBlockRandomMonsterAction(std::shared_ptr<Character> src, int amt)
+    : source(std::move(src)), amount(amt) {}
+
+bool GainBlockRandomMonsterAction::update(GameEngine& engine) {
+    auto& combat = *engine.combatState;
+    std::vector<std::shared_ptr<Monster>> candidates;
+    for (const auto& m : combat.monsters) {
+        if (m != source && !m->isDead()) {
+            candidates.push_back(m);
+        }
+    }
+    std::shared_ptr<Character> target;
+    if (!candidates.empty()) {
+        std::uniform_int_distribution<size_t> dist(0, candidates.size() - 1);
+        target = candidates[dist(combat.combatRng.aiRng)];
+    } else {
+        target = source;
+    }
+    if (target && !target->isDead()) {
+        int gained = target->addBlockFinal(amount);
+        STS_LOG(combat, target->name << " 获得了 " << gained
+                  << " 点格挡，当前格挡: " << target->block << "\n");
+        if (gained > 0) {
+            engine.eventBus.publish(EventType::ON_BLOCK_GAINED, engine, target.get());
+        }
+    }
+    return true;
+}
+
 // ==========================================
 // ApplyPowerAction 实现
 // 

@@ -198,6 +198,14 @@ public:
     bool update(GameEngine& engine) override;
 };
 
+class GainBlockRandomMonsterAction : public AbstractAction {
+    std::shared_ptr<Character> source;
+    int amount;
+public:
+    GainBlockRandomMonsterAction(std::shared_ptr<Character> src, int amt);
+    bool update(GameEngine& engine) override;
+};
+
 // ==========================================
 // 施加状态动作 (ApplyPowerAction)
 //

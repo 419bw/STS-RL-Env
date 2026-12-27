@@ -1,0 +1,14 @@
+{
+  "num_id": 11,
+  "id": "GREMLIN_FAT",
+  "name": "Fat Gremlin",
+  "hp": {
+    "asc0": [13, 17],
+    "asc7": [14, 18]
+  },
+  "moves": {
+    "smash_dmg": { "asc0": 4, "asc2": 5 },
+    "weak": { "asc0": 1 },
+    "frail": { "asc0": 0, "asc17": 1 }
+  }
+}
