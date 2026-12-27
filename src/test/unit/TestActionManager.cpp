@@ -68,7 +68,9 @@ TEST_CASE("ActionManager addActionToFront has priority", "[actionmanager][unit]"
         std::weak_ptr<Character>(player),
         [&order](GameEngine&, Character*) { order.push_back(2); }));
 
-    engine.actionManager.addActionToFront(std::make_unique<DrawCardsAction>(0));
+    engine.actionManager.addActionToFront(LambdaAction::make(
+        std::weak_ptr<Character>(player),
+        [&order](GameEngine&, Character*) { order.push_back(1); }));
 
     engine.actionManager.addAction(LambdaAction::make(
         std::weak_ptr<Character>(player),
@@ -76,7 +78,7 @@ TEST_CASE("ActionManager addActionToFront has priority", "[actionmanager][unit]"
 
     engine.actionManager.executeUntilBlocked(engine, flow);
 
-    REQUIRE(order == std::vector<int>{2, 3});
+    REQUIRE(order == std::vector<int>{1, 2, 3});
 }
 
 TEST_CASE("ActionManager queue empties after execution", "[actionmanager][unit]") {

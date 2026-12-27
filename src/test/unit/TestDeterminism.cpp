@@ -94,8 +94,8 @@ TEST_CASE("Identical seeds produce identical combat trajectory", "[determinism][
                     PlayerActions::playCard(engine1, flow1, card1, engine1.combatState->monsters[0]);
                     PlayerActions::playCard(engine2, flow2, card2, engine2.combatState->monsters[0]);
                 } else {
-                    flow1.setPhase(BattlePhase::PLAYER_TURN_END);
-                    flow2.setPhase(BattlePhase::PLAYER_TURN_END);
+                    PlayerActions::endTurn(engine1, flow1);
+                    PlayerActions::endTurn(engine2, flow2);
                 }
             }
         }
@@ -161,11 +161,11 @@ TEST_CASE("Multiple engine resets maintain determinism", "[determinism][unit]") 
 
             if (flow1.getCurrentPhase() == BattlePhase::PLAYER_ACTION &&
                 engine1.actionManager.isQueueEmpty()) {
-                flow1.setPhase(BattlePhase::PLAYER_TURN_END);
+                PlayerActions::endTurn(engine1, flow1);
             }
             if (flow2.getCurrentPhase() == BattlePhase::PLAYER_ACTION &&
                 engine2.actionManager.isQueueEmpty()) {
-                flow2.setPhase(BattlePhase::PLAYER_TURN_END);
+                PlayerActions::endTurn(engine2, flow2);
             }
         }
 

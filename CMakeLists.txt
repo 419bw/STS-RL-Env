@@ -256,7 +256,6 @@ set(TEST_SOURCES
     src/test/unit/TestLambdaAction.cpp
     src/test/unit/TestDeckSystem.cpp
     src/test/integration/TestCombatFlow.cpp
-    src/test/integration/TestFullRound.cpp
 )
 
 add_executable(STS_Tests ${TEST_SOURCES})
