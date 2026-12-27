@@ -1,0 +1,11 @@
+{
+  "num_id": 28,
+  "id": "HAVOC",
+  "name": "破灭",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "SKILL",
+  "target": "NONE",
+  "base": { "cost": 1 },
+  "upgraded": { "cost": 0 }
+}

@@ -1,0 +1,11 @@
+{
+  "num_id": 11,
+  "id": "CLEAVE",
+  "name": "顺劈斩",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ALL_ENEMY",
+  "base": { "cost": 1, "damage": 8 },
+  "upgraded": { "damage": 11 }
+}

@@ -1,0 +1,11 @@
+{
+  "num_id": 15,
+  "id": "THUNDERCLAP",
+  "name": "闪电霹雳",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ALL_ENEMY",
+  "base": { "cost": 1, "damage": 4, "magic": 1 },
+  "upgraded": { "damage": 7 }
+}

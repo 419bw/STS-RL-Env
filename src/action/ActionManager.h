@@ -40,6 +40,17 @@ public:
     // O(1) 入队到队头
     void addActionToFront(std::unique_ptr<AbstractAction> action);
 
+    // 执行产生子动作的回调，将其按内部 FIFO 顺序整体插到队头
+    template <typename Fn>
+    void runAsFrontBatch(Fn&& fn) {
+        auto saved = std::move(actionQueue);
+        actionQueue.clear();
+        fn();
+        for (auto& pending : saved) {
+            actionQueue.push_back(std::move(pending));
+        }
+    }
+
     // 检查队列是否为空
     bool isQueueEmpty() const;
 

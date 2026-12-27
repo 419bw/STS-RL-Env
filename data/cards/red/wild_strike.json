@@ -1,0 +1,11 @@
+{
+  "num_id": 22,
+  "id": "WILD_STRIKE",
+  "name": "狂野打击",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1, "damage": 12, "flags": ["STRIKE"] },
+  "upgraded": { "damage": 17 }
+}

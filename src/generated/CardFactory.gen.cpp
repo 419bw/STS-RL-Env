@@ -8,6 +8,27 @@ std::shared_ptr<AbstractCard> makeCard_WHIRLWIND();
 std::shared_ptr<AbstractCard> makeCard_DEADLY_POISON();
 std::shared_ptr<AbstractCard> makeCard_SHURIKEN();
 std::shared_ptr<AbstractCard> makeCard_SLIMED();
+std::shared_ptr<AbstractCard> makeCard_POMMEL_STRIKE();
+std::shared_ptr<AbstractCard> makeCard_SHRUG_IT_OFF();
+std::shared_ptr<AbstractCard> makeCard_IRON_WAVE();
+std::shared_ptr<AbstractCard> makeCard_CLEAVE();
+std::shared_ptr<AbstractCard> makeCard_TWIN_STRIKE();
+std::shared_ptr<AbstractCard> makeCard_CLOTHESLINE();
+std::shared_ptr<AbstractCard> makeCard_ANGER();
+std::shared_ptr<AbstractCard> makeCard_THUNDERCLAP();
+std::shared_ptr<AbstractCard> makeCard_HEAVY_BLADE();
+std::shared_ptr<AbstractCard> makeCard_BODY_SLAM();
+std::shared_ptr<AbstractCard> makeCard_SWORD_BOOMERANG();
+std::shared_ptr<AbstractCard> makeCard_CLASH();
+std::shared_ptr<AbstractCard> makeCard_PERFECTED_STRIKE();
+std::shared_ptr<AbstractCard> makeCard_WOUND();
+std::shared_ptr<AbstractCard> makeCard_WILD_STRIKE();
+std::shared_ptr<AbstractCard> makeCard_FLEX();
+std::shared_ptr<AbstractCard> makeCard_TRUE_GRIT();
+std::shared_ptr<AbstractCard> makeCard_ARMAMENTS();
+std::shared_ptr<AbstractCard> makeCard_HEADBUTT();
+std::shared_ptr<AbstractCard> makeCard_WARCRY();
+std::shared_ptr<AbstractCard> makeCard_HAVOC();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -18,6 +39,27 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::DEADLY_POISON: return makeCard_DEADLY_POISON();
         case CardId::SHURIKEN: return makeCard_SHURIKEN();
         case CardId::SLIMED: return makeCard_SLIMED();
+        case CardId::POMMEL_STRIKE: return makeCard_POMMEL_STRIKE();
+        case CardId::SHRUG_IT_OFF: return makeCard_SHRUG_IT_OFF();
+        case CardId::IRON_WAVE: return makeCard_IRON_WAVE();
+        case CardId::CLEAVE: return makeCard_CLEAVE();
+        case CardId::TWIN_STRIKE: return makeCard_TWIN_STRIKE();
+        case CardId::CLOTHESLINE: return makeCard_CLOTHESLINE();
+        case CardId::ANGER: return makeCard_ANGER();
+        case CardId::THUNDERCLAP: return makeCard_THUNDERCLAP();
+        case CardId::HEAVY_BLADE: return makeCard_HEAVY_BLADE();
+        case CardId::BODY_SLAM: return makeCard_BODY_SLAM();
+        case CardId::SWORD_BOOMERANG: return makeCard_SWORD_BOOMERANG();
+        case CardId::CLASH: return makeCard_CLASH();
+        case CardId::PERFECTED_STRIKE: return makeCard_PERFECTED_STRIKE();
+        case CardId::WOUND: return makeCard_WOUND();
+        case CardId::WILD_STRIKE: return makeCard_WILD_STRIKE();
+        case CardId::FLEX: return makeCard_FLEX();
+        case CardId::TRUE_GRIT: return makeCard_TRUE_GRIT();
+        case CardId::ARMAMENTS: return makeCard_ARMAMENTS();
+        case CardId::HEADBUTT: return makeCard_HEADBUTT();
+        case CardId::WARCRY: return makeCard_WARCRY();
+        case CardId::HAVOC: return makeCard_HAVOC();
         default: return nullptr;
     }
 }

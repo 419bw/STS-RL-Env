@@ -193,6 +193,12 @@ void PlayerActions::chooseCards(GameEngine& engine, CombatFlow& flow, const std:
             case SelectionPurpose::DISCARD_FROM_HAND:
                 engine.actionManager.addActionToFront(std::make_unique<SpecificCardDiscardAction>(selectedCard));
                 break;
+            case SelectionPurpose::UPGRADE_IN_HAND:
+                engine.actionManager.addActionToFront(std::make_unique<UpgradeCardAction>(selectedCard));
+                break;
+            case SelectionPurpose::PUT_ON_TOP_OF_DRAW:
+                engine.actionManager.addActionToFront(std::make_unique<MoveCardToTopOfDrawAction>(selectedCard));
+                break;
         }
     }
 

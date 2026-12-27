@@ -1,0 +1,11 @@
+{
+  "num_id": 9,
+  "id": "SHRUG_IT_OFF",
+  "name": "耸肩无视",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 1, "block": 8, "magic": 1 },
+  "upgraded": { "block": 11 }
+}

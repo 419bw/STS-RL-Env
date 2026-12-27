@@ -1,0 +1,11 @@
+{
+  "num_id": 26,
+  "id": "HEADBUTT",
+  "name": "头槌",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1, "damage": 9 },
+  "upgraded": { "damage": 12 }
+}

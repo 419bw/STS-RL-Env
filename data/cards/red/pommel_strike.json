@@ -1,0 +1,11 @@
+{
+  "num_id": 8,
+  "id": "POMMEL_STRIKE",
+  "name": "剑柄打击",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1, "damage": 9, "magic": 1, "flags": ["STRIKE"] },
+  "upgraded": { "damage": 10, "magic": 2 }
+}

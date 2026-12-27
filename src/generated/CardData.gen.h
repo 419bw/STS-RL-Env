@@ -14,7 +14,28 @@ enum class CardId : uint16_t {
     DEADLY_POISON = 5,
     SHURIKEN = 6,
     SLIMED = 7,
-    COUNT = 8,
+    POMMEL_STRIKE = 8,
+    SHRUG_IT_OFF = 9,
+    IRON_WAVE = 10,
+    CLEAVE = 11,
+    TWIN_STRIKE = 12,
+    CLOTHESLINE = 13,
+    ANGER = 14,
+    THUNDERCLAP = 15,
+    HEAVY_BLADE = 16,
+    BODY_SLAM = 17,
+    SWORD_BOOMERANG = 18,
+    CLASH = 19,
+    PERFECTED_STRIKE = 20,
+    WOUND = 21,
+    WILD_STRIKE = 22,
+    FLEX = 23,
+    TRUE_GRIT = 24,
+    ARMAMENTS = 25,
+    HEADBUTT = 26,
+    WARCRY = 27,
+    HAVOC = 28,
+    COUNT = 29,
 };
 
 enum CardFlag : uint16_t {
@@ -46,7 +67,7 @@ struct CardDef {
     CardStats upgraded{};
 };
 
-inline constexpr size_t kMaxCardNumId = 7;
+inline constexpr size_t kMaxCardNumId = 28;
 inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {false, CardId::UNKNOWN, "", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::STRIKE, "Strike", CardColor::RED, CardRarity::BASIC, CardType::ATTACK, CardTarget::ENEMY, {1, 6, 0, 0, CARD_FLAG_STRIKE}, {1, 9, 0, 0, CARD_FLAG_STRIKE}},
@@ -56,6 +77,27 @@ inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {true, CardId::DEADLY_POISON, "Deadly Poison", CardColor::GREEN, CardRarity::COMMON, CardType::SKILL, CardTarget::ENEMY, {1, 0, 0, 5, CARD_FLAG_NONE}, {1, 0, 0, 7, CARD_FLAG_NONE}},
     {true, CardId::SHURIKEN, "Shuriken", CardColor::COLORLESS, CardRarity::SPECIAL, CardType::ATTACK, CardTarget::RANDOM, {1, 3, 0, 3, CARD_FLAG_NONE}, {1, 4, 0, 3, CARD_FLAG_NONE}},
     {true, CardId::SLIMED, "黏液", CardColor::COLORLESS, CardRarity::COMMON, CardType::STATUS, CardTarget::SELF, {1, 0, 0, 0, CARD_FLAG_EXHAUST}, {1, 0, 0, 0, CARD_FLAG_EXHAUST}},
+    {true, CardId::POMMEL_STRIKE, "剑柄打击", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {1, 9, 0, 1, CARD_FLAG_STRIKE}, {1, 10, 0, 2, CARD_FLAG_STRIKE}},
+    {true, CardId::SHRUG_IT_OFF, "耸肩无视", CardColor::RED, CardRarity::COMMON, CardType::SKILL, CardTarget::SELF, {1, 0, 8, 1, CARD_FLAG_NONE}, {1, 0, 11, 1, CARD_FLAG_NONE}},
+    {true, CardId::IRON_WAVE, "铁斩波", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {1, 5, 5, 0, CARD_FLAG_NONE}, {1, 7, 7, 0, CARD_FLAG_NONE}},
+    {true, CardId::CLEAVE, "顺劈斩", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ALL_ENEMY, {1, 8, 0, 0, CARD_FLAG_NONE}, {1, 11, 0, 0, CARD_FLAG_NONE}},
+    {true, CardId::TWIN_STRIKE, "双重打击", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {1, 5, 0, 2, CARD_FLAG_STRIKE}, {1, 7, 0, 2, CARD_FLAG_STRIKE}},
+    {true, CardId::CLOTHESLINE, "金刚臂", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {2, 12, 0, 2, CARD_FLAG_NONE}, {2, 14, 0, 3, CARD_FLAG_NONE}},
+    {true, CardId::ANGER, "愤怒", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 6, 0, 0, CARD_FLAG_NONE}, {0, 8, 0, 0, CARD_FLAG_NONE}},
+    {true, CardId::THUNDERCLAP, "闪电霹雳", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ALL_ENEMY, {1, 4, 0, 1, CARD_FLAG_NONE}, {1, 7, 0, 1, CARD_FLAG_NONE}},
+    {true, CardId::HEAVY_BLADE, "重刃", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {2, 14, 0, 3, CARD_FLAG_NONE}, {2, 14, 0, 5, CARD_FLAG_NONE}},
+    {true, CardId::BODY_SLAM, "全身撞击", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {1, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
+    {true, CardId::SWORD_BOOMERANG, "飞剑回旋镖", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::RANDOM, {1, 3, 0, 3, CARD_FLAG_NONE}, {1, 3, 0, 4, CARD_FLAG_NONE}},
+    {true, CardId::CLASH, "交锋", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 14, 0, 0, CARD_FLAG_NONE}, {0, 18, 0, 0, CARD_FLAG_NONE}},
+    {true, CardId::PERFECTED_STRIKE, "完美打击", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {2, 6, 0, 2, CARD_FLAG_STRIKE}, {2, 6, 0, 3, CARD_FLAG_STRIKE}},
+    {true, CardId::WOUND, "伤口", CardColor::COLORLESS, CardRarity::COMMON, CardType::STATUS, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::WILD_STRIKE, "狂野打击", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {1, 12, 0, 0, CARD_FLAG_STRIKE}, {1, 17, 0, 0, CARD_FLAG_STRIKE}},
+    {true, CardId::FLEX, "活动筋骨", CardColor::RED, CardRarity::COMMON, CardType::SKILL, CardTarget::SELF, {0, 0, 0, 2, CARD_FLAG_NONE}, {0, 0, 0, 4, CARD_FLAG_NONE}},
+    {true, CardId::TRUE_GRIT, "坚毅", CardColor::RED, CardRarity::COMMON, CardType::SKILL, CardTarget::SELF, {1, 0, 7, 0, CARD_FLAG_NONE}, {1, 0, 9, 0, CARD_FLAG_NONE}},
+    {true, CardId::ARMAMENTS, "武装", CardColor::RED, CardRarity::COMMON, CardType::SKILL, CardTarget::SELF, {1, 0, 5, 0, CARD_FLAG_NONE}, {1, 0, 5, 0, CARD_FLAG_NONE}},
+    {true, CardId::HEADBUTT, "头槌", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {1, 9, 0, 0, CARD_FLAG_NONE}, {1, 12, 0, 0, CARD_FLAG_NONE}},
+    {true, CardId::WARCRY, "战吼", CardColor::RED, CardRarity::COMMON, CardType::SKILL, CardTarget::SELF, {0, 0, 0, 1, CARD_FLAG_EXHAUST}, {0, 0, 0, 2, CARD_FLAG_EXHAUST}},
+    {true, CardId::HAVOC, "破灭", CardColor::RED, CardRarity::COMMON, CardType::SKILL, CardTarget::NONE, {1, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
 };
 
 inline const CardDef& getCardDef(CardId id) {

@@ -208,8 +208,9 @@ enum class StatePhase {
 enum class SelectionPurpose {
     EXHAUST_FROM_HAND,      // 从手牌选一张消耗 (如: 坚毅)
     MOVE_TO_HAND,           // 选一张放入手牌 (如: 全息影像、寻求)
-    DISCARD_FROM_HAND       // 从手牌选一张丢弃 (如: 绝境求生)
-    // [未来扩展预留位置]
+    DISCARD_FROM_HAND,      // 从手牌选一张丢弃 (如: 绝境求生)
+    UPGRADE_IN_HAND,        // 选一张手牌升级 (如: 武装)
+    PUT_ON_TOP_OF_DRAW      // 选一张放到抽牌堆顶 (如: 头槌、战吼)
 };
 
 // ==========================================

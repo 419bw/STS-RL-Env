@@ -1,0 +1,11 @@
+{
+  "num_id": 13,
+  "id": "CLOTHESLINE",
+  "name": "金刚臂",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 2, "damage": 12, "magic": 2 },
+  "upgraded": { "damage": 14, "magic": 3 }
+}

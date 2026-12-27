@@ -1,0 +1,11 @@
+{
+  "num_id": 23,
+  "id": "FLEX",
+  "name": "活动筋骨",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "magic": 2 },
+  "upgraded": { "magic": 4 }
+}

@@ -1,0 +1,11 @@
+{
+  "num_id": 27,
+  "id": "WARCRY",
+  "name": "战吼",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "magic": 1, "flags": ["EXHAUST"] },
+  "upgraded": { "magic": 2 }
+}

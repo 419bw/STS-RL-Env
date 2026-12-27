@@ -105,6 +105,13 @@ public:
     bool update(GameEngine& engine) override;
 };
 
+class PlayTopCardAction : public AbstractAction {
+    bool exhaust;
+public:
+    explicit PlayTopCardAction(bool exhaustCard = false) : exhaust(exhaustCard) {}
+    bool update(GameEngine& engine) override;
+};
+
 // ==========================================
 // 伤害动作 (DamageAction)
 //

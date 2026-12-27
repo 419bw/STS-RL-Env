@@ -1,0 +1,11 @@
+{
+  "num_id": 18,
+  "id": "SWORD_BOOMERANG",
+  "name": "飞剑回旋镖",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "RANDOM",
+  "base": { "cost": 1, "damage": 3, "magic": 3 },
+  "upgraded": { "magic": 4 }
+}

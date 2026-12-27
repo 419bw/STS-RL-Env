@@ -95,6 +95,58 @@ bool MakeTempCardAction::update(GameEngine& engine) {
     return true;
 }
 
+bool PlayTopCardAction::update(GameEngine& engine) {
+    auto& combat = *engine.combatState;
+    if (combat.drawPile.empty()) {
+        if (combat.discardPile.empty()) {
+            return true;
+        }
+        DeckSystem::shuffleDiscardIntoDraw(engine);
+    }
+
+    auto card = combat.drawPile.back();
+    combat.drawPile.pop_back();
+    combat.limbo.push_back(card);
+
+    std::shared_ptr<Character> target = nullptr;
+    bool canResolve = true;
+    switch (card->targetType) {
+        case CardTarget::ENEMY: {
+            std::vector<std::shared_ptr<Monster>> alive;
+            for (auto& m : combat.monsters) {
+                if (!m->isDead()) alive.push_back(m);
+            }
+            if (alive.empty()) {
+                canResolve = false;
+            } else {
+                std::uniform_int_distribution<size_t> dist(0, alive.size() - 1);
+                target = alive[dist(combat.combatRng.cardRandomRng)];
+            }
+            break;
+        }
+        case CardTarget::SELF:
+            target = combat.player;
+            break;
+        default:
+            target = nullptr;
+            break;
+    }
+
+    // 将子牌产生的动作与善后整体插到队头并保持内部 FIFO 顺序，
+    // 防止 UseCardAction(havoc) 或后续排队的 PlayTopCardAction 抢先执行
+    engine.actionManager.runAsFrontBatch([&]() {
+        if (canResolve) {
+            card->use(engine, target);
+        }
+        if (exhaust && card->type != CardType::POWER) {
+            engine.actionManager.addAction(std::make_unique<SpecificCardExhaustAction>(card));
+        } else {
+            engine.actionManager.addAction(std::make_unique<UseCardAction>(card));
+        }
+    });
+    return true;
+}
+
 // ==========================================
 // DamageAction 实现
 // 
@@ -415,15 +467,30 @@ bool RequestCardSelectionAction::update(GameEngine& engine) {
         return true;  // 无牌可选，直接跳过
     }
 
+    std::vector<std::shared_ptr<AbstractCard>> candidates;
+    // 若出现第二种选牌过滤需求，改为传入可选 CardFilter 回调而非继续叠加 purpose 分支
+    if (purpose == SelectionPurpose::UPGRADE_IN_HAND) {
+        for (const auto& c : *pile) {
+            if (!c->upgraded && c->type != CardType::STATUS && c->type != CardType::CURSE) {
+                candidates.push_back(c);
+            }
+        }
+        if (candidates.empty()) {
+            return true;
+        }
+    } else {
+        candidates = *pile;
+    }
+
     // 2. 切换状态，冻结引擎
     engine.combatState->currentPhase = StatePhase::WAITING_FOR_CARD_SELECTION;
 
     // 3. 写入上下文（使用 CardSelectionContext）
     CardSelectionContext ctx;
-    ctx.choices = *pile;
+    ctx.choices = candidates;
     ctx.purpose = purpose;
-    ctx.minSelection = std::min(this->minSelection, static_cast<int>(pile->size()));
-    ctx.maxSelection = std::min(this->maxSelection, static_cast<int>(pile->size()));
+    ctx.minSelection = std::min(this->minSelection, static_cast<int>(candidates.size()));
+    ctx.maxSelection = std::min(this->maxSelection, static_cast<int>(candidates.size()));
     engine.combatState->selectionCtx = ctx;
 
     // 4. 输出日志
@@ -432,8 +499,8 @@ bool RequestCardSelectionAction::update(GameEngine& engine) {
     } else {
         STS_LOG(*engine.combatState, "[选牌请求] 请选择 " << ctx.minSelection << "-" << ctx.maxSelection << " 张牌\n");
     }
-    for (size_t i = 0; i < pile->size(); ++i) {
-        STS_LOG(*engine.combatState, "  [" << i << "] " << (*pile)[i]->id << "\n");
+    for (size_t i = 0; i < candidates.size(); ++i) {
+        STS_LOG(*engine.combatState, "  [" << i << "] " << candidates[i]->id << "\n");
     }
 
     // 5. 返回 true，将自己踢出队列

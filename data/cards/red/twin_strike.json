@@ -1,0 +1,11 @@
+{
+  "num_id": 12,
+  "id": "TWIN_STRIKE",
+  "name": "双重打击",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1, "damage": 5, "magic": 2, "flags": ["STRIKE"] },
+  "upgraded": { "damage": 7 }
+}

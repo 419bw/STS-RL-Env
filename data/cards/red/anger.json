@@ -1,0 +1,11 @@
+{
+  "num_id": 14,
+  "id": "ANGER",
+  "name": "愤怒",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 0, "damage": 6 },
+  "upgraded": { "damage": 8 }
+}

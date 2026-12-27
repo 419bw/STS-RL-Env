@@ -1,0 +1,13 @@
+{
+  "num_id": 21,
+  "id": "WOUND",
+  "name": "伤口",
+  "color": "COLORLESS",
+  "rarity": "COMMON",
+  "type": "STATUS",
+  "target": "NONE",
+  "base": {
+    "cost": -2,
+    "flags": ["UNPLAYABLE"]
+  }
+}

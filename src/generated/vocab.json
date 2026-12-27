@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x035B041D14608321",
+  "schema_hash": "0xB7C85F4C224A79A2",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -7,7 +7,28 @@
     "WHIRLWIND": 4,
     "DEADLY_POISON": 5,
     "SHURIKEN": 6,
-    "SLIMED": 7
+    "SLIMED": 7,
+    "POMMEL_STRIKE": 8,
+    "SHRUG_IT_OFF": 9,
+    "IRON_WAVE": 10,
+    "CLEAVE": 11,
+    "TWIN_STRIKE": 12,
+    "CLOTHESLINE": 13,
+    "ANGER": 14,
+    "THUNDERCLAP": 15,
+    "HEAVY_BLADE": 16,
+    "BODY_SLAM": 17,
+    "SWORD_BOOMERANG": 18,
+    "CLASH": 19,
+    "PERFECTED_STRIKE": 20,
+    "WOUND": 21,
+    "WILD_STRIKE": 22,
+    "FLEX": 23,
+    "TRUE_GRIT": 24,
+    "ARMAMENTS": 25,
+    "HEADBUTT": 26,
+    "WARCRY": 27,
+    "HAVOC": 28
   },
   "powers": {
     "VULNERABLE": 1,
@@ -17,7 +38,8 @@
     "WEAK": 5,
     "RITUAL": 6,
     "CURL_UP": 7,
-    "FRAIL": 8
+    "FRAIL": 8,
+    "LOSE_STRENGTH": 9
   },
   "relics": {
     "CUSTOM_VAJRA": 1,

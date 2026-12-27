@@ -1,0 +1,11 @@
+{
+  "num_id": 19,
+  "id": "CLASH",
+  "name": "交锋",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 0, "damage": 14 },
+  "upgraded": { "damage": 18 }
+}

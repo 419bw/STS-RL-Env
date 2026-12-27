@@ -1,0 +1,11 @@
+{
+  "num_id": 24,
+  "id": "TRUE_GRIT",
+  "name": "坚毅",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 1, "block": 7 },
+  "upgraded": { "block": 9 }
+}

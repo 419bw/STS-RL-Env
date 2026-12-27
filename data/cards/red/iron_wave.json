@@ -1,0 +1,11 @@
+{
+  "num_id": 10,
+  "id": "IRON_WAVE",
+  "name": "铁斩波",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1, "damage": 5, "block": 5 },
+  "upgraded": { "damage": 7, "block": 7 }
+}

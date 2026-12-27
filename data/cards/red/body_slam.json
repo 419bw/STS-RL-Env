@@ -1,0 +1,11 @@
+{
+  "num_id": 17,
+  "id": "BODY_SLAM",
+  "name": "全身撞击",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1 },
+  "upgraded": { "cost": 0 }
+}

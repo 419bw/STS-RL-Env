@@ -1,0 +1,11 @@
+{
+  "num_id": 20,
+  "id": "PERFECTED_STRIKE",
+  "name": "完美打击",
+  "color": "RED",
+  "rarity": "COMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 2, "damage": 6, "magic": 2, "flags": ["STRIKE"] },
+  "upgraded": { "magic": 3 }
+}
