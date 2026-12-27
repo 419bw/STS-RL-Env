@@ -59,6 +59,42 @@ bool RechargeEnergyAction::update(GameEngine& engine) {
     return true;
 }
 
+bool GainEnergyAction::update(GameEngine&) {
+    if (!player->isDead()) {
+        player->gainEnergy(amount);
+    }
+    return true;
+}
+
+bool HealAction::update(GameEngine& engine) {
+    if (!target->isDead()) {
+        int healed = target->heal(amount);
+        STS_LOG(*engine.combatState, target->name << " 回复了 " << healed
+                << " 点生命值，当前血量: " << target->current_hp << "\n");
+    }
+    return true;
+}
+
+bool UpgradeCardAction::update(GameEngine&) {
+    if (targetCard && !targetCard->upgraded) {
+        targetCard->upgrade();
+    }
+    return true;
+}
+
+bool MoveCardToTopOfDrawAction::update(GameEngine& engine) {
+    DeckSystem::moveToTopOfDraw(engine, targetCard);
+    return true;
+}
+
+bool MakeTempCardAction::update(GameEngine& engine) {
+    for (int i = 0; i < count; ++i) {
+        auto copy = (i == 0) ? card : card->clone();
+        DeckSystem::addCardToPile(engine, copy, targetPile);
+    }
+    return true;
+}
+
 // ==========================================
 // DamageAction 实现
 // 
@@ -88,7 +124,11 @@ bool DamageAction::update(GameEngine& engine) {
         }
         
         // 2. 破甲管线 (takeDamage 内部会调用 loseHp，并处理鸟居)
+        int prevBlock = target->block;
         Character::DamageResult receipt = target->takeDamage(final_damage, damageType);
+        if (prevBlock > 0 && target->block == 0) {
+            engine.eventBus.publish(EventType::ON_BLOCK_BROKEN, engine, target.get());
+        }
         
         // 3. 输出日志
         if (receipt.damage_taken > 0 || receipt.hp_lost > 0) {
@@ -154,7 +194,7 @@ bool RandomDamageAction::update(GameEngine& engine) {
     }
 
     std::uniform_int_distribution<size_t> dist(0, alive.size() - 1);
-    auto target = alive[dist(engine.combatState->combatRng.combatRng)];
+    auto target = alive[dist(engine.combatState->combatRng.cardRandomRng)];
 
     engine.actionManager.addActionToFront(std::make_unique<DamageAction>(
         source, target, damage, damageType));
@@ -219,8 +259,9 @@ bool GainBlockAction::update(GameEngine& engine) {
         STS_LOG(*engine.combatState, target->name << " 获得了 " << final_block
                   << " 点格挡，当前格挡: " << target->block << "\n");
         
-        // 5. 发布事件（如果需要）
-        // state.eventBus.publish(EventType::ON_BLOCK_GAINED, state, target.get());
+        if (final_block > 0) {
+            engine.eventBus.publish(EventType::ON_BLOCK_GAINED, engine, target.get());
+        }
     }
     return true;
 }
@@ -240,6 +281,11 @@ ApplyPowerAction::ApplyPowerAction(std::shared_ptr<Character> src,
 
 bool ApplyPowerAction::update(GameEngine& engine) {
     if (!target->isDead()) {
+        PowerApplyQuery query{engine, source.get(), target.get(), power.get(), false};
+        target->processQuery(query);
+        if (query.cancelled) {
+            return true;
+        }
         // ==========================================
         // 状态叠加逻辑（委托给 Character 接口）
         // 
@@ -273,6 +319,8 @@ bool ApplyPowerAction::update(GameEngine& engine) {
                 target->removePower(existingPower);
             }
         }
+        PowerContext ctx{source.get(), target.get(), power.get()};
+        engine.eventBus.publish(EventType::ON_POWER_APPLIED, engine, &ctx);
     }
     return true;
 }

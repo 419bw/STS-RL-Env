@@ -63,6 +63,14 @@ public:
         }
     }
 
+    int getEffectiveCost() const {
+        return costForTurn != -99 ? costForTurn : cost;
+    }
+
+    virtual bool canUse(GameEngine&, const std::shared_ptr<Character>&) const {
+        return !isUnplayable;
+    }
+
     virtual void use(GameEngine& engine, std::shared_ptr<Character> target) = 0;
     virtual std::shared_ptr<AbstractCard> clone() const = 0;
 

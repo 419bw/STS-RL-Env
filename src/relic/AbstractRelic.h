@@ -22,6 +22,11 @@ struct VulnerableMultiplierQuery;
 struct WeakMultiplierQuery;
 struct BlockDecayQuery;
 struct EnergyRechargeQuery;
+struct CanPlayCardQuery;
+struct CardCostQuery;
+struct CanDrawQuery;
+struct HealAmountQuery;
+struct PowerApplyQuery;
 
 class AbstractRelic : public std::enable_shared_from_this<AbstractRelic> {
 public:
@@ -143,6 +148,12 @@ public:
 
     // 重载 4：处理回合开始能量恢复查询
     virtual void onQuery(EnergyRechargeQuery& query) {}
+
+    virtual void onQuery(CanPlayCardQuery& query) {}
+    virtual void onQuery(CardCostQuery& query) {}
+    virtual void onQuery(CanDrawQuery& query) {}
+    virtual void onQuery(HealAmountQuery& query) {}
+    virtual void onQuery(PowerApplyQuery& query) {}
 
     // ==========================================
     // 视野拦截钩子

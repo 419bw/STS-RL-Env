@@ -1,6 +1,8 @@
 #include "src/system/DeckSystem.h"
 #include "src/engine/GameEngine.h"
+#include "src/core/Queries.h"
 #include <algorithm>
+#include <cassert>
 #include <random>
 
 // ==========================================
@@ -48,6 +50,11 @@ void DeckSystem::shuffleDiscardIntoDraw(GameEngine& engine) {
 // ==========================================
 void DeckSystem::drawCards(GameEngine& engine, int amount) {
     auto& combat = *engine.combatState;
+    CanDrawQuery query{combat.player.get(), true};
+    combat.player->processQuery(query);
+    if (!query.canDraw) {
+        return;
+    }
     for (int i = 0; i < amount; ++i) {
         if (combat.hand.size() >= 10) {
             STS_LOG(combat, "[DeckSystem] 手牌已满，停止抽牌\n");
@@ -125,6 +132,37 @@ void DeckSystem::moveToHand(GameEngine& engine, std::shared_ptr<AbstractCard> ca
         combat.hand.push_back(card);
         engine.eventBus.publish(EventType::ON_CARD_DRAWN, engine, card.get());
         STS_LOG(combat, "[DeckSystem] " << card->id << " 进入手牌\n");
+    }
+}
+
+void DeckSystem::moveToTopOfDraw(GameEngine& engine, std::shared_ptr<AbstractCard> card) {
+    auto& combat = *engine.combatState;
+    eraseFromAllPiles(engine, card);
+    combat.drawPile.push_back(card);
+}
+
+void DeckSystem::addCardToPile(GameEngine& engine, std::shared_ptr<AbstractCard> card, PileType pile) {
+    auto& combat = *engine.combatState;
+    switch (pile) {
+        case PileType::HAND:
+            if (combat.hand.size() >= 10) {
+                combat.discardPile.push_back(card);
+            } else {
+                combat.hand.push_back(card);
+            }
+            break;
+        case PileType::DRAW_PILE: {
+            std::uniform_int_distribution<size_t> dist(0, combat.drawPile.size());
+            size_t pos = dist(combat.combatRng.shuffleRng);
+            combat.drawPile.insert(combat.drawPile.begin() + static_cast<ptrdiff_t>(pos), card);
+            break;
+        }
+        case PileType::DISCARD_PILE:
+            combat.discardPile.push_back(card);
+            break;
+        default:
+            assert(false && "addCardToPile only supports HAND, DRAW_PILE, DISCARD_PILE");
+            break;
     }
 }
 

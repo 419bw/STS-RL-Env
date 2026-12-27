@@ -131,6 +131,9 @@ enum class EventType {
 
     // 扩展战斗事件
     ON_MONSTER_DEATH,     // 怪物死亡（在 clearPowers 之前发布）
+    ON_BLOCK_GAINED,      // 获得格挡后（如势不可挡）
+    ON_BLOCK_BROKEN,      // 格挡被击破（如手钻）
+    ON_POWER_APPLIED,     // 状态施加成功后（如冠军腰带）
 
     EVENT_TYPE_COUNT
 };
@@ -170,6 +173,12 @@ struct DamageContext {
     DamageContext(Character* tgt, DamageInfo i) : target(tgt), info(i) {}
     DamageContext(Character* tgt, Character* src, DamageType t, int a)
         : target(tgt), info(src, t, a) {}
+};
+
+struct PowerContext {
+    Character* source;
+    Character* target;
+    class AbstractPower* power;
 };
 
 // ==========================================

@@ -8,6 +8,11 @@
 
 struct BlockDecayQuery;
 struct EnergyRechargeQuery;
+struct CanPlayCardQuery;
+struct CardCostQuery;
+struct CanDrawQuery;
+struct HealAmountQuery;
+struct PowerApplyQuery;
 
 // ==========================================
 // 状态效果基类 (Power System)
@@ -132,6 +137,11 @@ public:
     // 查询表单处理（回合开始格挡保留/能量保留等）
     virtual void onQuery(BlockDecayQuery& query) {}
     virtual void onQuery(EnergyRechargeQuery& query) {}
+    virtual void onQuery(CanPlayCardQuery& query) {}
+    virtual void onQuery(CardCostQuery& query) {}
+    virtual void onQuery(CanDrawQuery& query) {}
+    virtual void onQuery(HealAmountQuery& query) {}
+    virtual void onQuery(PowerApplyQuery& query) {}
 
     // ==========================================
     // 视野拦截查询

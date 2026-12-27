@@ -65,6 +65,46 @@ public:
     bool update(GameEngine& engine) override;
 };
 
+class GainEnergyAction : public AbstractAction {
+    std::shared_ptr<Player> player;
+    int amount;
+public:
+    GainEnergyAction(std::shared_ptr<Player> p, int amt) : player(std::move(p)), amount(amt) {}
+    bool update(GameEngine& engine) override;
+};
+
+class HealAction : public AbstractAction {
+    std::shared_ptr<Character> target;
+    int amount;
+public:
+    HealAction(std::shared_ptr<Character> t, int amt) : target(std::move(t)), amount(amt) {}
+    bool update(GameEngine& engine) override;
+};
+
+class UpgradeCardAction : public AbstractAction {
+    std::shared_ptr<AbstractCard> targetCard;
+public:
+    explicit UpgradeCardAction(std::shared_ptr<AbstractCard> card) : targetCard(std::move(card)) {}
+    bool update(GameEngine& engine) override;
+};
+
+class MoveCardToTopOfDrawAction : public AbstractAction {
+    std::shared_ptr<AbstractCard> targetCard;
+public:
+    explicit MoveCardToTopOfDrawAction(std::shared_ptr<AbstractCard> card) : targetCard(std::move(card)) {}
+    bool update(GameEngine& engine) override;
+};
+
+class MakeTempCardAction : public AbstractAction {
+    std::shared_ptr<AbstractCard> card;
+    PileType targetPile;
+    int count;
+public:
+    MakeTempCardAction(std::shared_ptr<AbstractCard> c, PileType pile, int n = 1)
+        : card(std::move(c)), targetPile(pile), count(n) {}
+    bool update(GameEngine& engine) override;
+};
+
 // ==========================================
 // 伤害动作 (DamageAction)
 //

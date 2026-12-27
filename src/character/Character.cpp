@@ -185,6 +185,16 @@ int Character::addBlockFinal(int amount) {
     return amount;
 }
 
+int Character::heal(int amount) {
+    if (amount <= 0) return 0;
+    HealAmountQuery query{this, amount};
+    processQuery(query);
+    int finalAmount = std::max(0, query.amount);
+    int prev = current_hp;
+    current_hp = std::min(max_hp, current_hp + finalAmount);
+    return current_hp - prev;
+}
+
 // ==========================================
 // 查询表单处理接口（重载）
 // 让身上的遗物去填表
@@ -217,6 +227,57 @@ void Character::processQuery(EnergyRechargeQuery& query) {
     }
     for (auto& relic : relics) {
         relic->onQuery(query);
+    }
+}
+
+void Character::processQuery(CanPlayCardQuery& query) {
+    for (auto& power : powers) {
+        power->onQuery(query);
+        if (!query.canPlay) return;
+    }
+    for (auto& relic : relics) {
+        relic->onQuery(query);
+        if (!query.canPlay) return;
+    }
+}
+
+void Character::processQuery(CardCostQuery& query) {
+    for (auto& power : powers) {
+        power->onQuery(query);
+    }
+    for (auto& relic : relics) {
+        relic->onQuery(query);
+    }
+}
+
+void Character::processQuery(CanDrawQuery& query) {
+    for (auto& power : powers) {
+        power->onQuery(query);
+        if (!query.canDraw) return;
+    }
+    for (auto& relic : relics) {
+        relic->onQuery(query);
+        if (!query.canDraw) return;
+    }
+}
+
+void Character::processQuery(HealAmountQuery& query) {
+    for (auto& power : powers) {
+        power->onQuery(query);
+    }
+    for (auto& relic : relics) {
+        relic->onQuery(query);
+    }
+}
+
+void Character::processQuery(PowerApplyQuery& query) {
+    for (auto& power : powers) {
+        power->onQuery(query);
+        if (query.cancelled) return;
+    }
+    for (auto& relic : relics) {
+        relic->onQuery(query);
+        if (query.cancelled) return;
     }
 }
 

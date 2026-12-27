@@ -29,6 +29,11 @@ struct VulnerableMultiplierQuery;
 struct WeakMultiplierQuery;
 struct BlockDecayQuery;
 struct EnergyRechargeQuery;
+struct CanPlayCardQuery;
+struct CardCostQuery;
+struct CanDrawQuery;
+struct HealAmountQuery;
+struct PowerApplyQuery;
 
 class Character : public std::enable_shared_from_this<Character> {
 public:
@@ -88,6 +93,12 @@ public:
     // 重载 4：处理回合开始能量恢复表单
     void processQuery(EnergyRechargeQuery& query);
 
+    void processQuery(CanPlayCardQuery& query);
+    void processQuery(CardCostQuery& query);
+    void processQuery(CanDrawQuery& query);
+    void processQuery(HealAmountQuery& query);
+    void processQuery(PowerApplyQuery& query);
+
     // ==========================================
     // 执行接口 (修改状态)
     // ==========================================
@@ -103,6 +114,9 @@ public:
 
     // 增加格挡值，返回实际获得的格挡
     int addBlockFinal(int amount);
+
+    // 统一回血入口（走 HealAmountQuery）
+    int heal(int amount);
     
     // 判断是否死亡
     bool isDead() const { return current_hp <= 0; }

@@ -38,7 +38,7 @@ public:
                    .withMove(CHOMP, "Chomp");
         }
 
-        int randomNum = std::uniform_int_distribution<int>(0, 99)(combat.combatRng.monsterRng);
+        int randomNum = std::uniform_int_distribution<int>(0, 99)(combat.combatRng.aiRng);
         Intent intent = decideNextMove(combat, owner, randomNum);
         recordMoveId(intent.move_id);
         return intent;
@@ -54,7 +54,7 @@ private:
     Intent decideNextMove(CombatState& combat, Monster*, int randomNum) {
         if (randomNum < 25) {
             if (lastMove(CHOMP)) {
-                if (std::bernoulli_distribution(PROB_BELLOW_VS_THRASH)(combat.combatRng.monsterRng)) {
+                if (std::bernoulli_distribution(PROB_BELLOW_VS_THRASH)(combat.combatRng.aiRng)) {
                     return Intent(IntentType::BUFF, 0, 1, bellowBlock, {})
                            .withMove(BELLOW, "Bellow");
                 }
@@ -66,7 +66,7 @@ private:
         }
         if (randomNum < 55) {
             if (lastTwoMoves(THRASH)) {
-                if (std::bernoulli_distribution(PROB_CHOMP_VS_BELLOW_FROM_THRASH)(combat.combatRng.monsterRng)) {
+                if (std::bernoulli_distribution(PROB_CHOMP_VS_BELLOW_FROM_THRASH)(combat.combatRng.aiRng)) {
                     return Intent(IntentType::ATTACK, chompDmg, 1, 0, combat.player)
                            .withMove(CHOMP, "Chomp");
                 }
@@ -77,7 +77,7 @@ private:
                    .withMove(THRASH, "Thrash");
         }
         if (lastMove(BELLOW)) {
-            if (std::bernoulli_distribution(PROB_CHOMP_VS_THRASH_FROM_BELLOW)(combat.combatRng.monsterRng)) {
+            if (std::bernoulli_distribution(PROB_CHOMP_VS_THRASH_FROM_BELLOW)(combat.combatRng.aiRng)) {
                 return Intent(IntentType::ATTACK, chompDmg, 1, 0, combat.player)
                        .withMove(CHOMP, "Chomp");
             }

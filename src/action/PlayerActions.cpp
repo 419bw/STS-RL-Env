@@ -4,6 +4,7 @@
 #include "src/action/Actions.h"
 #include "src/card/AbstractCard.h"
 #include "src/potion/AbstractPotion.h"
+#include "src/core/Queries.h"
 #include "src/utils/Logger.h"
 #include <algorithm>
 #include <iostream>
@@ -29,12 +30,6 @@ bool PlayerActions::playCard(GameEngine& engine, CombatFlow& flow,
     // ★ 真正的安全锁：系统是不是在自由出牌状态？
     if (state.currentPhase != StatePhase::PLAYING_CARD) {
         STS_LOG(state, "[警告] 系统正在等待你做出选择，无法打出新牌！\n");
-        return false;
-    }
-
-    // 先做全部只读校验，避免目标非法时吞牌吞费
-    if (card->cost != -1 && !state.player->hasEnoughEnergy(card->cost)) {
-        STS_LOG(state, "[系统拦截] 费用不足，无法打出 " << card->id << "!\n");
         return false;
     }
 
@@ -69,15 +64,34 @@ bool PlayerActions::playCard(GameEngine& engine, CombatFlow& flow,
             return false;
     }
 
+    if (!card->canUse(engine, target)) {
+        return false;
+    }
+
+    CanPlayCardQuery canPlayQuery{state.player.get(), card.get(), target.get(), true};
+    state.player->processQuery(canPlayQuery);
+    if (!canPlayQuery.canPlay) {
+        return false;
+    }
+
+    CardCostQuery costQuery{state.player.get(), card.get(), card->getEffectiveCost()};
+    state.player->processQuery(costQuery);
+    int effectiveCost = costQuery.cost;
+
+    if (effectiveCost != -1 && !state.player->hasEnoughEnergy(effectiveCost)) {
+        STS_LOG(state, "[系统拦截] 费用不足，无法打出 " << card->id << "!\n");
+        return false;
+    }
+
     // ==========================================
     // 步骤 1：扣除费用
     // ==========================================
-    if (card->cost == -1) {
+    if (effectiveCost == -1) {
         // X 费牌：消耗所有能量
         card->energyOnUse = state.player->getEnergy();
         state.player->spendEnergy(-1);  // -1 表示消耗所有
     } else {
-        state.player->spendEnergy(card->cost);
+        state.player->spendEnergy(effectiveCost);
     }
 
     // ==========================================

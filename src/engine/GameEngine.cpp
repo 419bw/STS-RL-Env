@@ -26,11 +26,12 @@ void GameEngine::startNewRun(unsigned int seed) {
 // 4. 注册遗物效果到 eventBus
 // ==========================================
 void GameEngine::startCombat(std::shared_ptr<Monster> monster) {
-    combatState = CombatState::createFromRun(*runState, monster, runState->rng.combatRng());
+    // 暂借 miscRng 派生单场战斗种子（避免消耗其他流）；接入 RunFlow 后改为按 runSeed + currentFloor 初始化
+    combatState = CombatState::createFromRun(*runState, monster, runState->rng.miscRng());
 }
 
 void GameEngine::startCombat(std::vector<std::shared_ptr<Monster>> monsters) {
-    combatState = CombatState::createFromRun(*runState, std::move(monsters), runState->rng.combatRng());
+    combatState = CombatState::createFromRun(*runState, std::move(monsters), runState->rng.miscRng());
 }
 
 // ==========================================

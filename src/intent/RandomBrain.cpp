@@ -10,7 +10,7 @@ Intent RandomBrain::decide(CombatState& combat, Monster* owner) {
         return Intent{IntentType::DEFEND, 0, 1, 0, {}};
     }
     std::uniform_int_distribution<size_t> dist(0, possibleIntents.size() - 1);
-    Intent intent = possibleIntents[dist(combat.combatRng.monsterRng)];
+    Intent intent = possibleIntents[dist(combat.combatRng.aiRng)];
     recordMoveId(intent.move_id);
     return intent;
 }

@@ -32,6 +32,10 @@ public:
 
     static void moveToHand(GameEngine& engine, std::shared_ptr<AbstractCard> card);
 
+    static void moveToTopOfDraw(GameEngine& engine, std::shared_ptr<AbstractCard> card);
+
+    static void addCardToPile(GameEngine& engine, std::shared_ptr<AbstractCard> card, PileType pile);
+
     static void eraseFromLimbo(GameEngine& engine, std::shared_ptr<AbstractCard> card);
 
     static void discardHand(GameEngine& engine);

@@ -60,3 +60,34 @@ struct EnergyRechargeQuery {
     int maxEnergy;
     int nextEnergy;
 };
+
+struct CanPlayCardQuery {
+    Player* player;
+    AbstractCard* card;
+    Character* target;
+    bool canPlay = true;
+};
+
+struct CardCostQuery {
+    Player* player;
+    AbstractCard* card;
+    int cost;
+};
+
+struct CanDrawQuery {
+    Player* player;
+    bool canDraw = true;
+};
+
+struct HealAmountQuery {
+    Character* target;
+    int amount;
+};
+
+struct PowerApplyQuery {
+    GameEngine& engine;
+    Character* source;
+    Character* target;
+    AbstractPower* power;
+    bool cancelled = false;
+};
