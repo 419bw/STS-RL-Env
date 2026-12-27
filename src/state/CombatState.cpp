@@ -3,6 +3,7 @@
 #include "src/core/RandomManager.h"
 #include "src/utils/Logger.h"
 #include "src/state/RunState.h"
+#include "src/engine/GameEngine.h"
 #include <algorithm>
 
 // ==========================================
@@ -16,17 +17,19 @@ CombatState::CombatState(unsigned int seed)
 // cleanup - 战斗结束清理
 //
 // 清理所有战斗临时状态：
+// - 清理玩家身上的临时 Power（触发 onRemove）
 // - 重置玩家 block
-// - 清空所有牌堆
-// - 重置战斗状态
+// - 清空所有牌堆与战斗标志
 //
 // 注意：
 // - HP 已在战斗中被直接修改，无需重置
 // - 不清理 player 引用（指向 RunState）
-// - powers 在 CombatState 销毁时自动清理
 // ==========================================
-void CombatState::cleanup() {
-    player->block = 0;
+void CombatState::cleanup(GameEngine& engine) {
+    if (player) {
+        player->clearPowers(engine);
+        player->block = 0;
+    }
 
     hand.clear();
     discardPile.clear();
@@ -58,14 +61,21 @@ std::unique_ptr<CombatState> CombatState::createFromRun(
     RunState& runState,
     std::shared_ptr<Monster> monster,
     unsigned int seed) {
+    return createFromRun(runState, std::vector<std::shared_ptr<Monster>>{std::move(monster)}, seed);
+}
+
+std::unique_ptr<CombatState> CombatState::createFromRun(
+    RunState& runState,
+    std::vector<std::shared_ptr<Monster>> monsters,
+    unsigned int seed) {
 
     auto combat = std::make_unique<CombatState>(seed);
 
     // 1. 玩家引用（不拷贝！）
     combat->player = runState.player;
 
-    // 2. 怪物
-    combat->monsters.push_back(monster);
+    // 2. 怪物列表
+    combat->monsters = std::move(monsters);
 
     // 3. 深拷贝 masterDeck → 弃牌堆
     combat->discardPile = deepCopyDeck(runState.masterDeck);

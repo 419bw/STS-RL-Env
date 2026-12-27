@@ -91,10 +91,15 @@ public:
         std::shared_ptr<Monster> monster,
         unsigned int seed);
 
+    static std::unique_ptr<CombatState> createFromRun(
+        RunState& runState,
+        std::vector<std::shared_ptr<Monster>> monsters,
+        unsigned int seed);
+
     // ==========================================
-    // 战斗结束：清理临时状态
+    // 战斗结束：清理临时状态（含玩家 Power）
     // ==========================================
-    void cleanup();
+    void cleanup(GameEngine& engine);
 
 private:
     // 深拷贝卡牌（关键！）

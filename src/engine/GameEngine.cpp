@@ -29,6 +29,10 @@ void GameEngine::startCombat(std::shared_ptr<Monster> monster) {
     combatState = CombatState::createFromRun(*runState, monster, runState->rng.combatRng());
 }
 
+void GameEngine::startCombat(std::vector<std::shared_ptr<Monster>> monsters) {
+    combatState = CombatState::createFromRun(*runState, std::move(monsters), runState->rng.combatRng());
+}
+
 // ==========================================
 // endCombat - 结束战斗
 //
@@ -38,7 +42,7 @@ void GameEngine::startCombat(std::shared_ptr<Monster> monster) {
 // ==========================================
 void GameEngine::endCombat() {
     if (combatState) {
-        combatState->cleanup();
+        combatState->cleanup(*this);
         combatState.reset();
     }
     actionManager.actionQueue.clear();

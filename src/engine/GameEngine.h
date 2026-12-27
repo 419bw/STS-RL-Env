@@ -56,6 +56,7 @@ public:
 
     // 进入战斗
     void startCombat(std::shared_ptr<Monster> monster);
+    void startCombat(std::vector<std::shared_ptr<Monster>> monsters);
 
     // 结束战斗
     void endCombat();
