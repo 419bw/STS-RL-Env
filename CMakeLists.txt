@@ -46,12 +46,14 @@ set(ACTION_SOURCES
     src/action/PowerActions.cpp
     src/action/TurnActions.cpp
     src/action/PlayerActions.cpp
+    src/action/RunActions.cpp
     src/action/LambdaAction.cpp
 )
 
 set(SYSTEM_SOURCES
     src/system/DeckSystem.cpp
     src/system/EncounterSystem.cpp
+    src/system/RewardSystem.cpp
 )
 
 file(GLOB_RECURSE MONSTER_IMPL_SOURCES CONFIGURE_DEPENDS
@@ -245,9 +247,11 @@ set(ENGINE_SOURCES
     src/action/PowerActions.cpp
     src/action/TurnActions.cpp
     src/action/PlayerActions.cpp
+    src/action/RunActions.cpp
     src/action/LambdaAction.cpp
     src/system/DeckSystem.cpp
     src/system/EncounterSystem.cpp
+    src/system/RewardSystem.cpp
     src/flow/CombatFlow.cpp
     src/flow/RunFlow.cpp
     src/rules/BasicRules.cpp
