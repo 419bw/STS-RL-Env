@@ -3,6 +3,7 @@
 #include "src/card/Cards.h"
 #include "src/engine/GameEngine.h"
 #include "src/room/EventSystem.h"
+#include <string>
 
 class GoldenShrineEvent final : public AbstractEvent {
 public:
@@ -11,7 +12,7 @@ public:
     void onEnter(RunState&, EventContext& ctx) override {
         ctx.options = {
             {0, "Pray (+Gold)", true},
-            {1, "Desecrate (+275 gold, Regret)", true},
+            {1, "Desecrate (+" + std::to_string(kGoldenShrineParams.desecrateGold) + " gold, Regret)", true},
             {2, "Leave", true},
         };
     }
@@ -20,7 +21,7 @@ public:
         auto& run = *engine.runState;
         const auto& p = kGoldenShrineParams;
         if (optionIndex == 0) {
-            RunActions::gainGold(engine, (run.ascensionLevel >= 15) ? p.prayGoldAsc15 : p.prayGoldAsc0);
+            RunActions::gainGold(engine, EventSystem::isUnfavorableEvents(run) ? p.prayGoldAsc15 : p.prayGoldAsc0);
         } else if (optionIndex == 1) {
             RunActions::gainGold(engine, p.desecrateGold);
             RunActions::addCardToMasterDeck(engine, createCard(CardId::REGRET));

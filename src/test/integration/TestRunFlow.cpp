@@ -363,7 +363,9 @@ TEST_CASE("Reward, Rest, Treasure, and Shop enforce economy and returnPhase cont
             if (s.onSale) onSaleCount++;
         }
         REQUIRE(onSaleCount == 1);
-        REQUIRE(run.shopCtx->potions.size() == 3);
+        REQUIRE(run.shopCtx->potions.size() == static_cast<size_t>(kEconomyConfig.shopPotionCount));
+        REQUIRE(run.shopCtx->relics.size() == static_cast<size_t>(kEconomyConfig.shopRelicCount));
+        REQUIRE(getRelicDef(run.shopCtx->relics.back().relic).rarity == RelicRarity::SHOP);
         REQUIRE(run.shopCtx->cardRemovalPrice ==
                 static_cast<int>(std::round(kEconomyConfig.cardRemovalBaseCost * kAscensionTable[16].shopPriceMult)));
         REQUIRE_FALSE(RunActions::buyShopCard(engine, 0));

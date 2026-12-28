@@ -19,7 +19,7 @@ public:
         auto& run = *engine.runState;
         if (optionIndex == 0) {
             const auto& p = kLiarsGameParams;
-            RunActions::gainGold(engine, (run.ascensionLevel >= 15) ? p.goldAsc15 : p.goldAsc0);
+            RunActions::gainGold(engine, EventSystem::isUnfavorableEvents(run) ? p.goldAsc15 : p.goldAsc0);
             RunActions::addCardToMasterDeck(engine, createCard(CardId::DOUBT));
         }
         return EventSystem::finishEvent(run);

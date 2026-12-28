@@ -36,7 +36,7 @@ public:
         pushPair(ctx.matchBoard, pickRandomFromPool(RewardSystem::collectRewardPool(color, CardRarity::COMMON), rng));
 
         auto cursePool = RewardSystem::collectRewardPool(CardColor::CURSE, CardRarity::CURSE);
-        if (run.ascensionLevel >= 15) {
+        if (EventSystem::isUnfavorableEvents(run)) {
             pushPair(ctx.matchBoard, pickRandomFromPool(cursePool, rng));
         } else {
             auto colorlessUncommon = RewardSystem::collectRewardPool(CardColor::COLORLESS, CardRarity::UNCOMMON);
@@ -46,7 +46,7 @@ public:
             pushPair(ctx.matchBoard, fourth);
         }
         pushPair(ctx.matchBoard, pickRandomFromPool(cursePool, rng));
-        // 对齐原版 getStartCardForEvent()（Ironclad 为 Bash）
+        // 对齐原版 getStartCardForEvent()（TODO: 新增第 2 个角色时将 event_start_card 迁入 data/characters/*.json）
         pushPair(ctx.matchBoard, CardId::BASH);
 
         std::shuffle(ctx.matchBoard.begin(), ctx.matchBoard.end(), run.rng.miscRng);

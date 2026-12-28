@@ -9,8 +9,8 @@ public:
 
     void use(GameEngine& engine, std::shared_ptr<Character>) override {
         auto player = engine.combatState->player;
-        engine.actionManager.addAction(std::make_unique<LoseHpAction>(player, 6));
-        engine.actionManager.addAction(std::make_unique<GainEnergyAction>(player, 2));
+        engine.actionManager.addAction(std::make_unique<LoseHpAction>(player, kOfferingParams.hpLoss));
+        engine.actionManager.addAction(std::make_unique<GainEnergyAction>(player, kOfferingParams.energyGain));
         engine.actionManager.addAction(std::make_unique<DrawCardsAction>(stats().magic));
     }
 };

@@ -139,3 +139,9 @@ inline const CardDef& getCardDef(CardId id) {
     assert(idx <= kMaxCardNumId && kCardDefs[idx].valid);
     return kCardDefs[idx];
 }
+
+struct OfferingParams {
+    int hpLoss = 6;
+    int energyGain = 2;
+};
+inline constexpr OfferingParams kOfferingParams{};

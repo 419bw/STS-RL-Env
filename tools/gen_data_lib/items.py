@@ -411,6 +411,18 @@ def emit_card_header(cards: list[dict]) -> str:
         "}",
         "",
     ]
+    for c in cards:
+        params = c.get("params", {})
+        if params:
+            sname = pascal_from_upper(c["id"]) + "Params"
+            lines.append(f"struct {sname} {{")
+            for k, v in params.items():
+                ctype = "float" if isinstance(v, float) else "int"
+                cval = fmt_float(v) if isinstance(v, float) else str(int(v))
+                lines.append(f"    {ctype} {camel_from_snake(k)} = {cval};")
+            lines.append("};")
+            lines.append(f"inline constexpr {sname} k{sname}{{}};")
+            lines.append("")
     return "\n".join(lines)
 
 

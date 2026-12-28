@@ -27,6 +27,8 @@ EventOutcome chooseOption(GameEngine& engine, int optionIndex);
 EventOutcome onDeckSelectReturned(GameEngine& engine);
 
 // 单体事件共用的小工具函数
+bool isUnfavorableEvents(const RunState& run);
+bool loseHpAndSurvived(GameEngine& engine, int amount);
 EventOutcome finishEvent(RunState& run);
 EventOutcome startDeckSelect(GameEngine& engine, DeckSelectPurpose purpose);
 bool grantRandomUnownedRelic(GameEngine& engine, RelicRarity preferred);

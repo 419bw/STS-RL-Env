@@ -10,7 +10,7 @@ public:
 
     void onEnter(RunState& run, EventContext& ctx) override {
         const auto& p = kShiningLightParams;
-        float pct = (run.ascensionLevel >= 15) ? p.hpLossPctAsc15 : p.hpLossPctAsc0;
+        float pct = EventSystem::isUnfavorableEvents(run) ? p.hpLossPctAsc15 : p.hpLossPctAsc0;
         ctx.auxValue = static_cast<int>(std::round(run.player->max_hp * pct));
         ctx.options = {
             {0, "Enter", true},
@@ -21,9 +21,7 @@ public:
     EventOutcome chooseOption(GameEngine& engine, int optionIndex) override {
         auto& run = *engine.runState;
         if (optionIndex == 0) {
-            RunActions::loseHpOutOfCombat(engine, run.eventCtx->auxValue);
-            if (run.player->current_hp <= 0) {
-                run.eventCtx.reset();
+            if (!EventSystem::loseHpAndSurvived(engine, run.eventCtx->auxValue)) {
                 return {RunPhase::RUN_OVER, std::nullopt, std::nullopt};
             }
             EventSystem::upgradeRandomCards(run, kShiningLightParams.upgradeCount);

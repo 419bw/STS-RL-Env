@@ -7,5 +7,9 @@
   "type": "SKILL",
   "target": "SELF",
   "base": { "cost": 0, "magic": 3, "flags": ["EXHAUST"] },
-  "upgraded": { "magic": 5 }
+  "upgraded": { "magic": 5 },
+  "params": {
+    "hp_loss": 6,
+    "energy_gain": 2
+  }
 }

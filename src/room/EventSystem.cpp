@@ -109,6 +109,22 @@ EventOutcome onDeckSelectReturned(GameEngine& engine) {
     return ev->onDeckSelectReturned(engine);
 }
 
+bool isUnfavorableEvents(const RunState& run) {
+    int asc = std::max(0, std::min(20, run.ascensionLevel));
+    return kAscensionTable[asc].unfavorableEvents;
+}
+
+bool loseHpAndSurvived(GameEngine& engine, int amount) {
+    RunActions::loseHpOutOfCombat(engine, amount);
+    auto& run = *engine.runState;
+    // 判 RUN_OVER 而非 current_hp <= 0，以便未来复活遗物/药水生效后无需改动事件代码
+    if (run.phase == RunPhase::RUN_OVER) {
+        run.eventCtx.reset();
+        return false;
+    }
+    return true;
+}
+
 EventOutcome finishEvent(RunState& run) {
     run.eventCtx.reset();
     return {RunPhase::MAP, std::nullopt, std::nullopt};
@@ -122,6 +138,7 @@ EventOutcome startDeckSelect(GameEngine& engine, DeckSelectPurpose purpose) {
 }
 
 bool grantRandomUnownedRelic(GameEngine& engine, RelicRarity preferred) {
+    // TODO: 遗物池扩充后改为按原版 Common/Uncommon/Rare 权重掷稀有度（调用方目前暂传 COMMON，依赖池空回退）
     auto& run = *engine.runState;
     RelicId rid = RewardSystem::pickUnownedRelic(run, preferred, {}, run.rng.relicRng);
     if (rid == RelicId::NONE) return false;

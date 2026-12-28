@@ -20,10 +20,8 @@ public:
         if (optionIndex == 1) return EventSystem::finishEvent(run);
         auto& ctx = *run.eventCtx;
         const auto& p = kScrapOozeParams;
-        int dmg = ((run.ascensionLevel >= 15) ? p.baseDamageAsc15 : p.baseDamageAsc0) + ctx.attempts;
-        RunActions::loseHpOutOfCombat(engine, dmg);
-        if (run.player->current_hp <= 0) {
-            run.eventCtx.reset();
+        int dmg = (EventSystem::isUnfavorableEvents(run) ? p.baseDamageAsc15 : p.baseDamageAsc0) + ctx.attempts;
+        if (!EventSystem::loseHpAndSurvived(engine, dmg)) {
             return {RunPhase::RUN_OVER, std::nullopt, std::nullopt};
         }
         int chance = p.baseRelicChance + ctx.attempts * p.chanceStep;

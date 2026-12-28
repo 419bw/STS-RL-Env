@@ -12,8 +12,9 @@ public:
 
     void onEnter(RunState& run, EventContext& ctx) override {
         const auto& p = kGoldenIdolEventParams;
-        float dmgPct = (run.ascensionLevel >= 15) ? p.damagePctAsc15 : p.damagePctAsc0;
-        float maxHpPct = (run.ascensionLevel >= 15) ? p.maxHpLossPctAsc15 : p.maxHpLossPctAsc0;
+        bool unfav = EventSystem::isUnfavorableEvents(run);
+        float dmgPct = unfav ? p.damagePctAsc15 : p.damagePctAsc0;
+        float maxHpPct = unfav ? p.maxHpLossPctAsc15 : p.maxHpLossPctAsc0;
         ctx.auxValue = static_cast<int>(run.player->max_hp * dmgPct);
         ctx.auxValue2 = std::max(1, static_cast<int>(run.player->max_hp * maxHpPct));
         ctx.options = {
@@ -47,9 +48,7 @@ public:
         if (optionIndex == 0) {
             RunActions::addCardToMasterDeck(engine, createCard(CardId::INJURY));
         } else if (optionIndex == 1) {
-            RunActions::loseHpOutOfCombat(engine, ctx.auxValue);
-            if (run.player->current_hp <= 0) {
-                run.eventCtx.reset();
+            if (!EventSystem::loseHpAndSurvived(engine, ctx.auxValue)) {
                 return {RunPhase::RUN_OVER, std::nullopt, std::nullopt};
             }
         } else {

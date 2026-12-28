@@ -174,26 +174,27 @@ RelicId pickUnownedRelic(const RunState& run,
 TreasureContext buildTreasure(RunState& run) {
     TreasureContext ctx;
     auto& rng = run.rng.treasureRng;
+    const auto& econ = kEconomyConfig;
     int sizeRoll = std::uniform_int_distribution<int>(0, 99)(rng);
-    int commonChance = 75;
-    int uncommonChance = 25;
-    int goldChance = 50;
-    int baseGold = 25;
+    int commonChance = econ.chestSmallCommonChance;
+    int uncommonChance = econ.chestSmallUncommonChance;
+    int goldChance = econ.chestSmallGoldChance;
+    int baseGold = econ.chestSmallGoldBase;
 
-    if (sizeRoll < 50) {
+    if (sizeRoll < econ.chestSmallChance) {
         ctx.chestSize = ChestSize::SMALL;
-    } else if (sizeRoll < 83) {
+    } else if (sizeRoll < econ.chestSmallChance + econ.chestMediumChance) {
         ctx.chestSize = ChestSize::MEDIUM;
-        commonChance = 35;
-        uncommonChance = 50;
-        goldChance = 35;
-        baseGold = 50;
+        commonChance = econ.chestMediumCommonChance;
+        uncommonChance = econ.chestMediumUncommonChance;
+        goldChance = econ.chestMediumGoldChance;
+        baseGold = econ.chestMediumGoldBase;
     } else {
         ctx.chestSize = ChestSize::LARGE;
-        commonChance = 0;
-        uncommonChance = 75;
-        goldChance = 50;
-        baseGold = 75;
+        commonChance = econ.chestLargeCommonChance;
+        uncommonChance = econ.chestLargeUncommonChance;
+        goldChance = econ.chestLargeGoldChance;
+        baseGold = econ.chestLargeGoldBase;
     }
 
     int relicRoll = std::uniform_int_distribution<int>(0, 99)(rng);
@@ -206,8 +207,8 @@ TreasureContext buildTreasure(RunState& run) {
     ctx.relic = pickUnownedRelic(run, tier, {}, rng);
 
     if (std::uniform_int_distribution<int>(0, 99)(rng) < goldChance) {
-        int lo = static_cast<int>(std::round(baseGold * 0.9f));
-        int hi = static_cast<int>(std::round(baseGold * 1.1f));
+        int lo = static_cast<int>(std::round(baseGold * (1.0f - econ.chestGoldVariance)));
+        int hi = static_cast<int>(std::round(baseGold * (1.0f + econ.chestGoldVariance)));
         ctx.gold = std::uniform_int_distribution<int>(lo, hi)(rng);
     }
     return ctx;
@@ -258,10 +259,21 @@ ShopContext buildShop(RunState& run) {
             std::floor(ctx.cards[saleIdx].price * kEconomyConfig.shopSaleDiscount));
     }
 
-    // 最多 3 件未拥有遗物（遗物池较小时按实际可用数量生成）
+    // 前 N-1 件按原版权重掷稀有度，最后 1 件为 SHOP 稀有度（池空时按常规稀有度回退）
+    const auto& econ = kEconomyConfig;
     std::vector<RelicId> chosenRelics;
-    for (int i = 0; i < 3; ++i) {
-        RelicRarity tier = (i == 2) ? RelicRarity::RARE : RelicRarity::COMMON;
+    for (int i = 0; i < econ.shopRelicCount; ++i) {
+        RelicRarity tier = RelicRarity::SHOP;
+        if (i < econ.shopRelicCount - 1) {
+            int roll = std::uniform_int_distribution<int>(0, 99)(rng);
+            if (roll < econ.shopRelicCommonChance) {
+                tier = RelicRarity::COMMON;
+            } else if (roll < econ.shopRelicCommonChance + econ.shopRelicUncommonChance) {
+                tier = RelicRarity::UNCOMMON;
+            } else {
+                tier = RelicRarity::RARE;
+            }
+        }
         RelicId rid = pickUnownedRelic(run, tier, chosenRelics, rng);
         if (rid == RelicId::NONE) break;
         chosenRelics.push_back(rid);
@@ -269,14 +281,14 @@ ShopContext buildShop(RunState& run) {
         ctx.relics.push_back({rid, price, false});
     }
 
-    // 3 瓶药水
+    // 药水
     std::vector<PotionId> potionPool;
     for (size_t i = 1; i <= kMaxPotionNumId; ++i) {
         const PotionDef& def = kPotionDefs[i];
         if (def.valid) potionPool.push_back(def.id);
     }
     if (!potionPool.empty()) {
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < econ.shopPotionCount; ++i) {
             size_t idx = std::uniform_int_distribution<size_t>(0, potionPool.size() - 1)(rng);
             PotionId pid = potionPool[idx];
             int price = getPotionPrice(getPotionDef(pid).rarity, priceMult);

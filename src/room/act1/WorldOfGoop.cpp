@@ -11,8 +11,9 @@ public:
 
     void onEnter(RunState& run, EventContext& ctx) override {
         const auto& p = kWorldOfGoopParams;
-        int lo = (run.ascensionLevel >= 15) ? p.goldLossMinAsc15 : p.goldLossMinAsc0;
-        int hi = (run.ascensionLevel >= 15) ? p.goldLossMaxAsc15 : p.goldLossMaxAsc0;
+        bool unfav = EventSystem::isUnfavorableEvents(run);
+        int lo = unfav ? p.goldLossMinAsc15 : p.goldLossMinAsc0;
+        int hi = unfav ? p.goldLossMaxAsc15 : p.goldLossMaxAsc0;
         ctx.auxValue = std::min(run.gold, std::uniform_int_distribution<int>(lo, hi)(run.rng.miscRng));
         ctx.options = {
             {0, "Gather Gold", true},
@@ -25,12 +26,11 @@ public:
         const auto& p = kWorldOfGoopParams;
         if (optionIndex == 0) {
             RunActions::gainGold(engine, p.goldGain);
-            RunActions::loseHpOutOfCombat(engine, p.damage);
-            if (run.player->current_hp <= 0) {
-                run.eventCtx.reset();
+            if (!EventSystem::loseHpAndSurvived(engine, p.damage)) {
                 return {RunPhase::RUN_OVER, std::nullopt, std::nullopt};
             }
         } else {
+            // 目前无扣金拦截需求；后续若需统一扣金钩子再收口至 RunActions::spendGold
             run.gold = std::max(0, run.gold - run.eventCtx->auxValue);
         }
         return EventSystem::finishEvent(run);

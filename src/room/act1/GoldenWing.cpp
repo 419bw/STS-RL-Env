@@ -20,9 +20,7 @@ public:
         auto& run = *engine.runState;
         const auto& p = kGoldenWingParams;
         if (optionIndex == 0) {
-            RunActions::loseHpOutOfCombat(engine, p.damage);
-            if (run.player->current_hp <= 0) {
-                run.eventCtx.reset();
+            if (!EventSystem::loseHpAndSurvived(engine, p.damage)) {
                 return {RunPhase::RUN_OVER, std::nullopt, std::nullopt};
             }
             return EventSystem::startDeckSelect(engine, DeckSelectPurpose::REMOVE);

@@ -36,11 +36,9 @@ public:
             case 4:
                 return EventSystem::startDeckSelect(engine, DeckSelectPurpose::REMOVE);
             default: {
-                float pct = (run.ascensionLevel >= 15) ? p.hpLossPctAsc15 : p.hpLossPctAsc0;
+                float pct = EventSystem::isUnfavorableEvents(run) ? p.hpLossPctAsc15 : p.hpLossPctAsc0;
                 int dmg = static_cast<int>(std::round(run.player->max_hp * pct));
-                RunActions::loseHpOutOfCombat(engine, dmg);
-                if (run.player->current_hp <= 0) {
-                    run.eventCtx.reset();
+                if (!EventSystem::loseHpAndSurvived(engine, dmg)) {
                     return {RunPhase::RUN_OVER, std::nullopt, std::nullopt};
                 }
                 return EventSystem::finishEvent(run);

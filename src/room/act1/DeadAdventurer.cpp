@@ -34,7 +34,7 @@ public:
         if (optionIndex == 1) return EventSystem::finishEvent(run);
         auto& ctx = *run.eventCtx;
         const auto& p = kDeadAdventurerParams;
-        int baseChance = (run.ascensionLevel >= 15) ? p.baseEncounterChanceAsc15 : p.baseEncounterChanceAsc0;
+        int baseChance = EventSystem::isUnfavorableEvents(run) ? p.baseEncounterChanceAsc15 : p.baseEncounterChanceAsc0;
         int encChance = baseChance + ctx.attempts * p.chanceStep;
         if (std::uniform_int_distribution<int>(0, 99)(run.rng.miscRng) < encChance) {
             RewardContext bonus;

@@ -23,7 +23,12 @@ def emit_ascension_header(asc: dict[str, list], econ: dict) -> str:
         "struct AscensionConfig {",
     ]
     for k, arr in asc.items():
-        ctype = "float" if any(isinstance(v, float) for v in arr) else "int"
+        if all(isinstance(v, bool) for v in arr):
+            ctype = "bool"
+        elif any(isinstance(v, float) for v in arr):
+            ctype = "float"
+        else:
+            ctype = "int"
         lines.append(f"    {ctype} {camel_from_snake(k)};")
     lines += [
         "};",
@@ -35,7 +40,12 @@ def emit_ascension_header(asc: dict[str, list], econ: dict) -> str:
         vals = []
         for k in keys:
             v = asc[k][lvl]
-            vals.append(fmt_float(v) if isinstance(v, float) else str(int(v)))
+            if isinstance(v, bool):
+                vals.append("true" if v else "false")
+            elif isinstance(v, float):
+                vals.append(fmt_float(v))
+            else:
+                vals.append(str(int(v)))
         lines.append(f"    {{{', '.join(vals)}}},")
     lines += [
         "}};",

@@ -9,30 +9,31 @@ struct AscensionConfig {
     int maxHpPenalty;
     float startingDamagePct;
     float shopPriceMult;
+    bool unfavorableEvents;
 };
 
 inline constexpr std::array<AscensionConfig, 21> kAscensionTable = {{
-    {3, 0.0f, 0, 0.0f, 1.0f},
-    {3, 0.0f, 0, 0.0f, 1.0f},
-    {3, 0.0f, 0, 0.0f, 1.0f},
-    {3, 0.0f, 0, 0.0f, 1.0f},
-    {3, 0.0f, 0, 0.0f, 1.0f},
-    {3, 0.0f, 0, 0.0f, 1.0f},
-    {3, 0.0f, 0, 0.1f, 1.0f},
-    {3, 0.0f, 0, 0.1f, 1.0f},
-    {3, 0.0f, 0, 0.1f, 1.0f},
-    {3, 0.0f, 0, 0.1f, 1.0f},
-    {3, 0.0f, 0, 0.1f, 1.0f},
-    {2, 0.0f, 0, 0.1f, 1.0f},
-    {2, 0.0f, 0, 0.1f, 1.0f},
-    {2, 0.0f, 0, 0.1f, 1.0f},
-    {2, 0.0f, 5, 0.1f, 1.0f},
-    {2, 0.0f, 5, 0.1f, 1.0f},
-    {2, 0.0f, 5, 0.1f, 1.1f},
-    {2, 0.0f, 5, 0.1f, 1.1f},
-    {2, 0.0f, 5, 0.1f, 1.1f},
-    {2, 0.0f, 5, 0.1f, 1.1f},
-    {2, 0.0f, 5, 0.1f, 1.1f},
+    {3, 0.0f, 0, 0.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.1f, 1.0f, false},
+    {3, 0.0f, 0, 0.1f, 1.0f, false},
+    {3, 0.0f, 0, 0.1f, 1.0f, false},
+    {3, 0.0f, 0, 0.1f, 1.0f, false},
+    {3, 0.0f, 0, 0.1f, 1.0f, false},
+    {2, 0.0f, 0, 0.1f, 1.0f, false},
+    {2, 0.0f, 0, 0.1f, 1.0f, false},
+    {2, 0.0f, 0, 0.1f, 1.0f, false},
+    {2, 0.0f, 5, 0.1f, 1.0f, false},
+    {2, 0.0f, 5, 0.1f, 1.0f, true},
+    {2, 0.0f, 5, 0.1f, 1.1f, true},
+    {2, 0.0f, 5, 0.1f, 1.1f, true},
+    {2, 0.0f, 5, 0.1f, 1.1f, true},
+    {2, 0.0f, 5, 0.1f, 1.1f, true},
+    {2, 0.0f, 5, 0.1f, 1.1f, true},
 }};
 
 struct EconomyConfig {
@@ -52,8 +53,27 @@ struct EconomyConfig {
     int shopPotionUncommonPrice = 75;
     int shopPotionRarePrice = 100;
     float shopSaleDiscount = 0.5f;
+    int shopRelicCount = 3;
+    int shopPotionCount = 3;
+    int shopRelicCommonChance = 48;
+    int shopRelicUncommonChance = 34;
     int cardRemovalBaseCost = 75;
     int cardRemovalStep = 25;
+    int chestSmallChance = 50;
+    int chestMediumChance = 33;
+    int chestSmallCommonChance = 75;
+    int chestSmallUncommonChance = 25;
+    int chestSmallGoldChance = 50;
+    int chestSmallGoldBase = 25;
+    int chestMediumCommonChance = 35;
+    int chestMediumUncommonChance = 50;
+    int chestMediumGoldChance = 35;
+    int chestMediumGoldBase = 50;
+    int chestLargeCommonChance = 0;
+    int chestLargeUncommonChance = 75;
+    int chestLargeGoldChance = 50;
+    int chestLargeGoldBase = 75;
+    float chestGoldVariance = 0.1f;
     float restHealFraction = 0.3f;
     int rareCardOffsetInit = -5;
     int rareCardOffsetMax = 40;
