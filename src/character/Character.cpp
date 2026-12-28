@@ -374,6 +374,7 @@ void Character::clearPowers(GameEngine& engine) {
 // - 外部只能通过接口操作
 // ==========================================
 
+// TODO: 批量扩充遗物池时，将 addRelic / hasRelic / getRelic 的去重与查找从 name 迁到 RelicId（对齐 PowerId）
 void Character::addRelic(std::shared_ptr<AbstractRelic> relic, GameEngine& engine) {
     if (!relic) {
         ENGINE_TRACE("addRelic: 尝试添加空指针 Relic");

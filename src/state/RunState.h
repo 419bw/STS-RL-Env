@@ -3,16 +3,29 @@
 #include <memory>
 #include <vector>
 #include <string>
+#include <optional>
 #include "src/core/RandomManager.h"
 #include "src/character/Character.h"
 #include "src/card/AbstractCard.h"
+#include "src/generated/AscensionData.gen.h"
+#include "src/generated/CharacterData.gen.h"
 #include "src/generated/EncounterData.gen.h"
 #include "src/map/MapRenderer.h"
 
 enum class RunPhase {
     MAP,
     COMBAT,
+    REWARD,
+    REST,
     RUN_OVER
+};
+
+// 战斗/事件奖励上下文（未来扩展：遗物/药水掉落位、歌唱碗 +2 最大生命选项）
+struct RewardContext {
+    int gold = 0;
+    bool goldClaimed = false;
+    std::vector<std::shared_ptr<AbstractCard>> cardChoices;
+    bool cardClaimed = false;
 };
 
 // ==========================================
@@ -64,9 +77,17 @@ public:
     int currentAct = 1;
     int currentFloor = 0;
     int ascensionLevel = 0;
+    CharacterId characterId = CharacterId::IRONCLAD;
     RunPhase phase = RunPhase::MAP;
+    NodeType currentNodeType = NodeType::NONE;
     bool isVictory = false;
     bool lastCombatEarnedReward = false;
+
+    // 奖励保底状态（与原版 cardBlizzRandomizer 符号相反：正偏移提高稀有概率）
+    int rareCardOffset = kEconomyConfig.rareCardOffsetInit;
+    int potionChance = kEconomyConfig.potionChanceInit;
+    // 未来扩展：宝箱/Boss 遗物弹窗（如空鸟笼/星盘）可挂载带 returnPhase 的 deckSelectCtx
+    std::optional<RewardContext> rewardCtx = std::nullopt;
 
     // 地图与当前位置（currentMapY == -1 表示尚未进入第 0 层）
     MapData map;

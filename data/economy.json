@@ -13,6 +13,14 @@
   "card_removal_step": 25,
   "rest_heal_fraction": 0.3,
   "rare_card_offset_init": -5,
+  "rare_card_offset_max": 40,
+  "reward_card_count": 3,
+  "normal_rare_chance": 3,
+  "normal_uncommon_chance": 37,
+  "elite_rare_chance": 10,
+  "elite_uncommon_chance": 40,
+  "normal_gold_reward": [10, 20],
+  "elite_gold_reward": [25, 35],
   "potion_chance_init": 40,
   "potion_chance_step": 10
 }

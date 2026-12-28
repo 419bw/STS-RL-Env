@@ -56,6 +56,16 @@ struct EconomyConfig {
     int cardRemovalStep = 25;
     float restHealFraction = 0.3f;
     int rareCardOffsetInit = -5;
+    int rareCardOffsetMax = 40;
+    int rewardCardCount = 3;
+    int normalRareChance = 3;
+    int normalUncommonChance = 37;
+    int eliteRareChance = 10;
+    int eliteUncommonChance = 40;
+    int normalGoldRewardMin = 10;
+    int normalGoldRewardMax = 20;
+    int eliteGoldRewardMin = 25;
+    int eliteGoldRewardMax = 35;
     int potionChanceInit = 40;
     int potionChanceStep = 10;
 };

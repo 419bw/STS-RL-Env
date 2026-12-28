@@ -1,9 +1,12 @@
 #pragma once
 
+#include <cstddef>
+#include <memory>
 #include <vector>
 #include "src/flow/CombatFlow.h"
 #include "src/generated/CharacterData.gen.h"
 
+class AbstractCard;
 class GameEngine;
 class RunState;
 
@@ -15,8 +18,9 @@ struct MapCoord {
 // ==========================================
 // RunFlow - 宏观局内流程控制器（对称 CombatFlow）
 //
-// 最小主干：MAP <-> COMBAT -> Boss -> RUN_OVER
-// 负责地图选点、按楼层 RNG 派生、遭遇刷怪、战斗生命周期收口与重开清理
+// 局内阶段：MAP / COMBAT / REWARD / REST / RUN_OVER
+// 边界铁律：RunPhase 跳转只归 RunFlow 管；未来 EventBus 局外遗物回调
+// 只改数值或往 RunState 填上下文（如捕梦网塞 rewardCtx），不得直接改 phase。
 // ==========================================
 class RunFlow {
 public:
@@ -36,6 +40,21 @@ public:
 
     // 推进局内流程（COMBAT 阶段委托给 CombatFlow，并在 BATTLE_END 时完成清理与跳转）
     void tick(GameEngine& engine);
+
+    // --- 统一局外状态写入口（供奖励/篝火/商店/事件共用，便于遗物单点拦截） ---
+    static void gainGold(GameEngine& engine, int amount);
+    static void addCardToMasterDeck(GameEngine& engine, std::shared_ptr<AbstractCard> card);
+    static int loseHpOutOfCombat(GameEngine& engine, int amount);
+
+    // --- REWARD 阶段操作（同步写回 RunState，不走 ActionManager 队列） ---
+    bool claimGold(GameEngine& engine);
+    bool pickRewardCard(GameEngine& engine, int index);  // -1 表示跳过
+    bool leaveReward(GameEngine& engine);
+
+    // --- REST（篝火）阶段操作（未来铲子/烟斗/壶铃等新选项走 RestOptionsQuery） ---
+    std::vector<size_t> getUpgradeableDeckIndices(const RunState& runState) const;
+    bool restHeal(GameEngine& engine);
+    bool restUpgradeCard(GameEngine& engine, size_t deckIndex);
 
     CombatFlow& getCombatFlow() { return combatFlow_; }
     const CombatFlow& getCombatFlow() const { return combatFlow_; }
