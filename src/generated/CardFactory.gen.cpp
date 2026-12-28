@@ -45,6 +45,7 @@ std::shared_ptr<AbstractCard> makeCard_DEMON_FORM();
 std::shared_ptr<AbstractCard> makeCard_INFLAME();
 std::shared_ptr<AbstractCard> makeCard_UPPERCUT();
 std::shared_ptr<AbstractCard> makeCard_CARNAGE();
+std::shared_ptr<AbstractCard> makeCard_PARASITE();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -92,6 +93,7 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::INFLAME: return makeCard_INFLAME();
         case CardId::UPPERCUT: return makeCard_UPPERCUT();
         case CardId::CARNAGE: return makeCard_CARNAGE();
+        case CardId::PARASITE: return makeCard_PARASITE();
         default: return nullptr;
     }
 }

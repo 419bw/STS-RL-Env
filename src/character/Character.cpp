@@ -195,6 +195,14 @@ int Character::heal(int amount) {
     return current_hp - prev;
 }
 
+void Character::decreaseMaxHp(int amount) {
+    if (amount <= 0) return;
+    max_hp = std::max(1, max_hp - amount);
+    if (current_hp > max_hp) {
+        current_hp = max_hp;
+    }
+}
+
 // ==========================================
 // 查询表单处理接口（重载）
 // 让身上的遗物去填表

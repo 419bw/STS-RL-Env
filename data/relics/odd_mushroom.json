@@ -1,0 +1,10 @@
+{
+  "num_id": 7,
+  "id": "ODD_MUSHROOM",
+  "name": "奇怪的蘑菇",
+  "rarity": "EVENT",
+  "pool": "SHARED",
+  "params": {
+    "vulnerable_multiplier": 1.25
+  }
+}

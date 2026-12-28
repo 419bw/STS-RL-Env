@@ -117,6 +117,9 @@ public:
 
     // 统一回血入口（走 HealAmountQuery）
     int heal(int amount);
+
+    // 减少最大生命（最低钳制为 1，对齐原版 decreaseMaxHealth）
+    void decreaseMaxHp(int amount);
     
     // 判断是否死亡
     virtual bool isDead() const { return current_hp <= 0; }

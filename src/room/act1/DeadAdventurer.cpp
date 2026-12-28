@@ -38,6 +38,7 @@ public:
         int encChance = baseChance + ctx.attempts * p.chanceStep;
         if (std::uniform_int_distribution<int>(0, 99)(run.rng.miscRng) < encChance) {
             RewardContext bonus;
+            bonus.eliteCardReward = true;
             if ((ctx.auxValue2 & 1) == 0) bonus.gold = p.goldReward;
             if ((ctx.auxValue2 & 2) == 0) {
                 bonus.relic = RewardSystem::pickUnownedRelic(run, RelicRarity::COMMON, {}, run.rng.relicRng);

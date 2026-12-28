@@ -20,7 +20,10 @@ enum class EventId : uint16_t {
     UPGRADE_SHRINE = 12,
     TRANSMOGRIFIER = 13,
     WHEEL_OF_CHANGE = 14,
-    COUNT = 15,
+    MUSHROOMS = 15,
+    GOLDEN_IDOL_EVENT = 16,
+    MATCH_AND_KEEP = 17,
+    COUNT = 18,
 };
 
 enum class EventPool : uint8_t {
@@ -37,7 +40,7 @@ struct EventDef {
     EventPool pool = EventPool::SHRINE;
 };
 
-inline constexpr size_t kMaxEventNumId = 14;
+inline constexpr size_t kMaxEventNumId = 17;
 inline constexpr EventDef kEventDefs[kMaxEventNumId + 1] = {
     {false, EventId::NONE, "", EventPool::SHRINE},
     {true, EventId::WORLD_OF_GOOP, "World of Goop", EventPool::ACT1},
@@ -54,6 +57,9 @@ inline constexpr EventDef kEventDefs[kMaxEventNumId + 1] = {
     {true, EventId::UPGRADE_SHRINE, "Upgrade Shrine", EventPool::SHRINE},
     {true, EventId::TRANSMOGRIFIER, "Transmorgrifier", EventPool::SHRINE},
     {true, EventId::WHEEL_OF_CHANGE, "Wheel of Change", EventPool::SHRINE},
+    {true, EventId::MUSHROOMS, "Mushrooms", EventPool::ACT1},
+    {true, EventId::GOLDEN_IDOL_EVENT, "Golden Idol", EventPool::ACT1},
+    {true, EventId::MATCH_AND_KEEP, "Match and Keep!", EventPool::SHRINE},
 };
 
 inline const EventDef& getEventDef(EventId id) {
@@ -137,3 +143,23 @@ struct WheelOfChangeParams {
     float hpLossPctAsc15 = 0.15f;
 };
 inline constexpr WheelOfChangeParams kWheelOfChangeParams{};
+
+struct MushroomsParams {
+    float healPct = 0.25f;
+    int goldMin = 20;
+    int goldMax = 30;
+};
+inline constexpr MushroomsParams kMushroomsParams{};
+
+struct GoldenIdolEventParams {
+    float damagePctAsc0 = 0.25f;
+    float damagePctAsc15 = 0.35f;
+    float maxHpLossPctAsc0 = 0.08f;
+    float maxHpLossPctAsc15 = 0.1f;
+};
+inline constexpr GoldenIdolEventParams kGoldenIdolEventParams{};
+
+struct MatchAndKeepParams {
+    int attempts = 5;
+};
+inline constexpr MatchAndKeepParams kMatchAndKeepParams{};

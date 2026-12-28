@@ -39,7 +39,8 @@ struct EventContext {
     int stage = 0;
     int attempts = 0;
     int auxValue = 0;   // 存随机数值/精英槽位等事件内状态
-    int auxValue2 = 0;  // 备用字段（如 Dead Adventurer 已领奖励位掩码）
+    int auxValue2 = 0;  // 备用字段（如 Dead Adventurer 已领奖励位掩码 / Match and Keep 已配对位掩码）
+    std::vector<CardId> matchBoard;
     std::vector<EventOption> options;
 };
 
@@ -108,6 +109,7 @@ struct RewardContext {
     bool relicClaimed = false;
     std::vector<std::shared_ptr<AbstractCard>> cardChoices;
     bool cardClaimed = false;
+    bool eliteCardReward = false;
 };
 
 // ==========================================

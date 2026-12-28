@@ -6,6 +6,8 @@ std::shared_ptr<AbstractRelic> makeRelic_CHEMICAL_X();
 std::shared_ptr<AbstractRelic> makeRelic_TORII();
 std::shared_ptr<AbstractRelic> makeRelic_TUNGSTEN_ROD();
 std::shared_ptr<AbstractRelic> makeRelic_RUNIC_DOME();
+std::shared_ptr<AbstractRelic> makeRelic_GOLDEN_IDOL();
+std::shared_ptr<AbstractRelic> makeRelic_ODD_MUSHROOM();
 
 std::shared_ptr<AbstractRelic> createRelic(RelicId id) {
     switch (id) {
@@ -14,6 +16,8 @@ std::shared_ptr<AbstractRelic> createRelic(RelicId id) {
         case RelicId::TORII: return makeRelic_TORII();
         case RelicId::TUNGSTEN_ROD: return makeRelic_TUNGSTEN_ROD();
         case RelicId::RUNIC_DOME: return makeRelic_RUNIC_DOME();
+        case RelicId::GOLDEN_IDOL: return makeRelic_GOLDEN_IDOL();
+        case RelicId::ODD_MUSHROOM: return makeRelic_ODD_MUSHROOM();
         default: return nullptr;
     }
 }

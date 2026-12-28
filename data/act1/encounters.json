@@ -277,6 +277,16 @@
       "id": "THE_GUARDIAN",
       "name": "The Guardian",
       "slots": [{ "monster": "THE_GUARDIAN" }]
+    },
+    {
+      "num_id": 21,
+      "id": "THE_MUSHROOM_LAIR",
+      "name": "The Mushroom Lair",
+      "slots": [
+        { "monster": "FUNGI_BEAST" },
+        { "monster": "FUNGI_BEAST" },
+        { "monster": "FUNGI_BEAST" }
+      ]
     }
   ]
 }

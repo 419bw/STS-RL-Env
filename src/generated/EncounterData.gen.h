@@ -27,7 +27,8 @@ enum class EncounterId : uint16_t {
     SLIME_BOSS = 18,
     HEXAGHOST = 19,
     THE_GUARDIAN = 20,
-    COUNT = 21,
+    THE_MUSHROOM_LAIR = 21,
+    COUNT = 22,
 };
 
 enum class EncounterSlotKind : uint8_t {
@@ -178,8 +179,13 @@ inline constexpr EncounterSlotDef kEncHexaghostSlots[] = {
 inline constexpr EncounterSlotDef kEncTheGuardianSlots[] = {
     {EncounterSlotKind::FIXED, MonsterId::THE_GUARDIAN, 0, nullptr, 0, nullptr, 0},
 };
+inline constexpr EncounterSlotDef kEncTheMushroomLairSlots[] = {
+    {EncounterSlotKind::FIXED, MonsterId::FUNGI_BEAST, 0, nullptr, 0, nullptr, 0},
+    {EncounterSlotKind::FIXED, MonsterId::FUNGI_BEAST, 0, nullptr, 0, nullptr, 0},
+    {EncounterSlotKind::FIXED, MonsterId::FUNGI_BEAST, 0, nullptr, 0, nullptr, 0},
+};
 
-inline constexpr size_t kMaxEncounterNumId = 20;
+inline constexpr size_t kMaxEncounterNumId = 21;
 inline constexpr EncounterDef kEncounterDefs[kMaxEncounterNumId + 1] = {
     {false, EncounterId::UNKNOWN, "", 0, nullptr, 0, nullptr, 0},
     {true, EncounterId::CULTIST, "Cultist", 1, kEncCultistSlots, 1, nullptr, 0},
@@ -202,6 +208,7 @@ inline constexpr EncounterDef kEncounterDefs[kMaxEncounterNumId + 1] = {
     {true, EncounterId::SLIME_BOSS, "Slime Boss", 1, kEncSlimeBossSlots, 1, nullptr, 0},
     {true, EncounterId::HEXAGHOST, "Hexaghost", 1, kEncHexaghostSlots, 1, nullptr, 0},
     {true, EncounterId::THE_GUARDIAN, "The Guardian", 1, kEncTheGuardianSlots, 1, nullptr, 0},
+    {true, EncounterId::THE_MUSHROOM_LAIR, "The Mushroom Lair", 1, kEncTheMushroomLairSlots, 3, nullptr, 0},
 };
 
 inline constexpr EncounterPoolEntry kAct1WeakPool[] = {{EncounterId::CULTIST, 2.0f}, {EncounterId::JAW_WORM, 2.0f}, {EncounterId::TWO_LOUSE, 2.0f}, {EncounterId::SMALL_SLIMES, 2.0f}};

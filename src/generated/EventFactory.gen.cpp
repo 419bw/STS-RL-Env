@@ -15,6 +15,9 @@ std::shared_ptr<AbstractEvent> makeEvent_PURIFIER();
 std::shared_ptr<AbstractEvent> makeEvent_UPGRADE_SHRINE();
 std::shared_ptr<AbstractEvent> makeEvent_TRANSMOGRIFIER();
 std::shared_ptr<AbstractEvent> makeEvent_WHEEL_OF_CHANGE();
+std::shared_ptr<AbstractEvent> makeEvent_MUSHROOMS();
+std::shared_ptr<AbstractEvent> makeEvent_GOLDEN_IDOL_EVENT();
+std::shared_ptr<AbstractEvent> makeEvent_MATCH_AND_KEEP();
 
 std::shared_ptr<AbstractEvent> createEvent(EventId id) {
     switch (id) {
@@ -32,6 +35,9 @@ std::shared_ptr<AbstractEvent> createEvent(EventId id) {
         case EventId::UPGRADE_SHRINE: return makeEvent_UPGRADE_SHRINE();
         case EventId::TRANSMOGRIFIER: return makeEvent_TRANSMOGRIFIER();
         case EventId::WHEEL_OF_CHANGE: return makeEvent_WHEEL_OF_CHANGE();
+        case EventId::MUSHROOMS: return makeEvent_MUSHROOMS();
+        case EventId::GOLDEN_IDOL_EVENT: return makeEvent_GOLDEN_IDOL_EVENT();
+        case EventId::MATCH_AND_KEEP: return makeEvent_MATCH_AND_KEEP();
         default: return nullptr;
     }
 }

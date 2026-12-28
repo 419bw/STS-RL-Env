@@ -1,0 +1,10 @@
+{
+  "num_id": 45,
+  "id": "PARASITE",
+  "name": "寄生",
+  "color": "CURSE",
+  "rarity": "CURSE",
+  "type": "CURSE",
+  "target": "NONE",
+  "base": { "cost": -2, "magic": 3, "flags": ["UNPLAYABLE"] }
+}

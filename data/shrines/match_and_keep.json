@@ -1,0 +1,9 @@
+{
+  "num_id": 17,
+  "id": "MATCH_AND_KEEP",
+  "name": "Match and Keep!",
+  "pool": "SHRINE",
+  "params": {
+    "attempts": 5
+  }
+}

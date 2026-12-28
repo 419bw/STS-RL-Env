@@ -232,7 +232,7 @@ void RunFlow::finalizeCombat(GameEngine& engine) {
         if (run.pendingEventReward.has_value()) {
             run.rewardCtx = std::move(*run.pendingEventReward);
             run.pendingEventReward.reset();
-            run.rewardCtx->cardChoices = RewardSystem::generateRewardCards(run, true);
+            run.rewardCtx->cardChoices = RewardSystem::generateRewardCards(run, run.rewardCtx->eliteCardReward);
         } else {
             run.rewardCtx = RewardSystem::buildCombatReward(run, wasElite);
         }

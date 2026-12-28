@@ -18,8 +18,14 @@ bool isCardUpgradeable(const std::shared_ptr<AbstractCard>& card) {
 
 void RunActions::gainGold(GameEngine& engine, int amount) {
     if (!engine.runState || amount <= 0) return;
-    // 未来接入灵体外质/黄金神像时，在此通过查询拦截 amount
-    engine.runState->gold += amount;
+    // 当前仅单标量修饰；若后续需区分直接给金/奖励金币（黄金神像原版仅加成 RewardItem）或接入血腥神像/灵体外质，可升为 GoldGainQuery（含来源与取消位）+ 事后事件
+    int finalAmount = amount;
+    if (engine.runState->player) {
+        engine.runState->player->forEachRelic([&finalAmount](const auto& relic) {
+            finalAmount = relic->modifyGoldGain(finalAmount);
+        });
+    }
+    engine.runState->gold += std::max(0, finalAmount);
 }
 
 void RunActions::addCardToMasterDeck(GameEngine& engine, std::shared_ptr<AbstractCard> card) {
@@ -308,9 +314,11 @@ bool RunActions::completeDeckSelect(GameEngine& engine, const std::vector<int>& 
                 card->upgrade();
                 break;
             case DeckSelectPurpose::REMOVE:
+                card->onRemoveFromMasterDeck(engine);
                 run.masterDeck.erase(run.masterDeck.begin() + static_cast<std::ptrdiff_t>(idx));
                 break;
             case DeckSelectPurpose::TRANSFORM: {
+                card->onRemoveFromMasterDeck(engine);
                 auto replacement = RewardSystem::pickTransformCard(run, *card);
                 if (replacement) {
                     card = std::move(replacement);

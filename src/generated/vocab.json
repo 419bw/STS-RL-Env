@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x3AD4A90D2C983EBA",
+  "schema_hash": "0x5AA61636DEF5587D",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -44,7 +44,8 @@
     "DEMON_FORM": 41,
     "INFLAME": 42,
     "UPPERCUT": 43,
-    "CARNAGE": 44
+    "CARNAGE": 44,
+    "PARASITE": 45
   },
   "powers": {
     "VULNERABLE": 1,
@@ -73,7 +74,9 @@
     "CHEMICAL_X": 2,
     "TORII": 3,
     "TUNGSTEN_ROD": 4,
-    "RUNIC_DOME": 5
+    "RUNIC_DOME": 5,
+    "GOLDEN_IDOL": 6,
+    "ODD_MUSHROOM": 7
   },
   "potions": {
     "STRENGTH_POTION": 1,
@@ -128,7 +131,8 @@
     "THREE_SENTRIES": 17,
     "SLIME_BOSS": 18,
     "HEXAGHOST": 19,
-    "THE_GUARDIAN": 20
+    "THE_GUARDIAN": 20,
+    "THE_MUSHROOM_LAIR": 21
   },
   "events": {
     "WORLD_OF_GOOP": 1,
@@ -144,7 +148,10 @@
     "PURIFIER": 11,
     "UPGRADE_SHRINE": 12,
     "TRANSMOGRIFIER": 13,
-    "WHEEL_OF_CHANGE": 14
+    "WHEEL_OF_CHANGE": 14,
+    "MUSHROOMS": 15,
+    "GOLDEN_IDOL_EVENT": 16,
+    "MATCH_AND_KEEP": 17
   },
   "characters": {
     "IRONCLAD": 1

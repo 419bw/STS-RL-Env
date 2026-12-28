@@ -132,6 +132,9 @@ public:
     // 拦截掉血（如钨钢棍减少 1 点掉血）
     virtual int modifyHpLoss(int amount) const { return amount; }
 
+    // 拦截金币获取（如黄金神像 +25%）
+    virtual int modifyGoldGain(int amount) const { return amount; }
+
     // ==========================================
     // 3. 查询表单处理 (Zero-Overhead Query)
     // 遗物看表、填表（重载）

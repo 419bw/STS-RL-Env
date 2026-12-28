@@ -13,7 +13,9 @@ enum class RelicId : uint16_t {
     TORII = 3,
     TUNGSTEN_ROD = 4,
     RUNIC_DOME = 5,
-    COUNT = 6,
+    GOLDEN_IDOL = 6,
+    ODD_MUSHROOM = 7,
+    COUNT = 8,
 };
 
 struct RelicDef {
@@ -24,7 +26,7 @@ struct RelicDef {
     ContentPool pool = ContentPool::SHARED;
 };
 
-inline constexpr size_t kMaxRelicNumId = 5;
+inline constexpr size_t kMaxRelicNumId = 7;
 inline constexpr RelicDef kRelicDefs[kMaxRelicNumId + 1] = {
     {false, RelicId::NONE, "", RelicRarity::COMMON, ContentPool::SHARED},
     {true, RelicId::CUSTOM_VAJRA, "魔改金刚杵", RelicRarity::COMMON, ContentPool::SHARED},
@@ -32,6 +34,8 @@ inline constexpr RelicDef kRelicDefs[kMaxRelicNumId + 1] = {
     {true, RelicId::TORII, "鸟居", RelicRarity::RARE, ContentPool::SHARED},
     {true, RelicId::TUNGSTEN_ROD, "钨合金棍", RelicRarity::RARE, ContentPool::SHARED},
     {true, RelicId::RUNIC_DOME, "符文圆顶", RelicRarity::BOSS, ContentPool::SHARED},
+    {true, RelicId::GOLDEN_IDOL, "黄金神像", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::ODD_MUSHROOM, "奇怪的蘑菇", RelicRarity::EVENT, ContentPool::SHARED},
 };
 
 inline const RelicDef& getRelicDef(RelicId id) {
@@ -55,3 +59,13 @@ struct TungstenRodParams {
     int hpLossReduction = 1;
 };
 inline constexpr TungstenRodParams kTungstenRodParams{};
+
+struct GoldenIdolParams {
+    float goldBonusFraction = 0.25f;
+};
+inline constexpr GoldenIdolParams kGoldenIdolParams{};
+
+struct OddMushroomParams {
+    float vulnerableMultiplier = 1.25f;
+};
+inline constexpr OddMushroomParams kOddMushroomParams{};

@@ -1,0 +1,11 @@
+{
+  "num_id": 15,
+  "id": "MUSHROOMS",
+  "name": "Mushrooms",
+  "pool": "ACT1",
+  "params": {
+    "heal_pct": 0.25,
+    "gold_min": 20,
+    "gold_max": 30
+  }
+}

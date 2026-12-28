@@ -1,0 +1,12 @@
+{
+  "num_id": 16,
+  "id": "GOLDEN_IDOL_EVENT",
+  "name": "Golden Idol",
+  "pool": "ACT1",
+  "params": {
+    "damage_pct_asc0": 0.25,
+    "damage_pct_asc15": 0.35,
+    "max_hp_loss_pct_asc0": 0.08,
+    "max_hp_loss_pct_asc15": 0.1
+  }
+}

@@ -51,7 +51,8 @@ enum class CardId : uint16_t {
     INFLAME = 42,
     UPPERCUT = 43,
     CARNAGE = 44,
-    COUNT = 45,
+    PARASITE = 45,
+    COUNT = 46,
 };
 
 enum CardFlag : uint16_t {
@@ -83,7 +84,7 @@ struct CardDef {
     CardStats upgraded{};
 };
 
-inline constexpr size_t kMaxCardNumId = 44;
+inline constexpr size_t kMaxCardNumId = 45;
 inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {false, CardId::UNKNOWN, "", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::STRIKE, "Strike", CardColor::RED, CardRarity::BASIC, CardType::ATTACK, CardTarget::ENEMY, {1, 6, 0, 0, CARD_FLAG_STRIKE}, {1, 9, 0, 0, CARD_FLAG_STRIKE}},
@@ -130,6 +131,7 @@ inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {true, CardId::INFLAME, "燃烧", CardColor::RED, CardRarity::UNCOMMON, CardType::POWER, CardTarget::SELF, {1, 0, 0, 2, CARD_FLAG_NONE}, {1, 0, 0, 3, CARD_FLAG_NONE}},
     {true, CardId::UPPERCUT, "上勾拳", CardColor::RED, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ENEMY, {2, 13, 0, 1, CARD_FLAG_NONE}, {2, 13, 0, 2, CARD_FLAG_NONE}},
     {true, CardId::CARNAGE, "残杀", CardColor::RED, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ENEMY, {2, 20, 0, 0, CARD_FLAG_ETHEREAL}, {2, 28, 0, 0, CARD_FLAG_ETHEREAL}},
+    {true, CardId::PARASITE, "寄生", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 3, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 3, CARD_FLAG_UNPLAYABLE}},
 };
 
 inline const CardDef& getCardDef(CardId id) {

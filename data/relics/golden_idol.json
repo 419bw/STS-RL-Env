@@ -1,0 +1,10 @@
+{
+  "num_id": 6,
+  "id": "GOLDEN_IDOL",
+  "name": "黄金神像",
+  "rarity": "EVENT",
+  "pool": "SHARED",
+  "params": {
+    "gold_bonus_fraction": 0.25
+  }
+}
