@@ -9,6 +9,6 @@
 // 初始化 RNG
 // ==========================================
 RunState::RunState(unsigned int seed)
-    : rng(seed) {
+    : runSeed(seed), rng(seed) {
     player = std::make_shared<Player>("战士", 80);
 }

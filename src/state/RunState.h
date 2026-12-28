@@ -7,6 +7,13 @@
 #include "src/character/Character.h"
 #include "src/card/AbstractCard.h"
 #include "src/generated/EncounterData.gen.h"
+#include "src/map/MapRenderer.h"
+
+enum class RunPhase {
+    MAP,
+    COMBAT,
+    RUN_OVER
+};
 
 // ==========================================
 // RunState - 持久层（一整局游戏）
@@ -53,9 +60,18 @@ public:
     // ==========================================
     // 进度
     // ==========================================
+    unsigned int runSeed = 1337;
     int currentAct = 1;
-    int currentFloor = 1;
+    int currentFloor = 0;
     int ascensionLevel = 0;
+    RunPhase phase = RunPhase::MAP;
+    bool isVictory = false;
+    bool lastCombatEarnedReward = false;
+
+    // 地图与当前位置（currentMapY == -1 表示尚未进入第 0 层）
+    MapData map;
+    int currentMapX = -1;
+    int currentMapY = -1;
 
     // 当前 Act 的遭遇队列与游标（由 EncounterSystem::generateActEncounters 填充）
     std::vector<EncounterId> monsterList;   // weak + firstStrong + strong

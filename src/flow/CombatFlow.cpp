@@ -30,6 +30,9 @@ void CombatFlow::sbaGlobalCheck(GameEngine& engine) {
             // 播报死亡（只播报一次）
             if (!monster->deathReported) {
                 monster->deathReported = true;
+                if (!monster->isEscaped) {
+                    state.hasKilledMonster = true;
+                }
                 engine.eventBus.publish(EventType::ON_MONSTER_DEATH, engine, monster.get());
                 // 清理死亡怪物身上的所有 power
                 monster->clearPowers(engine);

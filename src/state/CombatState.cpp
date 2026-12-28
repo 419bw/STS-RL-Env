@@ -13,6 +13,10 @@ CombatState::CombatState(unsigned int seed)
     : combatRng(seed) {
 }
 
+CombatState::CombatState(RandomManager rng)
+    : combatRng(std::move(rng)) {
+}
+
 // ==========================================
 // cleanup - 战斗结束清理
 //
@@ -53,6 +57,12 @@ void CombatState::cleanup(GameEngine& engine) {
     if (player) {
         player->clearPowers(engine);
         player->block = 0;
+        player->resetEnergy(player->getMaxEnergy());
+    }
+    for (auto& monster : monsters) {
+        if (monster) {
+            monster->clearPowers(engine);
+        }
     }
 
     hand.clear();
@@ -61,9 +71,12 @@ void CombatState::cleanup(GameEngine& engine) {
     drawPile.clear();
     limbo.clear();
     monsters.clear();
+    potions.clear();
+    selectionCtx = std::nullopt;
     currentPhase = StatePhase::BATTLE_START;
     isPlayerDead = false;
     isMonsterDead = false;
+    hasKilledMonster = false;
     turnCount = 0;
     isPlayerTurn = false;
 }
@@ -92,8 +105,15 @@ std::unique_ptr<CombatState> CombatState::createFromRun(
     RunState& runState,
     std::vector<std::shared_ptr<Monster>> monsters,
     unsigned int seed) {
+    return createFromRun(runState, std::move(monsters), RandomManager(seed));
+}
 
-    auto combat = std::make_unique<CombatState>(seed);
+std::unique_ptr<CombatState> CombatState::createFromRun(
+    RunState& runState,
+    std::vector<std::shared_ptr<Monster>> monsters,
+    RandomManager rng) {
+
+    auto combat = std::make_unique<CombatState>(std::move(rng));
 
     // 1. 玩家引用（不拷贝！）
     combat->player = runState.player;

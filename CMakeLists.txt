@@ -95,6 +95,7 @@ set(GAMESTATE_SOURCES
 
 set(FLOW_SOURCES
     src/flow/CombatFlow.cpp
+    src/flow/RunFlow.cpp
 )
 
 set(RULES_SOURCES
@@ -248,6 +249,7 @@ set(ENGINE_SOURCES
     src/system/DeckSystem.cpp
     src/system/EncounterSystem.cpp
     src/flow/CombatFlow.cpp
+    src/flow/RunFlow.cpp
     src/rules/BasicRules.cpp
     ${POWER_SOURCES}
     ${POTION_SOURCES}

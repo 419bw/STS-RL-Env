@@ -35,6 +35,7 @@ public:
     int turnCount = 0;
     bool isPlayerDead = false;
     bool isMonsterDead = false;
+    bool hasKilledMonster = false;
 
     // ==========================================
     // 宏观时间开关：记录当前是玩家回合还是怪物回合
@@ -82,6 +83,7 @@ public:
     // 构造函数
     // ==========================================
     CombatState(unsigned int seed = 1337);
+    explicit CombatState(RandomManager rng);
 
     // ==========================================
     // 工厂方法：从 RunState 创建 CombatState
@@ -95,6 +97,11 @@ public:
         RunState& runState,
         std::vector<std::shared_ptr<Monster>> monsters,
         unsigned int seed);
+
+    static std::unique_ptr<CombatState> createFromRun(
+        RunState& runState,
+        std::vector<std::shared_ptr<Monster>> monsters,
+        RandomManager rng);
 
     // 战斗内怪物动态离场（分裂/逃跑）：标离场、清能力、移除且不触发死亡事件
     std::optional<size_t> removeMonsterSilently(

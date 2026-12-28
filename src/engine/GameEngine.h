@@ -57,6 +57,7 @@ public:
     // 进入战斗
     void startCombat(std::shared_ptr<Monster> monster);
     void startCombat(std::vector<std::shared_ptr<Monster>> monsters);
+    void startCombat(std::vector<std::shared_ptr<Monster>> monsters, RandomManager combatRng);
 
     // 结束战斗
     void endCombat();

@@ -1,0 +1,193 @@
+#include "src/flow/RunFlow.h"
+#include "src/card/Cards.h"
+#include "src/core/RandomManager.h"
+#include "src/engine/GameEngine.h"
+#include "src/map/MapGenerator.h"
+#include "src/rules/BasicRules.h"
+#include "src/state/RunState.h"
+#include "src/system/EncounterSystem.h"
+#include <algorithm>
+
+namespace {
+
+const MapNode* findNode(const MapData& map, int x, int y) {
+    if (y < 0 || y >= static_cast<int>(map.size())) return nullptr;
+    for (const auto& node : map[y]) {
+        if (node.x == x) return &node;
+    }
+    return nullptr;
+}
+
+}  // namespace
+
+void RunFlow::startNewRun(GameEngine& engine,
+                          unsigned int seed,
+                          int ascensionLevel,
+                          CharacterId characterId) {
+    engine.startNewRun(seed);
+    combatFlow_.setPhase(BattlePhase::BATTLE_START);
+
+    auto& run = *engine.runState;
+    run.runSeed = seed;
+    run.currentAct = 1;
+    run.currentFloor = 0;
+    run.ascensionLevel = std::max(0, std::min(20, ascensionLevel));
+    run.phase = RunPhase::MAP;
+    run.isVictory = false;
+    run.lastCombatEarnedReward = false;
+    run.currentMapX = -1;
+    run.currentMapY = -1;
+
+    const CharacterDef& cdef = getCharacterDef(characterId);
+    run.player = std::make_shared<Player>(cdef.name, cdef.startingHp);
+    run.gold = cdef.startingGold;
+    run.masterDeck.clear();
+    run.masterDeck.reserve(cdef.startingDeckSize);
+    for (size_t i = 0; i < cdef.startingDeckSize; ++i) {
+        run.masterDeck.push_back(createCard(cdef.startingDeck[i]));
+    }
+
+    BasicRules::registerRules(engine);
+
+    MapGeneratorParams mapParams;
+    mapParams.ascensionLevel = run.ascensionLevel;
+    // MapGenerator 将 seed == 0 视作随机设备种子，规避以保证确定性复现
+    unsigned int rawMapSeed = run.rng.mapRng();
+    mapParams.seed = (rawMapSeed == 0) ? 1u : rawMapSeed;
+    run.map = MapGenerator(mapParams).generate();
+
+    EncounterSystem::generateActEncounters(run, run.currentAct);
+}
+
+std::vector<MapCoord> RunFlow::getReachableNodes(const RunState& runState) const {
+    std::vector<MapCoord> out;
+    if (runState.phase != RunPhase::MAP || runState.map.empty()) {
+        return out;
+    }
+
+    int lastRow = static_cast<int>(runState.map.size()) - 1;
+    if (runState.currentMapY < 0) {
+        for (const auto& node : runState.map[0]) {
+            if (!node.next_x.empty()) {
+                out.push_back({node.x, 0});
+            }
+        }
+        return out;
+    }
+
+    if (runState.currentMapY == lastRow) {
+        out.push_back({0, kBossLayer});
+        return out;
+    }
+
+    const MapNode* cur = findNode(runState.map, runState.currentMapX, runState.currentMapY);
+    if (!cur) return out;
+
+    for (int nx : cur->next_x) {
+        bool dup = false;
+        for (const auto& c : out) {
+            if (c.x == nx) {
+                dup = true;
+                break;
+            }
+        }
+        if (!dup && findNode(runState.map, nx, runState.currentMapY + 1)) {
+            out.push_back({nx, runState.currentMapY + 1});
+        }
+    }
+    return out;
+}
+
+bool RunFlow::enterNode(GameEngine& engine, int x, int y) {
+    if (!engine.runState) return false;
+    auto& run = *engine.runState;
+    if (run.phase != RunPhase::MAP) return false;
+
+    auto reachable = getReachableNodes(run);
+    bool valid = std::any_of(reachable.begin(), reachable.end(), [x, y](const MapCoord& c) {
+        return c.x == x && c.y == y;
+    });
+    if (!valid) return false;
+
+    run.currentFloor += 1;
+    run.currentMapX = x;
+    run.currentMapY = y;
+
+    NodeType type = NodeType::BOSS;
+    if (y != kBossLayer) {
+        const MapNode* node = findNode(run.map, x, y);
+        if (!node) return false;
+        type = node->type;
+    }
+
+    EncounterId encId = EncounterId::UNKNOWN;
+    switch (type) {
+        case NodeType::MONSTER:
+            encId = run.monsterList.at(run.monsterListIndex++);
+            break;
+        case NodeType::ELITE:
+            encId = run.eliteList.at(run.eliteListIndex++);
+            break;
+        case NodeType::BOSS:
+            encId = run.bossList.at(run.bossListIndex);
+            break;
+        case NodeType::REST:
+        case NodeType::MERCHANT:
+        case NodeType::TREASURE:
+        case NodeType::UNKNOWN:
+        case NodeType::NONE:
+            // 非战斗房间暂未接入，直接回 MAP 推进主干
+            run.phase = RunPhase::MAP;
+            return true;
+    }
+
+    // 对齐原版 nextRoomTransition：每层用 runSeed + currentFloor 重置 5 路易失 RNG
+    RandomManager floorRng(run.runSeed + static_cast<unsigned int>(run.currentFloor));
+    auto monsters = EncounterSystem::spawnEncounter(encId, run.ascensionLevel, floorRng);
+    engine.startCombat(std::move(monsters), std::move(floorRng));
+    combatFlow_.setPhase(BattlePhase::BATTLE_START);
+    run.phase = RunPhase::COMBAT;
+    return true;
+}
+
+void RunFlow::finalizeCombat(GameEngine& engine) {
+    // 触发一次 BattlePhase::BATTLE_END 分支，确保 PHASE_BATTLE_END 钩子在清理前运行
+    combatFlow_.tick(engine);
+
+    auto& run = *engine.runState;
+    bool playerDead = engine.combatState->isPlayerDead;
+    bool earnedReward = engine.combatState->hasKilledMonster;
+    bool wasBoss = (run.currentMapY == kBossLayer);
+
+    run.lastCombatEarnedReward = (!playerDead && earnedReward);
+    engine.endCombat();
+    combatFlow_.setPhase(BattlePhase::BATTLE_START);
+
+    if (playerDead) {
+        run.phase = RunPhase::RUN_OVER;
+        run.isVictory = false;
+    } else if (wasBoss) {
+        run.phase = RunPhase::RUN_OVER;
+        run.isVictory = true;
+    } else {
+        // 后续接入 REWARD 时在此根据 run.lastCombatEarnedReward 区分击杀与小偷全逃
+        run.phase = RunPhase::MAP;
+    }
+}
+
+void RunFlow::tick(GameEngine& engine) {
+    if (!engine.runState || engine.runState->phase != RunPhase::COMBAT || !engine.combatState) {
+        return;
+    }
+
+    if (combatFlow_.getCurrentPhase() == BattlePhase::BATTLE_END) {
+        finalizeCombat(engine);
+        return;
+    }
+
+    combatFlow_.tick(engine);
+
+    if (combatFlow_.getCurrentPhase() == BattlePhase::BATTLE_END) {
+        finalizeCombat(engine);
+    }
+}

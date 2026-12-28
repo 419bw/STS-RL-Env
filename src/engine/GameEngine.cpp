@@ -14,6 +14,13 @@ GameEngine::~GameEngine() = default;
 // 初始化持久层，创建玩家初始状态
 // ==========================================
 void GameEngine::startNewRun(unsigned int seed) {
+    if (combatState) {
+        combatState->cleanup(*this);
+        combatState.reset();
+    }
+    actionManager.actionQueue.clear();
+    actionManager.currentAction.reset();
+    eventBus.clear();
     runState = std::make_shared<RunState>(seed);
 }
 
@@ -32,6 +39,10 @@ void GameEngine::startCombat(std::shared_ptr<Monster> monster) {
 
 void GameEngine::startCombat(std::vector<std::shared_ptr<Monster>> monsters) {
     combatState = CombatState::createFromRun(*runState, std::move(monsters), runState->rng.miscRng());
+}
+
+void GameEngine::startCombat(std::vector<std::shared_ptr<Monster>> monsters, RandomManager combatRng) {
+    combatState = CombatState::createFromRun(*runState, std::move(monsters), std::move(combatRng));
 }
 
 // ==========================================

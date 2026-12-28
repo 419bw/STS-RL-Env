@@ -40,4 +40,11 @@ public:
             callbackList.end()
         );
     }
+
+    // 清空所有监听者（新开一局复用 GameEngine 时防止上局规则/遗物/能力残留）
+    void clear() {
+        for (auto& callbackList : listeners) {
+            callbackList.clear();
+        }
+    }
 };
