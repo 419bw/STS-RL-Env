@@ -1,0 +1,11 @@
+{
+  "num_id": 10,
+  "id": "GOLDEN_SHRINE",
+  "name": "Golden Shrine",
+  "pool": "SHRINE",
+  "params": {
+    "pray_gold_asc0": 100,
+    "pray_gold_asc15": 50,
+    "desecrate_gold": 275
+  }
+}

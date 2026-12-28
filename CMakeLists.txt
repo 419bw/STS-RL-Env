@@ -100,6 +100,16 @@ set(FLOW_SOURCES
     src/flow/RunFlow.cpp
 )
 
+file(GLOB_RECURSE EVENT_IMPL_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_SOURCE_DIR}/src/room/act*/*.cpp
+    ${CMAKE_SOURCE_DIR}/src/room/shrine/*.cpp
+)
+set(ROOM_SOURCES
+    src/room/EventSystem.cpp
+    ${EVENT_IMPL_SOURCES}
+    src/generated/EventFactory.gen.cpp
+)
+
 set(RULES_SOURCES
     src/rules/BasicRules.cpp
 )
@@ -137,6 +147,7 @@ set(ENGINE_LIB_SOURCES
     ${RELIC_SOURCES}
     ${GAMESTATE_SOURCES}
     ${FLOW_SOURCES}
+    ${ROOM_SOURCES}
     ${RULES_SOURCES}
     ${POWER_SOURCES}
     ${POTION_SOURCES}
@@ -254,6 +265,7 @@ set(ENGINE_SOURCES
     src/system/RewardSystem.cpp
     src/flow/CombatFlow.cpp
     src/flow/RunFlow.cpp
+    ${ROOM_SOURCES}
     src/rules/BasicRules.cpp
     ${POWER_SOURCES}
     ${POTION_SOURCES}

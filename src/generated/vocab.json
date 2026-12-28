@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x7A9D3B661F1703D5",
+  "schema_hash": "0x3AD4A90D2C983EBA",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -129,6 +129,22 @@
     "SLIME_BOSS": 18,
     "HEXAGHOST": 19,
     "THE_GUARDIAN": 20
+  },
+  "events": {
+    "WORLD_OF_GOOP": 1,
+    "SHINING_LIGHT": 2,
+    "LIVING_WALL": 3,
+    "THE_CLERIC": 4,
+    "GOLDEN_WING": 5,
+    "LIARS_GAME": 6,
+    "BIG_FISH": 7,
+    "SCRAP_OOZE": 8,
+    "DEAD_ADVENTURER": 9,
+    "GOLDEN_SHRINE": 10,
+    "PURIFIER": 11,
+    "UPGRADE_SHRINE": 12,
+    "TRANSMOGRIFIER": 13,
+    "WHEEL_OF_CHANGE": 14
   },
   "characters": {
     "IRONCLAD": 1

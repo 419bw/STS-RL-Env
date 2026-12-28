@@ -1,0 +1,12 @@
+{
+  "num_id": 8,
+  "id": "SCRAP_OOZE",
+  "name": "Scrap Ooze",
+  "pool": "ACT1",
+  "params": {
+    "base_relic_chance": 25,
+    "chance_step": 10,
+    "base_damage_asc0": 3,
+    "base_damage_asc15": 5
+  }
+}

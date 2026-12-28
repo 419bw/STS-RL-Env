@@ -22,5 +22,12 @@
   "normal_gold_reward": [10, 20],
   "elite_gold_reward": [25, 35],
   "potion_chance_init": 40,
-  "potion_chance_step": 10
+  "potion_chance_step": 10,
+  "event_monster_chance_init": 10,
+  "event_monster_chance_step": 10,
+  "event_shop_chance_init": 3,
+  "event_shop_chance_step": 3,
+  "event_treasure_chance_init": 2,
+  "event_treasure_chance_step": 2,
+  "event_shrine_chance": 25
 }

@@ -10,6 +10,7 @@
 #include "src/generated/AscensionData.gen.h"
 #include "src/generated/CharacterData.gen.h"
 #include "src/generated/EncounterData.gen.h"
+#include "src/generated/EventData.gen.h"
 #include "src/generated/PotionData.gen.h"
 #include "src/generated/RelicData.gen.h"
 #include "src/map/MapRenderer.h"
@@ -21,8 +22,25 @@ enum class RunPhase {
     REST,
     TREASURE,
     SHOP,
+    EVENT,
     DECK_SELECT,
     RUN_OVER
+};
+
+struct EventOption {
+    int id = 0;
+    std::string label;
+    bool enabled = true;
+};
+
+// 事件纯数据上下文（零闭包，支持快照与 RL 并行）
+struct EventContext {
+    EventId eventId = EventId::NONE;
+    int stage = 0;
+    int attempts = 0;
+    int auxValue = 0;   // 存随机数值/精英槽位等事件内状态
+    int auxValue2 = 0;  // 备用字段（如 Dead Adventurer 已领奖励位掩码）
+    std::vector<EventOption> options;
 };
 
 enum class ChestSize {
@@ -151,9 +169,16 @@ public:
     int rareCardOffset = kEconomyConfig.rareCardOffsetInit;
     int potionChance = kEconomyConfig.potionChanceInit;
     int cardRemovalCost = kEconomyConfig.cardRemovalBaseCost;
+    int eventMonsterChance = kEconomyConfig.eventMonsterChanceInit;
+    int eventShopChance = kEconomyConfig.eventShopChanceInit;
+    int eventTreasureChance = kEconomyConfig.eventTreasureChanceInit;
+    std::vector<EventId> eventList;
+    std::vector<EventId> shrineList;
     std::optional<RewardContext> rewardCtx = std::nullopt;
+    std::optional<RewardContext> pendingEventReward = std::nullopt;
     std::optional<TreasureContext> treasureCtx = std::nullopt;
     std::optional<ShopContext> shopCtx = std::nullopt;
+    std::optional<EventContext> eventCtx = std::nullopt;
     std::optional<DeckSelectContext> deckSelectCtx = std::nullopt;
 
     // 地图与当前位置（currentMapY == -1 表示尚未进入第 0 层）

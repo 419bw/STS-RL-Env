@@ -1,0 +1,154 @@
+#include "src/room/EventSystem.h"
+#include "src/action/RunActions.h"
+#include "src/engine/GameEngine.h"
+#include "src/relic/Relics.h"
+#include "src/room/Events.h"
+#include "src/system/RewardSystem.h"
+#include <algorithm>
+#include <random>
+
+EventOutcome AbstractEvent::onDeckSelectReturned(GameEngine& engine) {
+    return EventSystem::finishEvent(*engine.runState);
+}
+
+namespace EventSystem {
+
+void populateAct1Events(RunState& run) {
+    run.eventList.clear();
+    run.shrineList.clear();
+    for (size_t i = 1; i <= kMaxEventNumId; ++i) {
+        const EventDef& def = kEventDefs[i];
+        if (!def.valid) continue;
+        if (def.pool == EventPool::ACT1) {
+            run.eventList.push_back(def.id);
+        } else if (def.pool == EventPool::SHRINE) {
+            run.shrineList.push_back(def.id);
+        }
+    }
+    std::shuffle(run.eventList.begin(), run.eventList.end(), run.rng.eventRng);
+    std::shuffle(run.shrineList.begin(), run.shrineList.end(), run.rng.eventRng);
+}
+
+NodeType rollUnknownRoom(RunState& run) {
+    int roll = std::uniform_int_distribution<int>(0, 99)(run.rng.eventRng);
+    if (roll < run.eventMonsterChance) {
+        run.eventMonsterChance = kEconomyConfig.eventMonsterChanceInit;
+        run.eventShopChance += kEconomyConfig.eventShopChanceStep;
+        run.eventTreasureChance += kEconomyConfig.eventTreasureChanceStep;
+        return NodeType::MONSTER;
+    }
+    int shopCutoff = run.eventMonsterChance + run.eventShopChance;
+    if (roll < shopCutoff) {
+        run.eventMonsterChance += kEconomyConfig.eventMonsterChanceStep;
+        run.eventShopChance = kEconomyConfig.eventShopChanceInit;
+        run.eventTreasureChance += kEconomyConfig.eventTreasureChanceStep;
+        return NodeType::MERCHANT;
+    }
+    int treasureCutoff = shopCutoff + run.eventTreasureChance;
+    if (roll < treasureCutoff) {
+        run.eventMonsterChance += kEconomyConfig.eventMonsterChanceStep;
+        run.eventShopChance += kEconomyConfig.eventShopChanceStep;
+        run.eventTreasureChance = kEconomyConfig.eventTreasureChanceInit;
+        return NodeType::TREASURE;
+    }
+    run.eventMonsterChance += kEconomyConfig.eventMonsterChanceStep;
+    run.eventShopChance += kEconomyConfig.eventShopChanceStep;
+    run.eventTreasureChance += kEconomyConfig.eventTreasureChanceStep;
+    return NodeType::UNKNOWN;
+}
+
+EventId drawNextEvent(RunState& run) {
+    int roll = std::uniform_int_distribution<int>(0, 99)(run.rng.eventRng);
+    bool pickShrine = (roll < kEconomyConfig.eventShrineChance);
+    if (pickShrine && !run.shrineList.empty()) {
+        EventId id = run.shrineList.back();
+        run.shrineList.pop_back();
+        return id;
+    }
+    if (!run.eventList.empty()) {
+        EventId id = run.eventList.back();
+        run.eventList.pop_back();
+        return id;
+    }
+    if (!run.shrineList.empty()) {
+        EventId id = run.shrineList.back();
+        run.shrineList.pop_back();
+        return id;
+    }
+    return EventId::NONE;
+}
+
+void enterEvent(GameEngine& engine, EventId id) {
+    auto ev = createEvent(id);
+    if (!ev) return;
+    auto& run = *engine.runState;
+    EventContext ctx;
+    ctx.eventId = id;
+    ev->onEnter(run, ctx);
+    run.eventCtx = std::move(ctx);
+}
+
+EventOutcome chooseOption(GameEngine& engine, int optionIndex) {
+    auto& run = *engine.runState;
+    if (!run.eventCtx) return {RunPhase::MAP, std::nullopt, std::nullopt};
+    auto& ctx = *run.eventCtx;
+    if (optionIndex < 0 || static_cast<size_t>(optionIndex) >= ctx.options.size() ||
+        !ctx.options[static_cast<size_t>(optionIndex)].enabled) {
+        return {RunPhase::EVENT, std::nullopt, std::nullopt};
+    }
+    auto ev = createEvent(ctx.eventId);
+    if (!ev) return finishEvent(run);
+    return ev->chooseOption(engine, optionIndex);
+}
+
+EventOutcome onDeckSelectReturned(GameEngine& engine) {
+    auto& run = *engine.runState;
+    if (!run.eventCtx) return {RunPhase::MAP, std::nullopt, std::nullopt};
+    auto ev = createEvent(run.eventCtx->eventId);
+    if (!ev) return finishEvent(run);
+    return ev->onDeckSelectReturned(engine);
+}
+
+EventOutcome finishEvent(RunState& run) {
+    run.eventCtx.reset();
+    return {RunPhase::MAP, std::nullopt, std::nullopt};
+}
+
+EventOutcome startDeckSelect(GameEngine& engine, DeckSelectPurpose purpose) {
+    if (RunActions::openDeckSelect(engine, purpose, RunPhase::EVENT, 1, 1)) {
+        return {RunPhase::DECK_SELECT, std::nullopt, std::nullopt};
+    }
+    return finishEvent(*engine.runState);
+}
+
+bool grantRandomUnownedRelic(GameEngine& engine, RelicRarity preferred) {
+    auto& run = *engine.runState;
+    RelicId rid = RewardSystem::pickUnownedRelic(run, preferred, {}, run.rng.relicRng);
+    if (rid == RelicId::NONE) return false;
+    auto relic = createRelic(rid);
+    if (relic) {
+        run.player->addRelic(relic, engine);
+        return true;
+    }
+    return false;
+}
+
+bool hasAttackWithMinDamage(const RunState& run, int minDmg) {
+    for (const auto& c : run.masterDeck) {
+        if (c && c->type == CardType::ATTACK && c->stats().damage >= minDmg) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void upgradeRandomCards(RunState& run, int count) {
+    auto candidates = RunActions::getUpgradeableDeckIndices(run);
+    std::shuffle(candidates.begin(), candidates.end(), run.rng.miscRng);
+    int n = std::min(count, static_cast<int>(candidates.size()));
+    for (int i = 0; i < n; ++i) {
+        run.masterDeck[candidates[static_cast<size_t>(i)]]->upgrade();
+    }
+}
+
+}  // namespace EventSystem

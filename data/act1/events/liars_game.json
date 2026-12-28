@@ -1,0 +1,10 @@
+{
+  "num_id": 6,
+  "id": "LIARS_GAME",
+  "name": "Liars Game",
+  "pool": "ACT1",
+  "params": {
+    "gold_asc0": 175,
+    "gold_asc15": 150
+  }
+}

@@ -3,6 +3,7 @@
 #include "src/core/RandomManager.h"
 #include "src/engine/GameEngine.h"
 #include "src/map/MapGenerator.h"
+#include "src/room/EventSystem.h"
 #include "src/rules/BasicRules.h"
 #include "src/state/RunState.h"
 #include "src/system/EncounterSystem.h"
@@ -41,9 +42,14 @@ void RunFlow::startNewRun(GameEngine& engine,
     run.rareCardOffset = kEconomyConfig.rareCardOffsetInit;
     run.potionChance = kEconomyConfig.potionChanceInit;
     run.cardRemovalCost = kEconomyConfig.cardRemovalBaseCost;
+    run.eventMonsterChance = kEconomyConfig.eventMonsterChanceInit;
+    run.eventShopChance = kEconomyConfig.eventShopChanceInit;
+    run.eventTreasureChance = kEconomyConfig.eventTreasureChanceInit;
     run.rewardCtx.reset();
+    run.pendingEventReward.reset();
     run.treasureCtx.reset();
     run.shopCtx.reset();
+    run.eventCtx.reset();
     run.deckSelectCtx.reset();
     run.currentMapX = -1;
     run.currentMapY = -1;
@@ -67,6 +73,7 @@ void RunFlow::startNewRun(GameEngine& engine,
     run.map = MapGenerator(mapParams).generate();
 
     EncounterSystem::generateActEncounters(run, run.currentAct);
+    EventSystem::populateAct1Events(run);
 }
 
 std::vector<MapCoord> RunFlow::getReachableNodes(const RunState& runState) const {
@@ -129,6 +136,9 @@ bool RunFlow::enterNode(GameEngine& engine, int x, int y) {
         if (!node) return false;
         type = node->type;
     }
+    if (type == NodeType::UNKNOWN) {
+        type = EventSystem::rollUnknownRoom(run);
+    }
     run.currentNodeType = type;
 
     EncounterId encId = EncounterId::UNKNOWN;
@@ -154,19 +164,47 @@ bool RunFlow::enterNode(GameEngine& engine, int x, int y) {
             run.shopCtx = RewardSystem::buildShop(run);
             run.phase = RunPhase::SHOP;
             return true;
-        case NodeType::UNKNOWN:
+        case NodeType::UNKNOWN: {
+            EventId eid = EventSystem::drawNextEvent(run);
+            if (eid == EventId::NONE) {
+                run.phase = RunPhase::MAP;
+            } else {
+                EventSystem::enterEvent(engine, eid);
+                run.phase = RunPhase::EVENT;
+            }
+            return true;
+        }
         case NodeType::NONE:
-            // 事件房间暂未接入，直接回 MAP 推进主干
             run.phase = RunPhase::MAP;
             return true;
     }
 
+    startEncounterCombat(engine, encId);
+    return true;
+}
+
+void RunFlow::startEncounterCombat(GameEngine& engine, EncounterId encId) {
+    auto& run = *engine.runState;
     // 对齐原版 nextRoomTransition：每层用 runSeed + currentFloor 重置 5 路易失 RNG
     RandomManager floorRng(run.runSeed + static_cast<unsigned int>(run.currentFloor));
     auto monsters = EncounterSystem::spawnEncounter(encId, run.ascensionLevel, floorRng);
     engine.startCombat(std::move(monsters), std::move(floorRng));
     combatFlow_.setPhase(BattlePhase::BATTLE_START);
     run.phase = RunPhase::COMBAT;
+}
+
+bool RunFlow::chooseEventOption(GameEngine& engine, int optionIndex) {
+    if (!engine.runState || engine.runState->phase != RunPhase::EVENT || !engine.runState->eventCtx) {
+        return false;
+    }
+    auto& run = *engine.runState;
+    EventOutcome outcome = EventSystem::chooseOption(engine, optionIndex);
+    if (outcome.startCombatEncounter.has_value()) {
+        run.pendingEventReward = outcome.eventReward;
+        startEncounterCombat(engine, *outcome.startCombatEncounter);
+        return true;
+    }
+    run.phase = outcome.nextPhase;
     return true;
 }
 
@@ -191,10 +229,17 @@ void RunFlow::finalizeCombat(GameEngine& engine) {
         run.phase = RunPhase::RUN_OVER;
         run.isVictory = true;
     } else if (earnedReward) {
-        run.rewardCtx = RewardSystem::buildCombatReward(run, wasElite);
+        if (run.pendingEventReward.has_value()) {
+            run.rewardCtx = std::move(*run.pendingEventReward);
+            run.pendingEventReward.reset();
+            run.rewardCtx->cardChoices = RewardSystem::generateRewardCards(run, true);
+        } else {
+            run.rewardCtx = RewardSystem::buildCombatReward(run, wasElite);
+        }
         run.phase = RunPhase::REWARD;
     } else {
         // 小偷全逃：不发金币与卡牌奖励，直接回地图
+        run.pendingEventReward.reset();
         run.rewardCtx.reset();
         run.phase = RunPhase::MAP;
     }

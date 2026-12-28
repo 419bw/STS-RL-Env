@@ -3,6 +3,7 @@
 #include <vector>
 #include "src/flow/CombatFlow.h"
 #include "src/generated/CharacterData.gen.h"
+#include "src/generated/EncounterData.gen.h"
 
 class GameEngine;
 class RunState;
@@ -34,6 +35,9 @@ public:
     // 进入指定可达节点；战斗节点按 runSeed + currentFloor 派生独立楼层 RNG
     bool enterNode(GameEngine& engine, int x, int y);
 
+    // 选择当前事件选项（可触发切阶段/选牌/战斗，统一由 RunFlow 接管）
+    bool chooseEventOption(GameEngine& engine, int optionIndex);
+
     // 推进局内流程（COMBAT 阶段委托给 CombatFlow，并在 BATTLE_END 时完成清理与跳转）
     void tick(GameEngine& engine);
 
@@ -41,6 +45,7 @@ public:
     const CombatFlow& getCombatFlow() const { return combatFlow_; }
 
 private:
+    void startEncounterCombat(GameEngine& engine, EncounterId encId);
     void finalizeCombat(GameEngine& engine);
 
     CombatFlow combatFlow_;

@@ -1,0 +1,10 @@
+{
+  "num_id": 7,
+  "id": "BIG_FISH",
+  "name": "Big Fish",
+  "pool": "ACT1",
+  "params": {
+    "heal_divisor": 3,
+    "max_hp_gain": 5
+  }
+}

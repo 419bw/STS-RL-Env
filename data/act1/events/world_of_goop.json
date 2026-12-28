@@ -1,0 +1,14 @@
+{
+  "num_id": 1,
+  "id": "WORLD_OF_GOOP",
+  "name": "World of Goop",
+  "pool": "ACT1",
+  "params": {
+    "gold_gain": 75,
+    "damage": 11,
+    "gold_loss_min_asc0": 20,
+    "gold_loss_max_asc0": 50,
+    "gold_loss_min_asc15": 35,
+    "gold_loss_max_asc15": 75
+  }
+}

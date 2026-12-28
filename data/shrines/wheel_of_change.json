@@ -1,0 +1,11 @@
+{
+  "num_id": 14,
+  "id": "WHEEL_OF_CHANGE",
+  "name": "Wheel of Change",
+  "pool": "SHRINE",
+  "params": {
+    "gold_act1": 100,
+    "hp_loss_pct_asc0": 0.1,
+    "hp_loss_pct_asc15": 0.15
+  }
+}

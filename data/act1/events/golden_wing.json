@@ -1,0 +1,12 @@
+{
+  "num_id": 5,
+  "id": "GOLDEN_WING",
+  "name": "Golden Wing",
+  "pool": "ACT1",
+  "params": {
+    "damage": 7,
+    "min_attack_damage": 10,
+    "gold_min": 50,
+    "gold_max": 80
+  }
+}

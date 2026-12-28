@@ -68,6 +68,13 @@ struct EconomyConfig {
     int eliteGoldRewardMax = 35;
     int potionChanceInit = 40;
     int potionChanceStep = 10;
+    int eventMonsterChanceInit = 10;
+    int eventMonsterChanceStep = 10;
+    int eventShopChanceInit = 3;
+    int eventShopChanceStep = 3;
+    int eventTreasureChanceInit = 2;
+    int eventTreasureChanceStep = 2;
+    int eventShrineChance = 25;
 };
 
 inline constexpr EconomyConfig kEconomyConfig{};

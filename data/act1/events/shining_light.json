@@ -1,0 +1,11 @@
+{
+  "num_id": 2,
+  "id": "SHINING_LIGHT",
+  "name": "Shining Light",
+  "pool": "ACT1",
+  "params": {
+    "hp_loss_pct_asc0": 0.2,
+    "hp_loss_pct_asc15": 0.3,
+    "upgrade_count": 2
+  }
+}

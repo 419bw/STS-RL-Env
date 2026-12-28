@@ -3,6 +3,7 @@
 #include "src/engine/GameEngine.h"
 #include "src/potion/Potions.h"
 #include "src/relic/Relics.h"
+#include "src/room/EventSystem.h"
 #include "src/system/RewardSystem.h"
 #include <algorithm>
 #include <cmath>
@@ -320,7 +321,12 @@ bool RunActions::completeDeckSelect(GameEngine& engine, const std::vector<int>& 
     }
 
     run.deckSelectCtx.reset();
-    run.phase = ctx.returnPhase;
+    if (ctx.returnPhase == RunPhase::EVENT) {
+        auto outcome = EventSystem::onDeckSelectReturned(engine);
+        run.phase = outcome.nextPhase;
+    } else {
+        run.phase = ctx.returnPhase;
+    }
     return true;
 }
 

@@ -1,0 +1,12 @@
+{
+  "num_id": 4,
+  "id": "THE_CLERIC",
+  "name": "The Cleric",
+  "pool": "ACT1",
+  "params": {
+    "heal_cost": 35,
+    "purify_cost_asc0": 50,
+    "purify_cost_asc15": 75,
+    "heal_divisor": 4
+  }
+}

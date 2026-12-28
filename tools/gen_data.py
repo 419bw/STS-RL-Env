@@ -8,9 +8,12 @@ from pathlib import Path
 
 from gen_data_lib.act_content import (
     emit_encounter_header,
+    emit_event_factory,
+    emit_event_header,
     emit_monster_factory,
     emit_monster_header,
     load_encounters,
+    load_events,
     load_monsters,
 )
 from gen_data_lib.common import DATA_DIR, OUT_DIR, fail
@@ -40,6 +43,7 @@ def generate_all(data_dir: Path) -> dict[str, str]:
     cards = load_cards(data_dir)
     monsters = load_monsters(data_dir)
     encounters, act_pools = load_encounters(data_dir, {d["id"] for d in monsters})
+    events = load_events(data_dir)
     characters = load_characters(data_dir, {d["id"] for d in cards})
     asc_expanded, econ = load_ascension_and_economy(data_dir)
 
@@ -51,6 +55,7 @@ def generate_all(data_dir: Path) -> dict[str, str]:
         "potions": sorted((d["num_id"], d["id"], d["pool"]) for d in potions),
         "monsters": sorted((d["num_id"], d["id"]) for d in monsters),
         "encounters": sorted((d["num_id"], d["id"], d["_act"]) for d in encounters),
+        "events": sorted((d["num_id"], d["id"], d["pool"]) for d in events),
         "characters": sorted((d["num_id"], d["id"]) for d in characters),
     }
     schema_hash_hex = "0x" + hashlib.sha256(
@@ -75,6 +80,8 @@ def generate_all(data_dir: Path) -> dict[str, str]:
         "MonsterData.gen.h": emit_monster_header(monsters),
         "MonsterFactory.gen.cpp": emit_monster_factory(monsters),
         "EncounterData.gen.h": emit_encounter_header(encounters, act_pools),
+        "EventData.gen.h": emit_event_header(events),
+        "EventFactory.gen.cpp": emit_event_factory(events),
         "AscensionData.gen.h": emit_ascension_header(asc_expanded, econ),
         "CharacterData.gen.h": emit_character_header(characters),
     }
@@ -87,6 +94,7 @@ def generate_all(data_dir: Path) -> dict[str, str]:
         "potions": {d["id"]: d["num_id"] for d in sorted(potions, key=lambda x: x["num_id"])},
         "monsters": {d["id"]: d["num_id"] for d in sorted(monsters, key=lambda x: x["num_id"])},
         "encounters": {d["id"]: d["num_id"] for d in sorted(encounters, key=lambda x: x["num_id"])},
+        "events": {d["id"]: d["num_id"] for d in sorted(events, key=lambda x: x["num_id"])},
         "characters": {d["id"]: d["num_id"] for d in sorted(characters, key=lambda x: x["num_id"])},
     }
     files["vocab.json"] = json.dumps(vocab, ensure_ascii=False, indent=2) + "\n"
