@@ -12,6 +12,8 @@ std::shared_ptr<AbstractPower> makePower_FRAIL(int amount);
 std::shared_ptr<AbstractPower> makePower_LOSE_STRENGTH(int amount);
 std::shared_ptr<AbstractPower> makePower_SPORE_CLOUD(int amount);
 std::shared_ptr<AbstractPower> makePower_ANGRY(int amount);
+std::shared_ptr<AbstractPower> makePower_ENTANGLE(int amount);
+std::shared_ptr<AbstractPower> makePower_SPLIT(int amount);
 
 std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
     switch (id) {
@@ -26,6 +28,8 @@ std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
         case PowerId::LOSE_STRENGTH: return makePower_LOSE_STRENGTH(amount);
         case PowerId::SPORE_CLOUD: return makePower_SPORE_CLOUD(amount);
         case PowerId::ANGRY: return makePower_ANGRY(amount);
+        case PowerId::ENTANGLE: return makePower_ENTANGLE(amount);
+        case PowerId::SPLIT: return makePower_SPLIT(amount);
         default: return nullptr;
     }
 }

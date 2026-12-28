@@ -22,7 +22,10 @@ enum class MonsterId : uint16_t {
     GREMLIN_TSUNDERE = 13,
     GREMLIN_WARRIOR = 14,
     GREMLIN_WIZARD = 15,
-    COUNT = 16,
+    SLAVER_RED = 16,
+    ACID_SLIME_L = 17,
+    SPIKE_SLIME_L = 18,
+    COUNT = 19,
 };
 
 struct MonsterDef {
@@ -33,7 +36,7 @@ struct MonsterDef {
     std::array<int16_t, 21> hpMax{};
 };
 
-inline constexpr size_t kMaxMonsterNumId = 15;
+inline constexpr size_t kMaxMonsterNumId = 18;
 inline constexpr MonsterDef kMonsterDefs[kMaxMonsterNumId + 1] = {
     {false, MonsterId::UNKNOWN, "", {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}, {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}},
     {true, MonsterId::JAW_WORM, "Jaw Worm", {{40, 40, 40, 40, 40, 40, 40, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42}}, {{44, 44, 44, 44, 44, 44, 44, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46}}},
@@ -51,6 +54,9 @@ inline constexpr MonsterDef kMonsterDefs[kMaxMonsterNumId + 1] = {
     {true, MonsterId::GREMLIN_TSUNDERE, "Shield Gremlin", {{12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13}}, {{15, 15, 15, 15, 15, 15, 15, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17}}},
     {true, MonsterId::GREMLIN_WARRIOR, "Mad Gremlin", {{20, 20, 20, 20, 20, 20, 20, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21}}, {{24, 24, 24, 24, 24, 24, 24, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25}}},
     {true, MonsterId::GREMLIN_WIZARD, "Gremlin Wizard", {{21, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22}}, {{25, 25, 25, 25, 25, 25, 25, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26}}},
+    {true, MonsterId::SLAVER_RED, "Red Slaver", {{46, 46, 46, 46, 46, 46, 46, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48}}, {{50, 50, 50, 50, 50, 50, 50, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52}}},
+    {true, MonsterId::ACID_SLIME_L, "Acid Slime (L)", {{65, 65, 65, 65, 65, 65, 65, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68}}, {{69, 69, 69, 69, 69, 69, 69, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72}}},
+    {true, MonsterId::SPIKE_SLIME_L, "Spike Slime (L)", {{64, 64, 64, 64, 64, 64, 64, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67}}, {{70, 70, 70, 70, 70, 70, 70, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73}}},
 };
 
 inline const MonsterDef& getMonsterDef(MonsterId id) {
@@ -160,3 +166,25 @@ struct GremlinWizardMoves {
     std::array<int16_t, 21> blastDmg{{25, 25, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30}};
 };
 inline constexpr GremlinWizardMoves kGremlinWizardMoves{};
+
+struct SlaverRedMoves {
+    std::array<int16_t, 21> stabDmg{{13, 13, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14}};
+    std::array<int16_t, 21> scrapeDmg{{8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9}};
+    std::array<int16_t, 21> vulnerable{{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2}};
+};
+inline constexpr SlaverRedMoves kSlaverRedMoves{};
+
+struct AcidSlimeLMoves {
+    std::array<int16_t, 21> spitDmg{{11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}};
+    std::array<int16_t, 21> tackleDmg{{16, 16, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18}};
+    std::array<int16_t, 21> slimedCount{{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}};
+    std::array<int16_t, 21> weak{{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}};
+};
+inline constexpr AcidSlimeLMoves kAcidSlimeLMoves{};
+
+struct SpikeSlimeLMoves {
+    std::array<int16_t, 21> tackleDmg{{16, 16, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18}};
+    std::array<int16_t, 21> slimedCount{{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}};
+    std::array<int16_t, 21> frail{{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3}};
+};
+inline constexpr SpikeSlimeLMoves kSpikeSlimeLMoves{};

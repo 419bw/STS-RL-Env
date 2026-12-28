@@ -96,6 +96,17 @@ public:
         std::vector<std::shared_ptr<Monster>> monsters,
         unsigned int seed);
 
+    // 战斗内怪物动态离场（分裂/逃跑）：标离场、清能力、移除且不触发死亡事件
+    std::optional<size_t> removeMonsterSilently(
+        GameEngine& engine,
+        const std::shared_ptr<Monster>& monster);
+
+    // 战斗内动态进场（分裂/召唤）：插入指定位置并执行战前钩子
+    size_t spawnMonster(
+        GameEngine& engine,
+        std::shared_ptr<Monster> monster,
+        size_t pos);
+
     // ==========================================
     // 战斗结束：清理临时状态（含玩家 Power）
     // ==========================================

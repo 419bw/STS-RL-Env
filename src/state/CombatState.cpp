@@ -25,6 +25,30 @@ CombatState::CombatState(unsigned int seed)
 // - HP 已在战斗中被直接修改，无需重置
 // - 不清理 player 引用（指向 RunState）
 // ==========================================
+std::optional<size_t> CombatState::removeMonsterSilently(
+    GameEngine& engine,
+    const std::shared_ptr<Monster>& monster) {
+    if (!monster) return std::nullopt;
+    auto it = std::find(monsters.begin(), monsters.end(), monster);
+    if (it == monsters.end()) return std::nullopt;
+
+    size_t idx = static_cast<size_t>(it - monsters.begin());
+    monster->isEscaped = true;
+    monster->clearPowers(engine);
+    monsters.erase(it);
+    return idx;
+}
+
+size_t CombatState::spawnMonster(
+    GameEngine& engine,
+    std::shared_ptr<Monster> monster,
+    size_t pos) {
+    pos = std::min(pos, monsters.size());
+    monsters.insert(monsters.begin() + static_cast<ptrdiff_t>(pos), monster);
+    monster->usePreBattleAction(engine);
+    return pos;
+}
+
 void CombatState::cleanup(GameEngine& engine) {
     if (player) {
         player->clearPowers(engine);

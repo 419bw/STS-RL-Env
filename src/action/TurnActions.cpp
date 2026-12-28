@@ -37,3 +37,23 @@ bool ResetAllBrainsAction::update(GameEngine& engine) {
     }
     return true;
 }
+
+bool SplitMonsterAction::update(GameEngine& engine) {
+    if (!parent || parent->isDead()) {
+        return true;
+    }
+
+    auto& combat = *engine.combatState;
+    int childHp = parent->current_hp;
+    auto pos = combat.removeMonsterSilently(engine, parent);
+    if (!pos.has_value()) {
+        return true;
+    }
+
+    for (size_t i = 0; i < children.size(); ++i) {
+        children[i]->max_hp = childHp;
+        children[i]->current_hp = childHp;
+        combat.spawnMonster(engine, children[i], *pos + i);
+    }
+    return true;
+}

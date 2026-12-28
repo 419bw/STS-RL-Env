@@ -119,7 +119,7 @@ public:
     int heal(int amount);
     
     // 判断是否死亡
-    bool isDead() const { return current_hp <= 0; }
+    virtual bool isDead() const { return current_hp <= 0; }
 
     // ==========================================
     // Power 管理接口（封装 powers 数组）
@@ -280,6 +280,9 @@ class Monster : public Character {
 public:
     MonsterId monsterId = MonsterId::UNKNOWN;
     bool deathReported;
+    bool isEscaped = false;
+
+    bool isDead() const override { return current_hp <= 0 || isEscaped; }
 
     Monster(std::string n, int hp, MonsterId id = MonsterId::UNKNOWN);
     void rollIntent(GameEngine& engine);
@@ -287,6 +290,7 @@ public:
     IntentBrainPtr getBrain() const { return brain; }
 
     const Intent& getRealIntent() const { return currentIntent; }
+    void setIntent(Intent intent) { currentIntent = std::move(intent); }
     Intent getVisibleIntent(const CombatState& combat) const;
 
     virtual void usePreBattleAction(GameEngine& engine) {}

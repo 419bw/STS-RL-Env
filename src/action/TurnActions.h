@@ -4,6 +4,7 @@
 #include "src/core/ForwardDeclarations.h"
 #include <memory>
 #include <string>
+#include <vector>
 
 class DummyAction : public AbstractAction {
     std::string name;
@@ -28,5 +29,16 @@ public:
 class ResetAllBrainsAction : public AbstractAction {
 public:
     ResetAllBrainsAction() = default;
+    bool update(GameEngine& engine) override;
+};
+
+// 将存活的母体怪物按当前血量替换为分裂子体（跳过死亡事件与奖励）
+class SplitMonsterAction : public AbstractAction {
+    std::shared_ptr<Monster> parent;
+    std::vector<std::shared_ptr<Monster>> children;
+public:
+    SplitMonsterAction(std::shared_ptr<Monster> p,
+                       std::vector<std::shared_ptr<Monster>> spawned)
+        : parent(std::move(p)), children(std::move(spawned)) {}
     bool update(GameEngine& engine) override;
 };

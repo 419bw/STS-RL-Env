@@ -1,0 +1,14 @@
+{
+  "num_id": 16,
+  "id": "SLAVER_RED",
+  "name": "Red Slaver",
+  "hp": {
+    "asc0": [46, 50],
+    "asc7": [48, 52]
+  },
+  "moves": {
+    "stab_dmg": { "asc0": 13, "asc2": 14 },
+    "scrape_dmg": { "asc0": 8, "asc2": 9 },
+    "vulnerable": { "asc0": 1, "asc17": 2 }
+  }
+}

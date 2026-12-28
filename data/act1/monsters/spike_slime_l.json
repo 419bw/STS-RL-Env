@@ -1,0 +1,14 @@
+{
+  "num_id": 18,
+  "id": "SPIKE_SLIME_L",
+  "name": "Spike Slime (L)",
+  "hp": {
+    "asc0": [64, 70],
+    "asc7": [67, 73]
+  },
+  "moves": {
+    "tackle_dmg": { "asc0": 16, "asc2": 18 },
+    "slimed_count": { "asc0": 2 },
+    "frail": { "asc0": 2, "asc17": 3 }
+  }
+}

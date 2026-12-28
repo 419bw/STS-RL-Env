@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0xF51540ACB2FA5FCC",
+  "schema_hash": "0xE3EB8CA5BE2E5B75",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -43,7 +43,9 @@
     "FRAIL": 8,
     "LOSE_STRENGTH": 9,
     "SPORE_CLOUD": 10,
-    "ANGRY": 11
+    "ANGRY": 11,
+    "ENTANGLE": 12,
+    "SPLIT": 13
   },
   "relics": {
     "CUSTOM_VAJRA": 1,
@@ -70,7 +72,10 @@
     "GREMLIN_THIEF": 12,
     "GREMLIN_TSUNDERE": 13,
     "GREMLIN_WARRIOR": 14,
-    "GREMLIN_WIZARD": 15
+    "GREMLIN_WIZARD": 15,
+    "SLAVER_RED": 16,
+    "ACID_SLIME_L": 17,
+    "SPIKE_SLIME_L": 18
   },
   "characters": {
     "IRONCLAD": 1

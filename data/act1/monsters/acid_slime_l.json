@@ -1,0 +1,15 @@
+{
+  "num_id": 17,
+  "id": "ACID_SLIME_L",
+  "name": "Acid Slime (L)",
+  "hp": {
+    "asc0": [65, 69],
+    "asc7": [68, 72]
+  },
+  "moves": {
+    "spit_dmg": { "asc0": 11, "asc2": 12 },
+    "tackle_dmg": { "asc0": 16, "asc2": 18 },
+    "slimed_count": { "asc0": 2 },
+    "weak": { "asc0": 2 }
+  }
+}
