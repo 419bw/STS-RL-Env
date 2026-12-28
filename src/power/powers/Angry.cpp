@@ -21,7 +21,7 @@ public:
                 if (ctx->target != owner.get() || ctx->info.source == nullptr) {
                     return true;
                 }
-                if (ctx->info.type == DamageType::HP_LOSS || ctx->info.type == DamageType::THORNS) {
+                if (ctx->info.type != DamageType::ATTACK) {
                     return true;
                 }
                 if (ctx->info.amount > 0) {

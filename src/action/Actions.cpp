@@ -95,6 +95,35 @@ bool MakeTempCardAction::update(GameEngine& engine) {
     return true;
 }
 
+PlayCardAction::PlayCardAction(std::shared_ptr<AbstractCard> c,
+                               std::shared_ptr<Character> tgt,
+                               CardPlayOptions opts)
+    : card(std::move(c)), target(std::move(tgt)), options(opts) {}
+
+bool PlayCardAction::update(GameEngine& engine) {
+    if (!card) return true;
+
+    auto& combat = *engine.combatState;
+    int effectiveCost = options.freeToPlay ? card->getEffectiveCost() : options.resolvedCost;
+    if (effectiveCost == -1) {
+        // 必须在 spendEnergy(-1) 之前捕获当前能量，同时覆盖历史残留值
+        card->energyOnUse = combat.player->getEnergy();
+    }
+    if (!options.freeToPlay) {
+        combat.player->spendEnergy(effectiveCost);
+    }
+
+    // 整体插到队头并保持内部 FIFO 顺序，防止外层善后或后续排队动作抢先执行
+    engine.actionManager.runAsFrontBatch([&]() {
+        engine.eventBus.publish(EventType::ON_CARD_PLAYING, engine, card.get());
+        card->use(engine, target);
+        engine.eventBus.publish(EventType::ON_CARD_PLAYED, engine, card.get());
+        engine.actionManager.addAction(
+            std::make_unique<UseCardAction>(card, options.forceExhaust));
+    });
+    return true;
+}
+
 bool PlayTopCardAction::update(GameEngine& engine) {
     auto& combat = *engine.combatState;
     if (combat.drawPile.empty()) {
@@ -132,18 +161,16 @@ bool PlayTopCardAction::update(GameEngine& engine) {
             break;
     }
 
-    // 将子牌产生的动作与善后整体插到队头并保持内部 FIFO 顺序，
-    // 防止 UseCardAction(havoc) 或后续排队的 PlayTopCardAction 抢先执行
-    engine.actionManager.runAsFrontBatch([&]() {
-        if (canResolve) {
-            card->use(engine, target);
-        }
-        if (exhaust && card->type != CardType::POWER) {
-            engine.actionManager.addAction(std::make_unique<SpecificCardExhaustAction>(card));
-        } else {
-            engine.actionManager.addAction(std::make_unique<UseCardAction>(card));
-        }
-    });
+    if (canResolve && !card->isUnplayable) {
+        CardPlayOptions opts;
+        opts.freeToPlay = true;
+        opts.forceExhaust = exhaust;
+        engine.actionManager.addActionToFront(
+            std::make_unique<PlayCardAction>(card, target, opts));
+    } else {
+        engine.actionManager.addActionToFront(
+            std::make_unique<UseCardAction>(card, exhaust));
+    }
     return true;
 }
 
@@ -587,17 +614,14 @@ bool UseCardAction::update(GameEngine& engine) {
     // 1. 从 limbo 滞留区中擦除该卡牌
     DeckSystem::eraseFromLimbo(engine, targetCard);
 
-    // 2. 判定最终去向
-    if (targetCard->isExhaust) {
-        // 消耗牌：进入消耗堆
+    // 2. 判定最终去向（能力牌优先消失，即使 forceExhaust == true 也不消耗）
+    if (targetCard->type == CardType::POWER) {
+        STS_LOG(*engine.combatState, "-> " << targetCard->id << " (能力牌) 已生效。\n");
+    } else if (targetCard->isExhaust || forceExhaust) {
         engine.combatState->exhaustPile.push_back(targetCard);
         engine.eventBus.publish(EventType::ON_CARD_EXHAUSTED, engine, targetCard.get());
         STS_LOG(*engine.combatState, "-> " << targetCard->id << " 已消耗。\n");
-    } else if (targetCard->type == CardType::POWER) {
-        // 能力牌：不进入任何物理牌堆（直接消失）
-        STS_LOG(*engine.combatState, "-> " << targetCard->id << " (能力牌) 已生效。\n");
     } else {
-        // 普通牌：进入弃牌堆
         engine.combatState->discardPile.push_back(targetCard);
     }
 

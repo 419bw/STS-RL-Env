@@ -11,7 +11,8 @@ public:
         std::weak_ptr<AbstractPower> weakSelf = shared_from_this();
         auto triggered = std::make_shared<bool>(false);
 
-        engine.eventBus.subscribe(EventType::ON_ATTACKED,
+        // ON_UNBLOCKED_DAMAGE_TAKEN 在扣甲扣血后发布，amount 为破甲后伤害
+        engine.eventBus.subscribe(EventType::ON_UNBLOCKED_DAMAGE_TAKEN,
             [weakSelf, triggered](GameEngine& eng, void* context) -> bool {
                 auto self = weakSelf.lock();
                 if (!self) return false;
@@ -22,8 +23,7 @@ public:
                 if (ctx->target != owner.get() || ctx->info.type != DamageType::ATTACK) {
                     return true;
                 }
-                // 原版蜷缩：仅在非致死攻击伤害时触发一次（ON_ATTACKED 在扣血前发布）
-                if (ctx->info.amount > 0 && ctx->info.amount < owner->current_hp) {
+                if (ctx->info.amount > 0 && owner->current_hp > 0) {
                     *triggered = true;
                     eng.actionManager.addAction(std::make_unique<GainBlockAction>(owner, self->getAmount()));
                     eng.actionManager.addAction(std::make_unique<RemoveSpecificPowerAction>(owner, self));

@@ -5,6 +5,7 @@
 #include "src/action/PlayerActions.h"
 #include "src/card/Cards.h"
 #include "src/power/Powers.h"
+#include "src/relic/Relics.h"
 #include "src/rules/BasicRules.h"
 
 namespace {
@@ -26,6 +27,12 @@ std::shared_ptr<AbstractCard> makeUpgraded(CardId id) {
     card->upgrade();
     return card;
 }
+
+class DummyPowerCard final : public CloneableCard<DummyPowerCard> {
+public:
+    DummyPowerCard() : CloneableCard("DummyPower", 1, CardType::POWER, CardTarget::SELF) {}
+    void use(GameEngine&, std::shared_ptr<Character>) override {}
+};
 
 }  // namespace
 
@@ -100,13 +107,92 @@ TEST_CASE("PlayTopCardAction preserves front-batch FIFO ordering and handles edg
 
     SECTION("Unplayable top card is still exhausted and cleared from limbo") {
         GameEngine engine = createIroncladEngine();
+        int playingCount = 0;
+        int playedCount = 0;
+        engine.eventBus.subscribe(EventType::ON_CARD_PLAYING, [&](GameEngine&, void*) {
+            ++playingCount;
+            return true;
+        });
+        engine.eventBus.subscribe(EventType::ON_CARD_PLAYED, [&](GameEngine&, void*) {
+            ++playedCount;
+            return true;
+        });
+
         auto havoc = createCard(CardId::HAVOC);
         engine.combatState->hand.push_back(havoc);
         engine.combatState->drawPile.push_back(createCard(CardId::WOUND));
 
         REQUIRE(PlayerActions::playCard(engine, flow, havoc, nullptr));
+        REQUIRE(playingCount == 1);
+        REQUIRE(playedCount == 1);
         REQUIRE(engine.combatState->exhaustPile.size() == 1);
         REQUIRE(engine.combatState->exhaustPile[0]->cardId == CardId::WOUND);
+        REQUIRE(engine.combatState->limbo.empty());
+    }
+
+    SECTION("Havoc playing Whirlwind reads remaining energy without spending it and overwrites stale energyOnUse") {
+        const struct {
+            bool withChemicalX;
+            int expectedHits;
+        } cases[] = {
+            {false, 2},
+            {true, 4},
+        };
+
+        for (const auto& tc : cases) {
+            GameEngine engine = createIroncladEngine();
+            auto p = engine.combatState->player;
+            auto m = engine.combatState->monsters[0];
+            p->resetEnergy(3);
+            if (tc.withChemicalX) {
+                p->addRelic(createRelic(RelicId::CHEMICAL_X), engine);
+            }
+
+            auto havoc = createCard(CardId::HAVOC);
+            auto whirlwind = createCard(CardId::WHIRLWIND);
+            whirlwind->energyOnUse = 9;
+            engine.combatState->hand.push_back(havoc);
+            engine.combatState->drawPile.push_back(whirlwind);
+
+            REQUIRE(PlayerActions::playCard(engine, flow, havoc, nullptr));
+            REQUIRE(p->getEnergy() == 2);
+            REQUIRE(m->current_hp == 300 - tc.expectedHits * whirlwind->stats().damage);
+            REQUIRE(engine.combatState->exhaustPile.size() == 1);
+            REQUIRE(engine.combatState->exhaustPile[0] == whirlwind);
+        }
+    }
+
+    SECTION("Havoc playing Strike emits ON_CARD_PLAYING and ON_CARD_PLAYED for both cards") {
+        GameEngine engine = createIroncladEngine();
+        int playingCount = 0;
+        int playedCount = 0;
+        engine.eventBus.subscribe(EventType::ON_CARD_PLAYING, [&](GameEngine&, void*) {
+            ++playingCount;
+            return true;
+        });
+        engine.eventBus.subscribe(EventType::ON_CARD_PLAYED, [&](GameEngine&, void*) {
+            ++playedCount;
+            return true;
+        });
+
+        auto havoc = createCard(CardId::HAVOC);
+        engine.combatState->hand.push_back(havoc);
+        engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
+
+        REQUIRE(PlayerActions::playCard(engine, flow, havoc, nullptr));
+        REQUIRE(playingCount == 2);
+        REQUIRE(playedCount == 2);
+    }
+
+    SECTION("PlayTopCardAction with forceExhaust does not exhaust or discard Power cards") {
+        GameEngine engine = createIroncladEngine();
+        engine.combatState->drawPile.push_back(std::make_shared<DummyPowerCard>());
+
+        engine.actionManager.addAction(std::make_unique<PlayTopCardAction>(true));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(engine.combatState->exhaustPile.empty());
+        REQUIRE(engine.combatState->discardPile.empty());
         REQUIRE(engine.combatState->limbo.empty());
     }
 }

@@ -123,6 +123,38 @@ TEST_CASE("CurlUp triggers once on non-lethal attack and skips lethal hit", "[po
         REQUIRE(m->isDead());
         REQUIRE(m->block == 0);
     }
+
+    SECTION("CurlUp checks post-block damage and post-hit survival") {
+        const struct {
+            int initBlock;
+            int initHp;
+            int attackDmg;
+            int expectedHp;
+            int expectedBlock;
+            bool expectCurlUp;
+        } cases[] = {
+            {10, 12, 6, 12, 4, true},
+            {10, 12, 15, 7, 5, false},
+            {10, 12, 22, 0, 0, false},
+        };
+
+        for (const auto& tc : cases) {
+            GameEngine engine = createEasyPoolEngine(std::make_shared<Monster>("Louse", tc.initHp));
+            auto m = engine.combatState->monsters[0];
+            m->block = tc.initBlock;
+            engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+                m, m, createPower(PowerId::CURL_UP, 5)));
+            engine.actionManager.addAction(std::make_unique<DamageAction>(
+                engine.combatState->player, m, tc.attackDmg, DamageType::ATTACK));
+            engine.actionManager.executeUntilBlocked(engine, flow);
+
+            REQUIRE(m->current_hp == tc.expectedHp);
+            REQUIRE(m->block == tc.expectedBlock);
+            if (!m->isDead()) {
+                REQUIRE((m->getPower(PowerId::CURL_UP) != nullptr) == tc.expectCurlUp);
+            }
+        }
+    }
 }
 
 TEST_CASE("Act 1 Easy Pool monsters follow vanilla pre-battle and move contracts", "[monster][act1][unit]") {

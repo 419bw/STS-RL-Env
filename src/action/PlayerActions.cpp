@@ -83,48 +83,17 @@ bool PlayerActions::playCard(GameEngine& engine, CombatFlow& flow,
         return false;
     }
 
-    // ==========================================
-    // 步骤 1：扣除费用
-    // ==========================================
-    if (effectiveCost == -1) {
-        // X 费牌：消耗所有能量
-        card->energyOnUse = state.player->getEnergy();
-        state.player->spendEnergy(-1);  // -1 表示消耗所有
-    } else {
-        state.player->spendEnergy(effectiveCost);
-    }
-
-    // ==========================================
-    // 步骤 2：进入滞留区
-    // 将该卡牌从 state.hand 移除，并 push_back 进入 state.limbo
-    // 防止洗牌时被错误洗回抽牌堆
-    // ==========================================
     auto it = std::find(state.hand.begin(), state.hand.end(), card);
     if (it != state.hand.end()) {
         state.hand.erase(it);
     }
     state.limbo.push_back(card);
 
-    // ==========================================
-    // 步骤 3：效果排队
-    // 调用 card->use(state, target)，将卡牌自身产生的业务动作推入队列
-    // ==========================================
-    engine.eventBus.publish(EventType::ON_CARD_PLAYING, engine, card.get());
-
-    card->use(engine, target);
-    engine.eventBus.publish(EventType::ON_CARD_PLAYED, engine, card.get());
-
-    // ==========================================
-    // 步骤 4：善后排队
-    // 在队列尾部追加善后动作：UseCardAction
-    // 负责将卡牌从 limbo 移入最终归宿
-    // ==========================================
-    engine.actionManager.addAction(std::make_unique<UseCardAction>(card));
-
-    // ==========================================
-    // 步骤 5：通电执行
-    // 调用 ActionManager::executeUntilBlocked，瞬间清算所有队列
-    // ==========================================
+    CardPlayOptions opts;
+    opts.freeToPlay = false;
+    opts.forceExhaust = false;
+    opts.resolvedCost = effectiveCost;
+    engine.actionManager.addAction(std::make_unique<PlayCardAction>(card, target, opts));
     engine.actionManager.executeUntilBlocked(engine, flow);
 
     return true;
