@@ -1,0 +1,11 @@
+{
+  "num_id": 44,
+  "id": "CARNAGE",
+  "name": "残杀",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 2, "damage": 20, "flags": ["ETHEREAL"] },
+  "upgraded": { "damage": 28 }
+}

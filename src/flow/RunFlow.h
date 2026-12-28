@@ -5,6 +5,7 @@
 #include <vector>
 #include "src/flow/CombatFlow.h"
 #include "src/generated/CharacterData.gen.h"
+#include "src/state/RunState.h"
 
 class AbstractCard;
 class GameEngine;
@@ -55,6 +56,15 @@ public:
     std::vector<size_t> getUpgradeableDeckIndices(const RunState& runState) const;
     bool restHeal(GameEngine& engine);
     bool restUpgradeCard(GameEngine& engine, size_t deckIndex);
+
+    // --- DECK_SELECT 局外卡组选牌（升级/删牌/变化，结束后回到 returnPhase） ---
+    bool openDeckSelect(GameEngine& engine,
+                        DeckSelectPurpose purpose,
+                        RunPhase returnPhase,
+                        int minSelection = 1,
+                        int maxSelection = 1);
+    bool completeDeckSelect(GameEngine& engine, const std::vector<int>& choiceIndices);
+    bool cancelDeckSelect(GameEngine& engine);
 
     CombatFlow& getCombatFlow() { return combatFlow_; }
     const CombatFlow& getCombatFlow() const { return combatFlow_; }

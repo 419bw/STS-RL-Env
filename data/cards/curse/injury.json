@@ -1,0 +1,10 @@
+{
+  "num_id": 31,
+  "id": "INJURY",
+  "name": "受伤",
+  "color": "CURSE",
+  "rarity": "CURSE",
+  "type": "CURSE",
+  "target": "NONE",
+  "base": { "cost": -2, "flags": ["UNPLAYABLE"] }
+}

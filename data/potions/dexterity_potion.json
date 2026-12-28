@@ -1,0 +1,9 @@
+{
+  "num_id": 3,
+  "id": "DEXTERITY_POTION",
+  "name": "dexterity_potion",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "dexterity": 2 }
+}

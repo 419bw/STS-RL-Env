@@ -1,0 +1,10 @@
+{
+  "num_id": 35,
+  "id": "REGRET",
+  "name": "悔恨",
+  "color": "CURSE",
+  "rarity": "CURSE",
+  "type": "CURSE",
+  "target": "NONE",
+  "base": { "cost": -2, "flags": ["UNPLAYABLE"] }
+}

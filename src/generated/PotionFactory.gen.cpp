@@ -2,10 +2,16 @@
 #include "src/potion/Potions.h"
 
 std::shared_ptr<AbstractPotion> makePotion_STRENGTH_POTION();
+std::shared_ptr<AbstractPotion> makePotion_BLOCK_POTION();
+std::shared_ptr<AbstractPotion> makePotion_DEXTERITY_POTION();
+std::shared_ptr<AbstractPotion> makePotion_FIRE_POTION();
 
 std::shared_ptr<AbstractPotion> createPotion(PotionId id) {
     switch (id) {
         case PotionId::STRENGTH_POTION: return makePotion_STRENGTH_POTION();
+        case PotionId::BLOCK_POTION: return makePotion_BLOCK_POTION();
+        case PotionId::DEXTERITY_POTION: return makePotion_DEXTERITY_POTION();
+        case PotionId::FIRE_POTION: return makePotion_FIRE_POTION();
         default: return nullptr;
     }
 }

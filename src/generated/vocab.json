@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x34ADC3770042851B",
+  "schema_hash": "0x7A9D3B661F1703D5",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -30,7 +30,21 @@
     "WARCRY": 27,
     "HAVOC": 28,
     "DAZED": 29,
-    "BURN": 30
+    "BURN": 30,
+    "INJURY": 31,
+    "CLUMSY": 32,
+    "DOUBT": 33,
+    "DECAY": 34,
+    "REGRET": 35,
+    "SHAME": 36,
+    "BLUDGEON": 37,
+    "IMPERVIOUS": 38,
+    "OFFERING": 39,
+    "IMMOLATE": 40,
+    "DEMON_FORM": 41,
+    "INFLAME": 42,
+    "UPPERCUT": 43,
+    "CARNAGE": 44
   },
   "powers": {
     "VULNERABLE": 1,
@@ -51,7 +65,8 @@
     "ARTIFACT": 16,
     "METALLICIZE": 17,
     "MODE_SHIFT": 18,
-    "SHARP_HIDE": 19
+    "SHARP_HIDE": 19,
+    "DEMON_FORM": 20
   },
   "relics": {
     "CUSTOM_VAJRA": 1,
@@ -61,7 +76,10 @@
     "RUNIC_DOME": 5
   },
   "potions": {
-    "STRENGTH_POTION": 1
+    "STRENGTH_POTION": 1,
+    "BLOCK_POTION": 2,
+    "DEXTERITY_POTION": 3,
+    "FIRE_POTION": 4
   },
   "monsters": {
     "JAW_WORM": 1,

@@ -1,0 +1,11 @@
+{
+  "num_id": 42,
+  "id": "INFLAME",
+  "name": "燃烧",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 1, "magic": 2 },
+  "upgraded": { "magic": 3 }
+}

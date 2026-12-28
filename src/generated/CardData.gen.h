@@ -37,7 +37,21 @@ enum class CardId : uint16_t {
     HAVOC = 28,
     DAZED = 29,
     BURN = 30,
-    COUNT = 31,
+    INJURY = 31,
+    CLUMSY = 32,
+    DOUBT = 33,
+    DECAY = 34,
+    REGRET = 35,
+    SHAME = 36,
+    BLUDGEON = 37,
+    IMPERVIOUS = 38,
+    OFFERING = 39,
+    IMMOLATE = 40,
+    DEMON_FORM = 41,
+    INFLAME = 42,
+    UPPERCUT = 43,
+    CARNAGE = 44,
+    COUNT = 45,
 };
 
 enum CardFlag : uint16_t {
@@ -69,7 +83,7 @@ struct CardDef {
     CardStats upgraded{};
 };
 
-inline constexpr size_t kMaxCardNumId = 30;
+inline constexpr size_t kMaxCardNumId = 44;
 inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {false, CardId::UNKNOWN, "", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::STRIKE, "Strike", CardColor::RED, CardRarity::BASIC, CardType::ATTACK, CardTarget::ENEMY, {1, 6, 0, 0, CARD_FLAG_STRIKE}, {1, 9, 0, 0, CARD_FLAG_STRIKE}},
@@ -102,6 +116,20 @@ inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {true, CardId::HAVOC, "破灭", CardColor::RED, CardRarity::COMMON, CardType::SKILL, CardTarget::NONE, {1, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::DAZED, "晕眩", CardColor::COLORLESS, CardRarity::COMMON, CardType::STATUS, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_ETHEREAL | CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_ETHEREAL | CARD_FLAG_UNPLAYABLE}},
     {true, CardId::BURN, "灼伤", CardColor::COLORLESS, CardRarity::COMMON, CardType::STATUS, CardTarget::NONE, {-2, 0, 0, 2, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 4, CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::INJURY, "受伤", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::CLUMSY, "笨拙", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_ETHEREAL | CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_ETHEREAL | CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::DOUBT, "疑虑", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 1, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 1, CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::DECAY, "腐朽", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 2, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 2, CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::REGRET, "悔恨", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::SHAME, "耻辱", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 1, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 1, CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::BLUDGEON, "重锤", CardColor::RED, CardRarity::RARE, CardType::ATTACK, CardTarget::ENEMY, {3, 32, 0, 0, CARD_FLAG_NONE}, {3, 42, 0, 0, CARD_FLAG_NONE}},
+    {true, CardId::IMPERVIOUS, "岿然不动", CardColor::RED, CardRarity::RARE, CardType::SKILL, CardTarget::SELF, {2, 0, 30, 0, CARD_FLAG_EXHAUST}, {2, 0, 40, 0, CARD_FLAG_EXHAUST}},
+    {true, CardId::OFFERING, "祭品", CardColor::RED, CardRarity::RARE, CardType::SKILL, CardTarget::SELF, {0, 0, 0, 3, CARD_FLAG_EXHAUST}, {0, 0, 0, 5, CARD_FLAG_EXHAUST}},
+    {true, CardId::IMMOLATE, "燔祭", CardColor::RED, CardRarity::RARE, CardType::ATTACK, CardTarget::ALL_ENEMY, {2, 21, 0, 0, CARD_FLAG_NONE}, {2, 28, 0, 0, CARD_FLAG_NONE}},
+    {true, CardId::DEMON_FORM, "恶魔形态", CardColor::RED, CardRarity::RARE, CardType::POWER, CardTarget::SELF, {3, 0, 0, 2, CARD_FLAG_NONE}, {3, 0, 0, 3, CARD_FLAG_NONE}},
+    {true, CardId::INFLAME, "燃烧", CardColor::RED, CardRarity::UNCOMMON, CardType::POWER, CardTarget::SELF, {1, 0, 0, 2, CARD_FLAG_NONE}, {1, 0, 0, 3, CARD_FLAG_NONE}},
+    {true, CardId::UPPERCUT, "上勾拳", CardColor::RED, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ENEMY, {2, 13, 0, 1, CARD_FLAG_NONE}, {2, 13, 0, 2, CARD_FLAG_NONE}},
+    {true, CardId::CARNAGE, "残杀", CardColor::RED, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ENEMY, {2, 20, 0, 0, CARD_FLAG_ETHEREAL}, {2, 28, 0, 0, CARD_FLAG_ETHEREAL}},
 };
 
 inline const CardDef& getCardDef(CardId id) {

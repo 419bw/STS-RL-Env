@@ -1,0 +1,10 @@
+{
+  "num_id": 33,
+  "id": "DOUBT",
+  "name": "疑虑",
+  "color": "CURSE",
+  "rarity": "CURSE",
+  "type": "CURSE",
+  "target": "NONE",
+  "base": { "cost": -2, "magic": 1, "flags": ["UNPLAYABLE"] }
+}

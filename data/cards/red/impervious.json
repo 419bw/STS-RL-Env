@@ -1,0 +1,11 @@
+{
+  "num_id": 38,
+  "id": "IMPERVIOUS",
+  "name": "岿然不动",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 2, "block": 30, "flags": ["EXHAUST"] },
+  "upgraded": { "block": 40 }
+}

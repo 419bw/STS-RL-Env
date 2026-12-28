@@ -4,7 +4,10 @@ class ToriiRelic final : public AbstractRelic {
 public:
     ToriiRelic() : AbstractRelic(RelicId::TORII) {}
 
-    int onActualHpLoss(int hpLoss, DamageType) override {
+    int onActualHpLoss(int hpLoss, DamageType type) override {
+        if (type != DamageType::ATTACK) {
+            return hpLoss;
+        }
         if (hpLoss > 0 && hpLoss <= kToriiParams.maxHpLoss) {
             return kToriiParams.overrideHpLoss;
         }

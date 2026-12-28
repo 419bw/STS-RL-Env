@@ -139,11 +139,18 @@ void PlayerActions::chooseCards(GameEngine& engine, CombatFlow& flow, const std:
         return;
     }
 
-    // 校验索引有效性
-    for (int idx : choiceIndices) {
+    // 校验索引有效性及去重（防止同一张牌被重复结算）
+    for (size_t i = 0; i < choiceIndices.size(); ++i) {
+        int idx = choiceIndices[i];
         if (idx < 0 || idx >= static_cast<int>(ctx.choices.size())) {
             STS_LOG(state, "[警告] 无效的选牌索引: " << idx << "\n");
             return;
+        }
+        for (size_t j = 0; j < i; ++j) {
+            if (choiceIndices[j] == idx) {
+                STS_LOG(state, "[警告] 重复的选牌索引: " << idx << "\n");
+                return;
+            }
         }
     }
 

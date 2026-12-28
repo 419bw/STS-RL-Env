@@ -17,7 +17,23 @@ enum class RunPhase {
     COMBAT,
     REWARD,
     REST,
+    DECK_SELECT,
     RUN_OVER
+};
+
+enum class DeckSelectPurpose {
+    UPGRADE,
+    REMOVE,
+    TRANSFORM
+};
+
+// 局外卡组选牌上下文（商店删牌、事件/神龛改牌、空鸟笼/星盘共用）
+struct DeckSelectContext {
+    DeckSelectPurpose purpose = DeckSelectPurpose::UPGRADE;
+    RunPhase returnPhase = RunPhase::MAP;
+    std::vector<size_t> candidateIndices;
+    int minSelection = 1;
+    int maxSelection = 1;
 };
 
 // 战斗/事件奖励上下文（未来扩展：遗物/药水掉落位、歌唱碗 +2 最大生命选项）
@@ -86,8 +102,8 @@ public:
     // 奖励保底状态（与原版 cardBlizzRandomizer 符号相反：正偏移提高稀有概率）
     int rareCardOffset = kEconomyConfig.rareCardOffsetInit;
     int potionChance = kEconomyConfig.potionChanceInit;
-    // 未来扩展：宝箱/Boss 遗物弹窗（如空鸟笼/星盘）可挂载带 returnPhase 的 deckSelectCtx
     std::optional<RewardContext> rewardCtx = std::nullopt;
+    std::optional<DeckSelectContext> deckSelectCtx = std::nullopt;
 
     // 地图与当前位置（currentMapY == -1 表示尚未进入第 0 层）
     MapData map;

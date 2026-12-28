@@ -9,7 +9,10 @@
 enum class PotionId : uint16_t {
     NONE = 0,
     STRENGTH_POTION = 1,
-    COUNT = 2,
+    BLOCK_POTION = 2,
+    DEXTERITY_POTION = 3,
+    FIRE_POTION = 4,
+    COUNT = 5,
 };
 
 struct PotionDef {
@@ -21,10 +24,13 @@ struct PotionDef {
     PotionTarget target = PotionTarget::SELF;
 };
 
-inline constexpr size_t kMaxPotionNumId = 1;
+inline constexpr size_t kMaxPotionNumId = 4;
 inline constexpr PotionDef kPotionDefs[kMaxPotionNumId + 1] = {
     {false, PotionId::NONE, "", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
     {true, PotionId::STRENGTH_POTION, "strength_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::BLOCK_POTION, "block_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::DEXTERITY_POTION, "dexterity_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::FIRE_POTION, "fire_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::ENEMY},
 };
 
 inline const PotionDef& getPotionDef(PotionId id) {
@@ -37,3 +43,18 @@ struct StrengthPotionParams {
     int strength = 2;
 };
 inline constexpr StrengthPotionParams kStrengthPotionParams{};
+
+struct BlockPotionParams {
+    int block = 12;
+};
+inline constexpr BlockPotionParams kBlockPotionParams{};
+
+struct DexterityPotionParams {
+    int dexterity = 2;
+};
+inline constexpr DexterityPotionParams kDexterityPotionParams{};
+
+struct FirePotionParams {
+    int damage = 20;
+};
+inline constexpr FirePotionParams kFirePotionParams{};

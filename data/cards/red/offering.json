@@ -1,0 +1,11 @@
+{
+  "num_id": 39,
+  "id": "OFFERING",
+  "name": "祭品",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "magic": 3, "flags": ["EXHAUST"] },
+  "upgraded": { "magic": 5 }
+}

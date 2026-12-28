@@ -1,0 +1,10 @@
+{
+  "num_id": 34,
+  "id": "DECAY",
+  "name": "腐朽",
+  "color": "CURSE",
+  "rarity": "CURSE",
+  "type": "CURSE",
+  "target": "NONE",
+  "base": { "cost": -2, "magic": 2, "flags": ["UNPLAYABLE"] }
+}

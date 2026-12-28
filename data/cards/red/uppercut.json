@@ -1,0 +1,11 @@
+{
+  "num_id": 43,
+  "id": "UPPERCUT",
+  "name": "上勾拳",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 2, "damage": 13, "magic": 1 },
+  "upgraded": { "magic": 2 }
+}

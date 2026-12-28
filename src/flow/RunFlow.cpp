@@ -120,6 +120,7 @@ void RunFlow::startNewRun(GameEngine& engine,
     run.rareCardOffset = kEconomyConfig.rareCardOffsetInit;
     run.potionChance = kEconomyConfig.potionChanceInit;
     run.rewardCtx.reset();
+    run.deckSelectCtx.reset();
     run.currentMapX = -1;
     run.currentMapY = -1;
 
@@ -334,6 +335,120 @@ bool RunFlow::restUpgradeCard(GameEngine& engine, size_t deckIndex) {
     }
     run.masterDeck[deckIndex]->upgrade();
     run.phase = RunPhase::MAP;
+    return true;
+}
+
+bool RunFlow::openDeckSelect(GameEngine& engine,
+                             DeckSelectPurpose purpose,
+                             RunPhase returnPhase,
+                             int minSelection,
+                             int maxSelection) {
+    if (!engine.runState || minSelection < 0 || maxSelection < minSelection || maxSelection == 0) {
+        return false;
+    }
+    auto& run = *engine.runState;
+    std::vector<size_t> candidates;
+    if (purpose == DeckSelectPurpose::UPGRADE) {
+        candidates = getUpgradeableDeckIndices(run);
+    } else {
+        candidates.reserve(run.masterDeck.size());
+        for (size_t i = 0; i < run.masterDeck.size(); ++i) {
+            if (run.masterDeck[i]) {
+                candidates.push_back(i);
+            }
+        }
+    }
+    if (candidates.empty()) return false;
+
+    int cap = static_cast<int>(candidates.size());
+    DeckSelectContext ctx;
+    ctx.purpose = purpose;
+    ctx.returnPhase = returnPhase;
+    ctx.candidateIndices = std::move(candidates);
+    ctx.minSelection = std::min(minSelection, cap);
+    ctx.maxSelection = std::min(maxSelection, cap);
+    run.deckSelectCtx = std::move(ctx);
+    run.phase = RunPhase::DECK_SELECT;
+    return true;
+}
+
+bool RunFlow::completeDeckSelect(GameEngine& engine, const std::vector<int>& choiceIndices) {
+    if (!engine.runState || engine.runState->phase != RunPhase::DECK_SELECT ||
+        !engine.runState->deckSelectCtx) {
+        return false;
+    }
+    auto& run = *engine.runState;
+    const auto ctx = *run.deckSelectCtx;
+    int count = static_cast<int>(choiceIndices.size());
+    if (count < ctx.minSelection || count > ctx.maxSelection) {
+        return false;
+    }
+
+    std::vector<size_t> deckIndices;
+    deckIndices.reserve(choiceIndices.size());
+    for (size_t i = 0; i < choiceIndices.size(); ++i) {
+        int cIdx = choiceIndices[i];
+        if (cIdx < 0 || static_cast<size_t>(cIdx) >= ctx.candidateIndices.size()) {
+            return false;
+        }
+        for (size_t j = 0; j < i; ++j) {
+            if (choiceIndices[j] == cIdx) {
+                return false;
+            }
+        }
+        deckIndices.push_back(ctx.candidateIndices[static_cast<size_t>(cIdx)]);
+    }
+
+    // 倒序处理以免删除元素时导致前序索引偏移
+    std::sort(deckIndices.rbegin(), deckIndices.rend());
+    for (size_t idx : deckIndices) {
+        auto& card = run.masterDeck[idx];
+        switch (ctx.purpose) {
+            case DeckSelectPurpose::UPGRADE:
+                card->upgrade();
+                break;
+            case DeckSelectPurpose::REMOVE:
+                run.masterDeck.erase(run.masterDeck.begin() + static_cast<std::ptrdiff_t>(idx));
+                break;
+            case DeckSelectPurpose::TRANSFORM: {
+                CardId oldId = card->cardId;
+                std::vector<CardId> pool;
+                if (card->type == CardType::CURSE) {
+                    pool = collectRewardPool(CardColor::CURSE, CardRarity::CURSE);
+                } else {
+                    CardColor color = getCharacterDef(run.characterId).color;
+                    for (CardRarity r : {CardRarity::COMMON, CardRarity::UNCOMMON, CardRarity::RARE}) {
+                        auto bucket = collectRewardPool(color, r);
+                        pool.insert(pool.end(), bucket.begin(), bucket.end());
+                    }
+                }
+                pool.erase(std::remove(pool.begin(), pool.end(), oldId), pool.end());
+                if (!pool.empty()) {
+                    size_t pick = std::uniform_int_distribution<size_t>(0, pool.size() - 1)(run.rng.miscRng);
+                    card = createCard(pool[pick]);
+                }
+                break;
+            }
+        }
+    }
+
+    run.deckSelectCtx.reset();
+    run.phase = ctx.returnPhase;
+    return true;
+}
+
+bool RunFlow::cancelDeckSelect(GameEngine& engine) {
+    if (!engine.runState || engine.runState->phase != RunPhase::DECK_SELECT ||
+        !engine.runState->deckSelectCtx) {
+        return false;
+    }
+    auto& run = *engine.runState;
+    if (run.deckSelectCtx->minSelection > 0) {
+        return false;
+    }
+    RunPhase returnPhase = run.deckSelectCtx->returnPhase;
+    run.deckSelectCtx.reset();
+    run.phase = returnPhase;
     return true;
 }
 

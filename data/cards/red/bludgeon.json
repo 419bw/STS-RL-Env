@@ -1,0 +1,11 @@
+{
+  "num_id": 37,
+  "id": "BLUDGEON",
+  "name": "重锤",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 3, "damage": 32 },
+  "upgraded": { "damage": 42 }
+}

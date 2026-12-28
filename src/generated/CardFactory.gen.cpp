@@ -31,6 +31,20 @@ std::shared_ptr<AbstractCard> makeCard_WARCRY();
 std::shared_ptr<AbstractCard> makeCard_HAVOC();
 std::shared_ptr<AbstractCard> makeCard_DAZED();
 std::shared_ptr<AbstractCard> makeCard_BURN();
+std::shared_ptr<AbstractCard> makeCard_INJURY();
+std::shared_ptr<AbstractCard> makeCard_CLUMSY();
+std::shared_ptr<AbstractCard> makeCard_DOUBT();
+std::shared_ptr<AbstractCard> makeCard_DECAY();
+std::shared_ptr<AbstractCard> makeCard_REGRET();
+std::shared_ptr<AbstractCard> makeCard_SHAME();
+std::shared_ptr<AbstractCard> makeCard_BLUDGEON();
+std::shared_ptr<AbstractCard> makeCard_IMPERVIOUS();
+std::shared_ptr<AbstractCard> makeCard_OFFERING();
+std::shared_ptr<AbstractCard> makeCard_IMMOLATE();
+std::shared_ptr<AbstractCard> makeCard_DEMON_FORM();
+std::shared_ptr<AbstractCard> makeCard_INFLAME();
+std::shared_ptr<AbstractCard> makeCard_UPPERCUT();
+std::shared_ptr<AbstractCard> makeCard_CARNAGE();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -64,6 +78,20 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::HAVOC: return makeCard_HAVOC();
         case CardId::DAZED: return makeCard_DAZED();
         case CardId::BURN: return makeCard_BURN();
+        case CardId::INJURY: return makeCard_INJURY();
+        case CardId::CLUMSY: return makeCard_CLUMSY();
+        case CardId::DOUBT: return makeCard_DOUBT();
+        case CardId::DECAY: return makeCard_DECAY();
+        case CardId::REGRET: return makeCard_REGRET();
+        case CardId::SHAME: return makeCard_SHAME();
+        case CardId::BLUDGEON: return makeCard_BLUDGEON();
+        case CardId::IMPERVIOUS: return makeCard_IMPERVIOUS();
+        case CardId::OFFERING: return makeCard_OFFERING();
+        case CardId::IMMOLATE: return makeCard_IMMOLATE();
+        case CardId::DEMON_FORM: return makeCard_DEMON_FORM();
+        case CardId::INFLAME: return makeCard_INFLAME();
+        case CardId::UPPERCUT: return makeCard_UPPERCUT();
+        case CardId::CARNAGE: return makeCard_CARNAGE();
         default: return nullptr;
     }
 }

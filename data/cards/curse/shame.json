@@ -1,0 +1,10 @@
+{
+  "num_id": 36,
+  "id": "SHAME",
+  "name": "耻辱",
+  "color": "CURSE",
+  "rarity": "CURSE",
+  "type": "CURSE",
+  "target": "NONE",
+  "base": { "cost": -2, "magic": 1, "flags": ["UNPLAYABLE"] }
+}

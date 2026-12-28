@@ -1,0 +1,11 @@
+{
+  "num_id": 41,
+  "id": "DEMON_FORM",
+  "name": "恶魔形态",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 3, "magic": 2 },
+  "upgraded": { "magic": 3 }
+}
