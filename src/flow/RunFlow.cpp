@@ -40,7 +40,10 @@ void RunFlow::startNewRun(GameEngine& engine,
     run.lastCombatEarnedReward = false;
     run.rareCardOffset = kEconomyConfig.rareCardOffsetInit;
     run.potionChance = kEconomyConfig.potionChanceInit;
+    run.cardRemovalCost = kEconomyConfig.cardRemovalBaseCost;
     run.rewardCtx.reset();
+    run.treasureCtx.reset();
+    run.shopCtx.reset();
     run.deckSelectCtx.reset();
     run.currentMapX = -1;
     run.currentMapY = -1;
@@ -143,11 +146,17 @@ bool RunFlow::enterNode(GameEngine& engine, int x, int y) {
             // 未来接入永恒羽毛等遗物时，在此发布 ON_REST_ENTER（回调只改数值不改 phase）
             run.phase = RunPhase::REST;
             return true;
-        case NodeType::MERCHANT:
         case NodeType::TREASURE:
+            run.treasureCtx = RewardSystem::buildTreasure(run);
+            run.phase = RunPhase::TREASURE;
+            return true;
+        case NodeType::MERCHANT:
+            run.shopCtx = RewardSystem::buildShop(run);
+            run.phase = RunPhase::SHOP;
+            return true;
         case NodeType::UNKNOWN:
         case NodeType::NONE:
-            // 商店/宝箱/事件房间暂未接入，直接回 MAP 推进主干
+            // 事件房间暂未接入，直接回 MAP 推进主干
             run.phase = RunPhase::MAP;
             return true;
     }

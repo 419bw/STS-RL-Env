@@ -10,6 +10,8 @@
 #include "src/generated/AscensionData.gen.h"
 #include "src/generated/CharacterData.gen.h"
 #include "src/generated/EncounterData.gen.h"
+#include "src/generated/PotionData.gen.h"
+#include "src/generated/RelicData.gen.h"
 #include "src/map/MapRenderer.h"
 
 enum class RunPhase {
@@ -17,8 +19,52 @@ enum class RunPhase {
     COMBAT,
     REWARD,
     REST,
+    TREASURE,
+    SHOP,
     DECK_SELECT,
     RUN_OVER
+};
+
+enum class ChestSize {
+    SMALL,
+    MEDIUM,
+    LARGE
+};
+
+// 宝箱房上下文（未来蓝宝石钥匙/诅咒钥匙可在此拦截）
+struct TreasureContext {
+    ChestSize chestSize = ChestSize::SMALL;
+    bool opened = false;
+    int gold = 0;
+    RelicId relic = RelicId::NONE;
+};
+
+struct ShopCardSlot {
+    std::shared_ptr<AbstractCard> card;
+    int price = 0;
+    bool onSale = false;
+    bool purchased = false;
+};
+
+struct ShopRelicSlot {
+    RelicId relic = RelicId::NONE;
+    int price = 0;
+    bool purchased = false;
+};
+
+struct ShopPotionSlot {
+    PotionId potion = PotionId::NONE;
+    int price = 0;
+    bool purchased = false;
+};
+
+// 商店上下文（无色卡槽待无色卡池扩充后补充）
+struct ShopContext {
+    std::vector<ShopCardSlot> cards;
+    std::vector<ShopRelicSlot> relics;
+    std::vector<ShopPotionSlot> potions;
+    int cardRemovalPrice = 0;
+    bool cardRemovalAvailable = true;
 };
 
 enum class DeckSelectPurpose {
@@ -36,10 +82,12 @@ struct DeckSelectContext {
     int maxSelection = 1;
 };
 
-// 战斗/事件奖励上下文（未来扩展：遗物/药水掉落位、歌唱碗 +2 最大生命选项）
+// 战斗/宝箱/事件奖励上下文（未来扩展：药水掉落位、歌唱碗 +2 最大生命选项）
 struct RewardContext {
     int gold = 0;
     bool goldClaimed = false;
+    RelicId relic = RelicId::NONE;
+    bool relicClaimed = false;
     std::vector<std::shared_ptr<AbstractCard>> cardChoices;
     bool cardClaimed = false;
 };
@@ -102,7 +150,10 @@ public:
     // 奖励保底状态（与原版 cardBlizzRandomizer 符号相反：正偏移提高稀有概率）
     int rareCardOffset = kEconomyConfig.rareCardOffsetInit;
     int potionChance = kEconomyConfig.potionChanceInit;
+    int cardRemovalCost = kEconomyConfig.cardRemovalBaseCost;
     std::optional<RewardContext> rewardCtx = std::nullopt;
+    std::optional<TreasureContext> treasureCtx = std::nullopt;
+    std::optional<ShopContext> shopCtx = std::nullopt;
     std::optional<DeckSelectContext> deckSelectCtx = std::nullopt;
 
     // 地图与当前位置（currentMapY == -1 表示尚未进入第 0 层）

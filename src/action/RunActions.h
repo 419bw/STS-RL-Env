@@ -22,8 +22,20 @@ public:
 
     // --- REWARD 阶段操作 ---
     static bool claimGold(GameEngine& engine);
+    static bool claimRelic(GameEngine& engine);
     static bool pickRewardCard(GameEngine& engine, int index);  // -1 表示跳过
     static bool leaveReward(GameEngine& engine);
+
+    // --- TREASURE（宝箱房）阶段操作 ---
+    static bool openChest(GameEngine& engine);
+    static bool leaveTreasure(GameEngine& engine);
+
+    // --- SHOP（商店）阶段操作 ---
+    static bool buyShopCard(GameEngine& engine, size_t index);
+    static bool buyShopRelic(GameEngine& engine, size_t index);
+    static bool buyShopPotion(GameEngine& engine, size_t index);
+    static bool buyShopCardRemoval(GameEngine& engine);
+    static bool leaveShop(GameEngine& engine);
 
     // --- REST（篝火）阶段操作（未来铲子/烟斗/壶铃等新选项走 RestOptionsQuery） ---
     static std::vector<size_t> getUpgradeableDeckIndices(const RunState& runState);

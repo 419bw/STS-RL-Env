@@ -1,13 +1,17 @@
 #pragma once
 
 #include <memory>
+#include <random>
 #include <vector>
 #include "src/core/Types.h"
 #include "src/generated/CardData.gen.h"
+#include "src/generated/RelicData.gen.h"
 
 class AbstractCard;
 class RunState;
 struct RewardContext;
+struct ShopContext;
+struct TreasureContext;
 
 namespace RewardSystem {
 
@@ -22,6 +26,18 @@ std::vector<std::shared_ptr<AbstractCard>> generateRewardCards(RunState& run, bo
 
 // 构建战斗胜利奖励（金币 + 卡牌；未来挂接药水与精英遗物）
 RewardContext buildCombatReward(RunState& run, bool isElite);
+
+// 按稀有度从玩家尚未拥有的遗物中随机抽取（池空时回退到其他稀有度）
+RelicId pickUnownedRelic(const RunState& run,
+                         RelicRarity preferredRarity,
+                         const std::vector<RelicId>& exclude,
+                         std::mt19937& rng);
+
+// 构建宝箱房内容（原版小/中/大箱概率与金币区间，走 rng.treasureRng）
+TreasureContext buildTreasure(RunState& run);
+
+// 构建商店商品与价格（读 economy.json 与 Asc16 shopPriceMult，走 rng.merchantRng）
+ShopContext buildShop(RunState& run);
 
 // 变化卡牌：排除原卡 ID（诅咒变诅咒，其他变同色非基础卡），走 rng.miscRng
 std::shared_ptr<AbstractCard> pickTransformCard(RunState& run, const AbstractCard& original);

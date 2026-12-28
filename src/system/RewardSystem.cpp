@@ -2,7 +2,80 @@
 #include "src/card/Cards.h"
 #include "src/state/RunState.h"
 #include <algorithm>
+#include <cmath>
 #include <random>
+
+namespace {
+
+int applyPriceMult(int basePrice, float mult) {
+    return static_cast<int>(std::round(basePrice * mult));
+}
+
+int rollCardPrice(CardRarity rarity, float mult, std::mt19937& rng) {
+    int lo = kEconomyConfig.shopCardCommonPriceMin;
+    int hi = kEconomyConfig.shopCardCommonPriceMax;
+    if (rarity == CardRarity::UNCOMMON) {
+        lo = kEconomyConfig.shopCardUncommonPriceMin;
+        hi = kEconomyConfig.shopCardUncommonPriceMax;
+    } else if (rarity == CardRarity::RARE) {
+        lo = kEconomyConfig.shopCardRarePriceMin;
+        hi = kEconomyConfig.shopCardRarePriceMax;
+    }
+    return applyPriceMult(std::uniform_int_distribution<int>(lo, hi)(rng), mult);
+}
+
+int rollRelicPrice(RelicRarity rarity, float mult, std::mt19937& rng) {
+    int lo = kEconomyConfig.shopRelicCommonPriceMin;
+    int hi = kEconomyConfig.shopRelicCommonPriceMax;
+    if (rarity == RelicRarity::UNCOMMON) {
+        lo = kEconomyConfig.shopRelicUncommonPriceMin;
+        hi = kEconomyConfig.shopRelicUncommonPriceMax;
+    } else if (rarity == RelicRarity::RARE) {
+        lo = kEconomyConfig.shopRelicRarePriceMin;
+        hi = kEconomyConfig.shopRelicRarePriceMax;
+    }
+    return applyPriceMult(std::uniform_int_distribution<int>(lo, hi)(rng), mult);
+}
+
+int getPotionPrice(PotionRarity rarity, float mult) {
+    int base = kEconomyConfig.shopPotionCommonPrice;
+    if (rarity == PotionRarity::UNCOMMON) {
+        base = kEconomyConfig.shopPotionUncommonPrice;
+    } else if (rarity == PotionRarity::RARE) {
+        base = kEconomyConfig.shopPotionRarePrice;
+    }
+    return applyPriceMult(base, mult);
+}
+
+std::vector<CardId> collectShopCardPool(CardColor color, CardType type) {
+    std::vector<CardId> ids;
+    for (size_t i = 1; i <= kMaxCardNumId; ++i) {
+        const CardDef& def = kCardDefs[i];
+        if (def.valid && def.color == color && def.type == type &&
+            (def.rarity == CardRarity::COMMON ||
+             def.rarity == CardRarity::UNCOMMON ||
+             def.rarity == CardRarity::RARE)) {
+            ids.push_back(def.id);
+        }
+    }
+    return ids;
+}
+
+std::vector<RelicId> collectUnownedRelics(const RunState& run,
+                                          RelicRarity rarity,
+                                          const std::vector<RelicId>& exclude) {
+    std::vector<RelicId> ids;
+    for (size_t i = 1; i <= kMaxRelicNumId; ++i) {
+        const RelicDef& def = kRelicDefs[i];
+        if (!def.valid || def.rarity != rarity) continue;
+        if (run.player && run.player->hasRelic(def.name)) continue;
+        if (std::find(exclude.begin(), exclude.end(), def.id) != exclude.end()) continue;
+        ids.push_back(def.id);
+    }
+    return ids;
+}
+
+}  // namespace
 
 namespace RewardSystem {
 
@@ -77,6 +150,142 @@ RewardContext buildCombatReward(RunState& run, bool isElite) {
     ctx.gold = std::uniform_int_distribution<int>(goldMin, goldMax)(run.rng.treasureRng);
     ctx.cardChoices = generateRewardCards(run, isElite);
     // 未来在此挂接药水掉落（消耗 run.potionChance / rng.potionRng）与精英遗物掉落
+    return ctx;
+}
+
+RelicId pickUnownedRelic(const RunState& run,
+                         RelicRarity preferredRarity,
+                         const std::vector<RelicId>& exclude,
+                         std::mt19937& rng) {
+    auto pool = collectUnownedRelics(run, preferredRarity, exclude);
+    if (pool.empty()) {
+        for (RelicRarity fb : {RelicRarity::COMMON, RelicRarity::UNCOMMON, RelicRarity::RARE}) {
+            pool = collectUnownedRelics(run, fb, exclude);
+            if (!pool.empty()) break;
+        }
+    }
+    if (pool.empty()) {
+        return RelicId::NONE;
+    }
+    size_t idx = std::uniform_int_distribution<size_t>(0, pool.size() - 1)(rng);
+    return pool[idx];
+}
+
+TreasureContext buildTreasure(RunState& run) {
+    TreasureContext ctx;
+    auto& rng = run.rng.treasureRng;
+    int sizeRoll = std::uniform_int_distribution<int>(0, 99)(rng);
+    int commonChance = 75;
+    int uncommonChance = 25;
+    int goldChance = 50;
+    int baseGold = 25;
+
+    if (sizeRoll < 50) {
+        ctx.chestSize = ChestSize::SMALL;
+    } else if (sizeRoll < 83) {
+        ctx.chestSize = ChestSize::MEDIUM;
+        commonChance = 35;
+        uncommonChance = 50;
+        goldChance = 35;
+        baseGold = 50;
+    } else {
+        ctx.chestSize = ChestSize::LARGE;
+        commonChance = 0;
+        uncommonChance = 75;
+        goldChance = 50;
+        baseGold = 75;
+    }
+
+    int relicRoll = std::uniform_int_distribution<int>(0, 99)(rng);
+    RelicRarity tier = RelicRarity::RARE;
+    if (relicRoll < commonChance) {
+        tier = RelicRarity::COMMON;
+    } else if (relicRoll < commonChance + uncommonChance) {
+        tier = RelicRarity::UNCOMMON;
+    }
+    ctx.relic = pickUnownedRelic(run, tier, {}, rng);
+
+    if (std::uniform_int_distribution<int>(0, 99)(rng) < goldChance) {
+        int lo = static_cast<int>(std::round(baseGold * 0.9f));
+        int hi = static_cast<int>(std::round(baseGold * 1.1f));
+        ctx.gold = std::uniform_int_distribution<int>(lo, hi)(rng);
+    }
+    return ctx;
+}
+
+ShopContext buildShop(RunState& run) {
+    ShopContext ctx;
+    auto& rng = run.rng.merchantRng;
+    int asc = std::max(0, std::min(20, run.ascensionLevel));
+    float priceMult = kAscensionTable[asc].shopPriceMult;
+    CardColor color = getCharacterDef(run.characterId).color;
+
+    // 5 张本职业卡：2 攻 / 2 技 / 1 能（类型池不足时回退到其他未选卡）
+    const CardType slotTypes[] = {
+        CardType::ATTACK, CardType::ATTACK,
+        CardType::SKILL, CardType::SKILL,
+        CardType::POWER
+    };
+    auto removePicked = [&](std::vector<CardId>& pool) {
+        pool.erase(std::remove_if(pool.begin(), pool.end(), [&](CardId id) {
+            return std::any_of(ctx.cards.begin(), ctx.cards.end(), [id](const ShopCardSlot& s) {
+                return s.card && s.card->cardId == id;
+            });
+        }), pool.end());
+    };
+
+    for (CardType ct : slotTypes) {
+        auto pool = collectShopCardPool(color, ct);
+        removePicked(pool);
+        if (pool.empty()) {
+            for (CardType fb : {CardType::ATTACK, CardType::SKILL, CardType::POWER}) {
+                pool = collectShopCardPool(color, fb);
+                removePicked(pool);
+                if (!pool.empty()) break;
+            }
+        }
+        if (pool.empty()) break;
+        size_t idx = std::uniform_int_distribution<size_t>(0, pool.size() - 1)(rng);
+        auto card = createCard(pool[idx]);
+        int price = rollCardPrice(card->rarity, priceMult, rng);
+        ctx.cards.push_back({std::move(card), price, false, false});
+    }
+
+    if (!ctx.cards.empty()) {
+        size_t saleIdx = std::uniform_int_distribution<size_t>(0, ctx.cards.size() - 1)(rng);
+        ctx.cards[saleIdx].onSale = true;
+        ctx.cards[saleIdx].price = static_cast<int>(
+            std::floor(ctx.cards[saleIdx].price * kEconomyConfig.shopSaleDiscount));
+    }
+
+    // 最多 3 件未拥有遗物（遗物池较小时按实际可用数量生成）
+    std::vector<RelicId> chosenRelics;
+    for (int i = 0; i < 3; ++i) {
+        RelicRarity tier = (i == 2) ? RelicRarity::RARE : RelicRarity::COMMON;
+        RelicId rid = pickUnownedRelic(run, tier, chosenRelics, rng);
+        if (rid == RelicId::NONE) break;
+        chosenRelics.push_back(rid);
+        int price = rollRelicPrice(getRelicDef(rid).rarity, priceMult, rng);
+        ctx.relics.push_back({rid, price, false});
+    }
+
+    // 3 瓶药水
+    std::vector<PotionId> potionPool;
+    for (size_t i = 1; i <= kMaxPotionNumId; ++i) {
+        const PotionDef& def = kPotionDefs[i];
+        if (def.valid) potionPool.push_back(def.id);
+    }
+    if (!potionPool.empty()) {
+        for (int i = 0; i < 3; ++i) {
+            size_t idx = std::uniform_int_distribution<size_t>(0, potionPool.size() - 1)(rng);
+            PotionId pid = potionPool[idx];
+            int price = getPotionPrice(getPotionDef(pid).rarity, priceMult);
+            ctx.potions.push_back({pid, price, false});
+        }
+    }
+
+    ctx.cardRemovalPrice = applyPriceMult(run.cardRemovalCost, priceMult);
+    ctx.cardRemovalAvailable = true;
     return ctx;
 }
 

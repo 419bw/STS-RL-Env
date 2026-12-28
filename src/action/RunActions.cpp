@@ -1,6 +1,8 @@
 #include "src/action/RunActions.h"
 #include "src/card/AbstractCard.h"
 #include "src/engine/GameEngine.h"
+#include "src/potion/Potions.h"
+#include "src/relic/Relics.h"
 #include "src/system/RewardSystem.h"
 #include <algorithm>
 #include <cmath>
@@ -48,6 +50,21 @@ bool RunActions::claimGold(GameEngine& engine) {
     return true;
 }
 
+bool RunActions::claimRelic(GameEngine& engine) {
+    if (!engine.runState || engine.runState->phase != RunPhase::REWARD ||
+        !engine.runState->rewardCtx || !engine.runState->player) {
+        return false;
+    }
+    auto& ctx = *engine.runState->rewardCtx;
+    if (ctx.relicClaimed || ctx.relic == RelicId::NONE) return false;
+    ctx.relicClaimed = true;
+    auto relic = createRelic(ctx.relic);
+    if (relic) {
+        engine.runState->player->addRelic(relic, engine);
+    }
+    return true;
+}
+
 bool RunActions::pickRewardCard(GameEngine& engine, int index) {
     if (!engine.runState || engine.runState->phase != RunPhase::REWARD || !engine.runState->rewardCtx) {
         return false;
@@ -71,6 +88,115 @@ bool RunActions::leaveReward(GameEngine& engine) {
         return false;
     }
     engine.runState->rewardCtx.reset();
+    engine.runState->phase = RunPhase::MAP;
+    return true;
+}
+
+bool RunActions::openChest(GameEngine& engine) {
+    if (!engine.runState || engine.runState->phase != RunPhase::TREASURE ||
+        !engine.runState->treasureCtx) {
+        return false;
+    }
+    auto& run = *engine.runState;
+    auto& tCtx = *run.treasureCtx;
+    if (tCtx.opened) return false;
+    tCtx.opened = true;
+
+    RewardContext rCtx;
+    rCtx.gold = tCtx.gold;
+    rCtx.relic = tCtx.relic;
+    rCtx.cardClaimed = true;
+    run.treasureCtx.reset();
+    if (rCtx.gold > 0 || rCtx.relic != RelicId::NONE) {
+        run.rewardCtx = std::move(rCtx);
+        run.phase = RunPhase::REWARD;
+    } else {
+        run.phase = RunPhase::MAP;
+    }
+    return true;
+}
+
+bool RunActions::leaveTreasure(GameEngine& engine) {
+    if (!engine.runState || engine.runState->phase != RunPhase::TREASURE) {
+        return false;
+    }
+    engine.runState->treasureCtx.reset();
+    engine.runState->phase = RunPhase::MAP;
+    return true;
+}
+
+bool RunActions::buyShopCard(GameEngine& engine, size_t index) {
+    if (!engine.runState || engine.runState->phase != RunPhase::SHOP || !engine.runState->shopCtx) {
+        return false;
+    }
+    auto& run = *engine.runState;
+    auto& shop = *run.shopCtx;
+    if (index >= shop.cards.size()) return false;
+    auto& slot = shop.cards[index];
+    if (slot.purchased || !slot.card || run.gold < slot.price) return false;
+    run.gold -= slot.price;
+    slot.purchased = true;
+    addCardToMasterDeck(engine, std::move(slot.card));
+    return true;
+}
+
+bool RunActions::buyShopRelic(GameEngine& engine, size_t index) {
+    if (!engine.runState || engine.runState->phase != RunPhase::SHOP ||
+        !engine.runState->shopCtx || !engine.runState->player) {
+        return false;
+    }
+    auto& run = *engine.runState;
+    auto& shop = *run.shopCtx;
+    if (index >= shop.relics.size()) return false;
+    auto& slot = shop.relics[index];
+    if (slot.purchased || slot.relic == RelicId::NONE || run.gold < slot.price) return false;
+    run.gold -= slot.price;
+    slot.purchased = true;
+    auto relic = createRelic(slot.relic);
+    if (relic) {
+        run.player->addRelic(relic, engine);
+    }
+    return true;
+}
+
+bool RunActions::buyShopPotion(GameEngine& engine, size_t index) {
+    if (!engine.runState || engine.runState->phase != RunPhase::SHOP || !engine.runState->shopCtx) {
+        return false;
+    }
+    auto& run = *engine.runState;
+    auto& shop = *run.shopCtx;
+    if (index >= shop.potions.size()) return false;
+    int asc = std::max(0, std::min(20, run.ascensionLevel));
+    size_t maxSlots = static_cast<size_t>(kAscensionTable[asc].maxPotionSlots);
+    if (run.potions.size() >= maxSlots) return false;
+    auto& slot = shop.potions[index];
+    if (slot.purchased || slot.potion == PotionId::NONE || run.gold < slot.price) return false;
+    run.gold -= slot.price;
+    slot.purchased = true;
+    run.potions.push_back(createPotion(slot.potion));
+    return true;
+}
+
+bool RunActions::buyShopCardRemoval(GameEngine& engine) {
+    if (!engine.runState || engine.runState->phase != RunPhase::SHOP || !engine.runState->shopCtx) {
+        return false;
+    }
+    auto& run = *engine.runState;
+    auto& shop = *run.shopCtx;
+    if (!shop.cardRemovalAvailable || run.gold < shop.cardRemovalPrice || run.masterDeck.empty()) {
+        return false;
+    }
+    run.gold -= shop.cardRemovalPrice;
+    shop.cardRemovalAvailable = false;
+    run.cardRemovalCost += kEconomyConfig.cardRemovalStep;
+    return openDeckSelect(engine, DeckSelectPurpose::REMOVE, RunPhase::SHOP, 1, 1);
+}
+
+bool RunActions::leaveShop(GameEngine& engine) {
+    if (!engine.runState || engine.runState->phase != RunPhase::SHOP) {
+        return false;
+    }
+    engine.runState->shopCtx.reset();
     engine.runState->phase = RunPhase::MAP;
     return true;
 }
