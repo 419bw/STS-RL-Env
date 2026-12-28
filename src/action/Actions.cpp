@@ -648,6 +648,25 @@ bool ShuffleDiscardIntoDrawAction::update(GameEngine& engine) {
     return true;
 }
 
+bool EndOfTurnHandAction::update(GameEngine& engine) {
+    auto snapshot = engine.combatState->hand;
+
+    // 整体插到队头，保证先于 DiscardHandAction 完成自触发与虚无消耗
+    engine.actionManager.runAsFrontBatch([&]() {
+        // 先跑 onEndOfTurnInHand（如 Burn / Regret），此时手牌仍含未消耗的虚无牌
+        for (const auto& card : snapshot) {
+            card->onEndOfTurnInHand(engine, card);
+        }
+        for (const auto& card : snapshot) {
+            if (card->isEthereal) {
+                engine.actionManager.addAction(
+                    std::make_unique<SpecificCardExhaustAction>(card));
+            }
+        }
+    });
+    return true;
+}
+
 // ==========================================
 // DiscardHandAction 实现
 //

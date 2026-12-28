@@ -29,6 +29,8 @@ std::shared_ptr<AbstractCard> makeCard_ARMAMENTS();
 std::shared_ptr<AbstractCard> makeCard_HEADBUTT();
 std::shared_ptr<AbstractCard> makeCard_WARCRY();
 std::shared_ptr<AbstractCard> makeCard_HAVOC();
+std::shared_ptr<AbstractCard> makeCard_DAZED();
+std::shared_ptr<AbstractCard> makeCard_BURN();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -60,6 +62,8 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::HEADBUTT: return makeCard_HEADBUTT();
         case CardId::WARCRY: return makeCard_WARCRY();
         case CardId::HAVOC: return makeCard_HAVOC();
+        case CardId::DAZED: return makeCard_DAZED();
+        case CardId::BURN: return makeCard_BURN();
         default: return nullptr;
     }
 }

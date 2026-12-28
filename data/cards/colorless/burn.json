@@ -1,0 +1,17 @@
+{
+  "num_id": 30,
+  "id": "BURN",
+  "name": "灼伤",
+  "color": "COLORLESS",
+  "rarity": "COMMON",
+  "type": "STATUS",
+  "target": "NONE",
+  "base": {
+    "cost": -2,
+    "magic": 2,
+    "flags": ["UNPLAYABLE"]
+  },
+  "upgraded": {
+    "magic": 4
+  }
+}

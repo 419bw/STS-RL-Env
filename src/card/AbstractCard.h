@@ -72,6 +72,8 @@ public:
     }
 
     virtual void use(GameEngine& engine, std::shared_ptr<Character> target) = 0;
+    // 回合末仍在手牌中的自触发效果，先于虚无消耗与金字塔弃牌判定执行
+    virtual void onEndOfTurnInHand(GameEngine&, const std::shared_ptr<AbstractCard>&) {}
     virtual std::shared_ptr<AbstractCard> clone() const = 0;
 
 protected:

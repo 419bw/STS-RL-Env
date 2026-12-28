@@ -98,6 +98,12 @@ void DeckSystem::moveToDiscard(GameEngine& engine, std::shared_ptr<AbstractCard>
     STS_LOG(combat, "[DeckSystem] " << card->id << " 进入弃牌堆\n");
 }
 
+void DeckSystem::moveToDiscardSilent(GameEngine& engine, std::shared_ptr<AbstractCard> card) {
+    auto& combat = *engine.combatState;
+    eraseFromAllPiles(engine, card);
+    combat.discardPile.push_back(card);
+}
+
 // ==========================================
 // moveToExhaust - 移入消耗堆
 //

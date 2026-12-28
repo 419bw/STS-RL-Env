@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x382249DA3BC3BB3D",
+  "schema_hash": "0xF51540ACB2FA5FCC",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -28,7 +28,9 @@
     "ARMAMENTS": 25,
     "HEADBUTT": 26,
     "WARCRY": 27,
-    "HAVOC": 28
+    "HAVOC": 28,
+    "DAZED": 29,
+    "BURN": 30
   },
   "powers": {
     "VULNERABLE": 1,

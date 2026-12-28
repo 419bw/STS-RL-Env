@@ -28,6 +28,8 @@ public:
 
     static void moveToDiscard(GameEngine& engine, std::shared_ptr<AbstractCard> card);
 
+    static void moveToDiscardSilent(GameEngine& engine, std::shared_ptr<AbstractCard> card);
+
     static void moveToExhaust(GameEngine& engine, std::shared_ptr<AbstractCard> card);
 
     static void moveToHand(GameEngine& engine, std::shared_ptr<AbstractCard> card);

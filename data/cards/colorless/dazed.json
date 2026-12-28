@@ -1,0 +1,13 @@
+{
+  "num_id": 29,
+  "id": "DAZED",
+  "name": "晕眩",
+  "color": "COLORLESS",
+  "rarity": "COMMON",
+  "type": "STATUS",
+  "target": "NONE",
+  "base": {
+    "cost": -2,
+    "flags": ["UNPLAYABLE", "ETHEREAL"]
+  }
+}

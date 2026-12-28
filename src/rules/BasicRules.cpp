@@ -51,11 +51,12 @@ void BasicRules::registerRules(GameEngine& engine) {
             return true;
         });
 
-    // 规则 3：玩家回合结束时 - 弃置所有手牌
+    // 规则 3：玩家回合结束时 - 手牌自触发/虚无消耗 -> 弃置剩余手牌
     engine.eventBus.subscribe(EventType::PHASE_PLAYER_TURN_END,
         [](GameEngine& eng, void*) -> bool {
             if (!eng.combatState) return true;
             STS_LOG(*eng.combatState, "    [BasicRules] 玩家回合结束 -> 弃置所有手牌\n");
+            eng.actionManager.addAction(std::make_unique<EndOfTurnHandAction>());
             eng.actionManager.addAction(std::make_unique<DiscardHandAction>());
             return true;
         });

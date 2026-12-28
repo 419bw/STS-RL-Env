@@ -430,6 +430,14 @@ public:
     bool update(GameEngine& engine) override;
 };
 
+// 回合末手牌结算（自触发 -> 虚无消耗），必须在 DiscardHandAction 之前执行
+class EndOfTurnHandAction : public AbstractAction {
+public:
+    EndOfTurnHandAction() = default;
+
+    bool update(GameEngine& engine) override;
+};
+
 // ==========================================
 // 弃置所有手牌动作 (DiscardHandAction)
 //

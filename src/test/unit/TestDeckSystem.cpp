@@ -101,3 +101,104 @@ TEST_CASE("Hand cap prevents drawing more than 10", "[deck][unit]") {
 
     REQUIRE(engine.combatState->hand.size() <= 10);
 }
+
+TEST_CASE("End-of-turn hand resolution handles Ethereal and Burn", "[deck][ethereal][burn][unit]") {
+    CombatFlow flow;
+
+    SECTION("PHASE_PLAYER_TURN_END exhausts Dazed and discards remaining cards") {
+        GameEngine engine = createTestEngine();
+        int exhausted = 0;
+        int discarded = 0;
+        engine.eventBus.subscribe(EventType::ON_CARD_EXHAUSTED, [&](GameEngine&, void*) {
+            ++exhausted;
+            return true;
+        });
+        engine.eventBus.subscribe(EventType::ON_CARD_DISCARDED, [&](GameEngine&, void*) {
+            ++discarded;
+            return true;
+        });
+
+        engine.combatState->hand = {
+            createCard(CardId::DAZED),
+            createCard(CardId::WOUND),
+            createCard(CardId::STRIKE),
+        };
+
+        engine.eventBus.publish(EventType::PHASE_PLAYER_TURN_END, engine);
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(engine.combatState->hand.empty());
+        REQUIRE(engine.combatState->exhaustPile.size() == 1);
+        REQUIRE(engine.combatState->exhaustPile[0]->cardId == CardId::DAZED);
+        REQUIRE(engine.combatState->discardPile.size() == 2);
+        REQUIRE(exhausted == 1);
+        REQUIRE(discarded == 2);
+    }
+
+    SECTION("Burn deals THORNS damage and moves to discard without play or discard events") {
+        const struct {
+            bool upgraded;
+            int initBlock;
+            int expectedHpLoss;
+            int expectedBlock;
+        } cases[] = {
+            {false, 0, 2, 0},
+            {true, 0, 4, 0},
+            {true, 3, 1, 0},
+            {false, 5, 0, 3},
+        };
+
+        for (const auto& tc : cases) {
+            GameEngine engine = createTestEngine();
+            auto p = engine.combatState->player;
+            int initHp = p->current_hp;
+            p->block = tc.initBlock;
+
+            int playing = 0;
+            int played = 0;
+            int discarded = 0;
+            engine.eventBus.subscribe(EventType::ON_CARD_PLAYING, [&](GameEngine&, void*) { ++playing; return true; });
+            engine.eventBus.subscribe(EventType::ON_CARD_PLAYED, [&](GameEngine&, void*) { ++played; return true; });
+            engine.eventBus.subscribe(EventType::ON_CARD_DISCARDED, [&](GameEngine&, void*) { ++discarded; return true; });
+
+            auto burn = createCard(CardId::BURN);
+            if (tc.upgraded) burn->upgrade();
+            engine.combatState->hand = {burn, createCard(CardId::STRIKE)};
+
+            engine.eventBus.publish(EventType::PHASE_PLAYER_TURN_END, engine);
+            engine.actionManager.executeUntilBlocked(engine, flow);
+
+            REQUIRE(p->current_hp == initHp - tc.expectedHpLoss);
+            REQUIRE(p->block == tc.expectedBlock);
+            REQUIRE(engine.combatState->hand.empty());
+            REQUIRE(engine.combatState->discardPile.size() == 2);
+            REQUIRE(playing == 0);
+            REQUIRE(played == 0);
+            REQUIRE(discarded == 1);
+        }
+    }
+
+    SECTION("EndOfTurnHandAction without DiscardHandAction mirrors Runic Pyramid") {
+        GameEngine engine = createTestEngine();
+        auto p = engine.combatState->player;
+        int initHp = p->current_hp;
+        engine.combatState->hand = {
+            createCard(CardId::BURN),
+            createCard(CardId::DAZED),
+            createCard(CardId::WOUND),
+            createCard(CardId::STRIKE),
+        };
+
+        engine.actionManager.addAction(std::make_unique<EndOfTurnHandAction>());
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(p->current_hp == initHp - 2);
+        REQUIRE(engine.combatState->discardPile.size() == 1);
+        REQUIRE(engine.combatState->discardPile[0]->cardId == CardId::BURN);
+        REQUIRE(engine.combatState->exhaustPile.size() == 1);
+        REQUIRE(engine.combatState->exhaustPile[0]->cardId == CardId::DAZED);
+        REQUIRE(engine.combatState->hand.size() == 2);
+        REQUIRE(engine.combatState->hand[0]->cardId == CardId::WOUND);
+        REQUIRE(engine.combatState->hand[1]->cardId == CardId::STRIKE);
+    }
+}
