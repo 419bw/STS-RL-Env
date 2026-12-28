@@ -1,0 +1,13 @@
+{
+  "num_id": 23,
+  "id": "SLIME_BOSS",
+  "name": "Slime Boss",
+  "hp": {
+    "asc0": [140, 140],
+    "asc9": [150, 150]
+  },
+  "moves": {
+    "slam_dmg": { "asc0": 35, "asc4": 38 },
+    "slimed_count": { "asc0": 3, "asc19": 5 }
+  }
+}

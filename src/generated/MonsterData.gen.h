@@ -29,7 +29,9 @@ enum class MonsterId : uint16_t {
     GREMLIN_NOB = 20,
     SENTRY = 21,
     LAGAVULIN = 22,
-    COUNT = 23,
+    SLIME_BOSS = 23,
+    HEXAGHOST = 24,
+    COUNT = 25,
 };
 
 struct MonsterDef {
@@ -40,7 +42,7 @@ struct MonsterDef {
     std::array<int16_t, 21> hpMax{};
 };
 
-inline constexpr size_t kMaxMonsterNumId = 22;
+inline constexpr size_t kMaxMonsterNumId = 24;
 inline constexpr MonsterDef kMonsterDefs[kMaxMonsterNumId + 1] = {
     {false, MonsterId::UNKNOWN, "", {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}, {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}},
     {true, MonsterId::JAW_WORM, "Jaw Worm", {{40, 40, 40, 40, 40, 40, 40, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42}}, {{44, 44, 44, 44, 44, 44, 44, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46}}},
@@ -65,6 +67,8 @@ inline constexpr MonsterDef kMonsterDefs[kMaxMonsterNumId + 1] = {
     {true, MonsterId::GREMLIN_NOB, "Gremlin Nob", {{82, 82, 82, 82, 82, 82, 82, 82, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85}}, {{86, 86, 86, 86, 86, 86, 86, 86, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90}}},
     {true, MonsterId::SENTRY, "Sentry", {{38, 38, 38, 38, 38, 38, 38, 38, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39}}, {{42, 42, 42, 42, 42, 42, 42, 42, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45}}},
     {true, MonsterId::LAGAVULIN, "Lagavulin", {{109, 109, 109, 109, 109, 109, 109, 109, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112}}, {{111, 111, 111, 111, 111, 111, 111, 111, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115}}},
+    {true, MonsterId::SLIME_BOSS, "Slime Boss", {{140, 140, 140, 140, 140, 140, 140, 140, 140, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150}}, {{140, 140, 140, 140, 140, 140, 140, 140, 140, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150}}},
+    {true, MonsterId::HEXAGHOST, "Hexaghost", {{250, 250, 250, 250, 250, 250, 250, 250, 250, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264}}, {{250, 250, 250, 250, 250, 250, 250, 250, 250, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264}}},
 };
 
 inline const MonsterDef& getMonsterDef(MonsterId id) {
@@ -225,3 +229,19 @@ struct LagavulinMoves {
     std::array<int16_t, 21> metallicize{{8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}};
 };
 inline constexpr LagavulinMoves kLagavulinMoves{};
+
+struct SlimeBossMoves {
+    std::array<int16_t, 21> slamDmg{{35, 35, 35, 35, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38}};
+    std::array<int16_t, 21> slimedCount{{3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 5}};
+};
+inline constexpr SlimeBossMoves kSlimeBossMoves{};
+
+struct HexaghostMoves {
+    std::array<int16_t, 21> tackleDmg{{5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}};
+    std::array<int16_t, 21> searDmg{{6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}};
+    std::array<int16_t, 21> searBurnCount{{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2}};
+    std::array<int16_t, 21> infernoDmg{{2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}};
+    std::array<int16_t, 21> inflameBlock{{12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}};
+    std::array<int16_t, 21> inflameStr{{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3}};
+};
+inline constexpr HexaghostMoves kHexaghostMoves{};

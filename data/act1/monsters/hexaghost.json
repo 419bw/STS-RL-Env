@@ -1,0 +1,17 @@
+{
+  "num_id": 24,
+  "id": "HEXAGHOST",
+  "name": "Hexaghost",
+  "hp": {
+    "asc0": [250, 250],
+    "asc9": [264, 264]
+  },
+  "moves": {
+    "tackle_dmg": { "asc0": 5, "asc4": 6 },
+    "sear_dmg": { "asc0": 6 },
+    "sear_burn_count": { "asc0": 1, "asc19": 2 },
+    "inferno_dmg": { "asc0": 2, "asc4": 3 },
+    "inflame_block": { "asc0": 12 },
+    "inflame_str": { "asc0": 2, "asc19": 3 }
+  }
+}
