@@ -14,6 +14,10 @@ std::shared_ptr<AbstractPower> makePower_SPORE_CLOUD(int amount);
 std::shared_ptr<AbstractPower> makePower_ANGRY(int amount);
 std::shared_ptr<AbstractPower> makePower_ENTANGLE(int amount);
 std::shared_ptr<AbstractPower> makePower_SPLIT(int amount);
+std::shared_ptr<AbstractPower> makePower_THIEVERY(int amount);
+std::shared_ptr<AbstractPower> makePower_ENRAGE(int amount);
+std::shared_ptr<AbstractPower> makePower_ARTIFACT(int amount);
+std::shared_ptr<AbstractPower> makePower_METALLICIZE(int amount);
 
 std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
     switch (id) {
@@ -30,6 +34,10 @@ std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
         case PowerId::ANGRY: return makePower_ANGRY(amount);
         case PowerId::ENTANGLE: return makePower_ENTANGLE(amount);
         case PowerId::SPLIT: return makePower_SPLIT(amount);
+        case PowerId::THIEVERY: return makePower_THIEVERY(amount);
+        case PowerId::ENRAGE: return makePower_ENRAGE(amount);
+        case PowerId::ARTIFACT: return makePower_ARTIFACT(amount);
+        case PowerId::METALLICIZE: return makePower_METALLICIZE(amount);
         default: return nullptr;
     }
 }

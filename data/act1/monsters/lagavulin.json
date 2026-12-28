@@ -1,0 +1,14 @@
+{
+  "num_id": 22,
+  "id": "LAGAVULIN",
+  "name": "Lagavulin",
+  "hp": {
+    "asc0": [109, 111],
+    "asc8": [112, 115]
+  },
+  "moves": {
+    "attack_dmg": { "asc0": 18, "asc3": 20 },
+    "debuff_amt": { "asc0": -1, "asc18": -2 },
+    "metallicize": { "asc0": 8 }
+  }
+}

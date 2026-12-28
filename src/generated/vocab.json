@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0xE3EB8CA5BE2E5B75",
+  "schema_hash": "0x1B4773BE9D4C7D18",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -45,7 +45,11 @@
     "SPORE_CLOUD": 10,
     "ANGRY": 11,
     "ENTANGLE": 12,
-    "SPLIT": 13
+    "SPLIT": 13,
+    "THIEVERY": 14,
+    "ENRAGE": 15,
+    "ARTIFACT": 16,
+    "METALLICIZE": 17
   },
   "relics": {
     "CUSTOM_VAJRA": 1,
@@ -75,7 +79,11 @@
     "GREMLIN_WIZARD": 15,
     "SLAVER_RED": 16,
     "ACID_SLIME_L": 17,
-    "SPIKE_SLIME_L": 18
+    "SPIKE_SLIME_L": 18,
+    "LOOTER": 19,
+    "GREMLIN_NOB": 20,
+    "SENTRY": 21,
+    "LAGAVULIN": 22
   },
   "characters": {
     "IRONCLAD": 1

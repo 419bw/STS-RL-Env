@@ -12,7 +12,8 @@ enum class IntentType {
     ATTACK_DEFEND,
     ATTACK_DEBUFF,
     DEFEND_BUFF,
-    UNKNOWN
+    UNKNOWN,
+    STUN
 };
 
 inline bool hasAttack(IntentType type) {
@@ -37,6 +38,7 @@ inline std::string intentTypeToString(IntentType type) {
         case IntentType::ATTACK_DEBUFF: return "ATTACK_DEBUFF";
         case IntentType::DEFEND_BUFF: return "DEFEND_BUFF";
         case IntentType::UNKNOWN: return "UNKNOWN";
+        case IntentType::STUN: return "STUN";
         default: return "UNDEFINED";
     }
 }
@@ -97,6 +99,10 @@ struct Intent {
 
     static Intent unknown(int effect = 0) {
         return Intent(IntentType::UNKNOWN, 0, 1, effect, {});
+    }
+
+    static Intent stun() {
+        return Intent(IntentType::STUN, 0, 1, 0, {});
     }
 };
 

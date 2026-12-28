@@ -17,6 +17,7 @@ public:
     virtual void initializeStats(int ascensionLevel);
     virtual void reset();
     bool lastMove(int moveId) const;
+    bool lastMoveBefore(int moveId) const;
     bool lastTwoMoves(int moveId) const;
     void recordMoveId(int moveId);
 };

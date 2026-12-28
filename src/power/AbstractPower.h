@@ -63,9 +63,6 @@ public:
     static constexpr int MIN_AMOUNT = -999;
 
     virtual void stackPower(int stackAmount) {
-        if (this->amount == -1) {
-            return;
-        }
         int newAmount = this->amount + stackAmount;
         if (newAmount > MAX_AMOUNT) {
             newAmount = MAX_AMOUNT;

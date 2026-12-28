@@ -1,0 +1,15 @@
+{
+  "num_id": 19,
+  "id": "LOOTER",
+  "name": "Looter",
+  "hp": {
+    "asc0": [44, 48],
+    "asc7": [46, 50]
+  },
+  "moves": {
+    "mug_dmg": { "asc0": 10, "asc2": 11 },
+    "lunge_dmg": { "asc0": 12, "asc2": 14 },
+    "escape_def": { "asc0": 6 },
+    "gold_amt": { "asc0": 15, "asc17": 20 }
+  }
+}

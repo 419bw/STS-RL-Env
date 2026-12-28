@@ -57,3 +57,10 @@ bool SplitMonsterAction::update(GameEngine& engine) {
     }
     return true;
 }
+
+bool EscapeAction::update(GameEngine& engine) {
+    if (monster && !monster->isDead()) {
+        engine.combatState->removeMonsterSilently(engine, monster);
+    }
+    return true;
+}

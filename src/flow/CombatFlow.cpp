@@ -184,6 +184,7 @@ void CombatFlow::tick(GameEngine& engine) {
             if (state.isPlayerDead) {
                 STS_LOG(state, ">>> 游戏失败 (GAME OVER) <<<\n");
             } else if (state.isMonsterDead) {
+                // 接入战斗奖励系统时，需区分全怪物逃跑（isEscaped）与真实击杀
                 STS_LOG(state, ">>> 战斗胜利！结算金币和卡牌奖励... <<<\n");
             }
             break;

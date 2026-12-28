@@ -12,6 +12,11 @@ bool IntentBrain::lastMove(int moveId) const {
     return moveIdHistory.back() == moveId;
 }
 
+bool IntentBrain::lastMoveBefore(int moveId) const {
+    if (moveIdHistory.size() < 2) return false;
+    return moveIdHistory[moveIdHistory.size() - 2] == moveId;
+}
+
 bool IntentBrain::lastTwoMoves(int moveId) const {
     if (moveIdHistory.size() < 2) return false;
     return moveIdHistory[moveIdHistory.size() - 1] == moveId &&

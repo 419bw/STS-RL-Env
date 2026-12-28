@@ -1,0 +1,13 @@
+{
+  "num_id": 21,
+  "id": "SENTRY",
+  "name": "Sentry",
+  "hp": {
+    "asc0": [38, 42],
+    "asc8": [39, 45]
+  },
+  "moves": {
+    "beam_dmg": { "asc0": 9, "asc3": 10 },
+    "dazed_amt": { "asc0": 2, "asc18": 3 }
+  }
+}

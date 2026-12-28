@@ -42,3 +42,10 @@ public:
         : parent(std::move(p)), children(std::move(spawned)) {}
     bool update(GameEngine& engine) override;
 };
+
+class EscapeAction : public AbstractAction {
+    std::shared_ptr<Monster> monster;
+public:
+    explicit EscapeAction(std::shared_ptr<Monster> m) : monster(std::move(m)) {}
+    bool update(GameEngine& engine) override;
+};

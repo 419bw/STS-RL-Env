@@ -1,0 +1,15 @@
+{
+  "num_id": 20,
+  "id": "GREMLIN_NOB",
+  "name": "Gremlin Nob",
+  "hp": {
+    "asc0": [82, 86],
+    "asc8": [85, 90]
+  },
+  "moves": {
+    "rush_dmg": { "asc0": 14, "asc3": 16 },
+    "bash_dmg": { "asc0": 6, "asc3": 8 },
+    "enrage": { "asc0": 2, "asc18": 3 },
+    "vuln": { "asc0": 2 }
+  }
+}

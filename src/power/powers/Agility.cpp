@@ -4,7 +4,14 @@
 
 class AgilityPower final : public AbstractPower {
 public:
-    explicit AgilityPower(int amount) : AbstractPower(PowerId::AGILITY, amount) {}
+    explicit AgilityPower(int amount) : AbstractPower(PowerId::AGILITY, amount) {
+        syncType();
+    }
+
+    void stackPower(int stackAmount) override {
+        AbstractPower::stackPower(stackAmount);
+        syncType();
+    }
 
     float atBlockGive(float block) override {
         float newBlock = block + getAmount();
@@ -17,6 +24,11 @@ public:
 
         ENGINE_TRACE("[" << name << "] 格挡修饰: " << block << " -> " << newBlock);
         return newBlock;
+    }
+
+private:
+    void syncType() {
+        type = (getAmount() < 0) ? PowerType::DEBUFF : PowerType::BUFF;
     }
 };
 

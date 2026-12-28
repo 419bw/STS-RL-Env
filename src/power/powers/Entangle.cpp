@@ -9,6 +9,8 @@ class EntanglePower final : public AbstractPower {
 public:
     explicit EntanglePower(int amount) : AbstractPower(PowerId::ENTANGLE, amount) {}
 
+    void stackPower(int) override {}
+
     void onQuery(CanPlayCardQuery& query) override {
         if (query.card && query.card->type == CardType::ATTACK) {
             query.canPlay = false;
