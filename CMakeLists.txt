@@ -299,6 +299,7 @@ set(TEST_SOURCES
     src/test/unit/TestAct1StrongEliteBoss.cpp
     src/test/unit/TestIroncladCommon.cpp
     src/test/integration/TestCombatFlow.cpp
+    src/test/integration/TestRunFlow.cpp
 )
 
 add_executable(STS_Tests ${TEST_SOURCES})

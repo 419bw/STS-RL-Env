@@ -1,0 +1,652 @@
+#include <catch_amalgamated.hpp>
+#include <algorithm>
+#include <cmath>
+#include <map>
+#include <set>
+#include <vector>
+#include "src/action/CombatActions.h"
+#include "src/action/RunActions.h"
+#include "src/card/Cards.h"
+#include "src/core/Queries.h"
+#include "src/engine/GameEngine.h"
+#include "src/flow/RunFlow.h"
+#include "src/power/Powers.h"
+#include "src/relic/Relics.h"
+#include "src/room/EventSystem.h"
+#include "src/room/Events.h"
+#include "src/system/EncounterSystem.h"
+#include "src/system/RewardSystem.h"
+
+namespace {
+
+void resolveCombatToEnd(GameEngine& engine, RunFlow& flow) {
+    REQUIRE(engine.runState->phase == RunPhase::COMBAT);
+    REQUIRE(engine.combatState != nullptr);
+    engine.combatState->enableLogging = false;
+
+    for (auto& monster : engine.combatState->monsters) {
+        monster->current_hp = 1;
+        monster->block = 0;
+        monster->clearPowers(engine);
+    }
+
+    // 经真实 DamageAction -> CombatFlow 死亡检查 -> RunFlow::finalizeCombat
+    auto targets = engine.combatState->monsters;
+    for (auto& m : targets) {
+        engine.actionManager.addAction(std::make_unique<DamageAction>(
+            engine.combatState->player, m, 999, DamageType::THORNS));
+    }
+    for (int i = 0; i < 40 && engine.runState->phase == RunPhase::COMBAT; ++i) {
+        flow.tick(engine);
+    }
+    REQUIRE(engine.runState->phase != RunPhase::COMBAT);
+}
+
+void driveNonCombatPhase(GameEngine& engine, RunFlow& flow) {
+    auto& run = *engine.runState;
+    switch (run.phase) {
+        case RunPhase::REWARD:
+            if (run.rewardCtx) {
+                if (run.rewardCtx->gold > 0 && !run.rewardCtx->goldClaimed) {
+                    REQUIRE(RunActions::claimGold(engine));
+                }
+                if (run.rewardCtx->relic != RelicId::NONE && !run.rewardCtx->relicClaimed) {
+                    REQUIRE(RunActions::claimRelic(engine));
+                }
+                if (!run.rewardCtx->cardClaimed) {
+                    REQUIRE(RunActions::pickRewardCard(engine, run.rewardCtx->cardChoices.empty() ? -1 : 0));
+                }
+            }
+            REQUIRE(RunActions::leaveReward(engine));
+            break;
+        case RunPhase::REST:
+            REQUIRE(RunActions::restHeal(engine));
+            break;
+        case RunPhase::TREASURE:
+            REQUIRE(RunActions::openChest(engine));
+            break;
+        case RunPhase::SHOP:
+            REQUIRE(RunActions::leaveShop(engine));
+            break;
+        case RunPhase::EVENT: {
+            REQUIRE(run.eventCtx.has_value());
+            int pick = -1;
+            for (size_t i = 0; i < run.eventCtx->options.size(); ++i) {
+                if (run.eventCtx->options[i].enabled) {
+                    pick = static_cast<int>(i);
+                    break;
+                }
+            }
+            REQUIRE(pick >= 0);
+            REQUIRE(flow.chooseEventOption(engine, pick));
+            break;
+        }
+        case RunPhase::DECK_SELECT: {
+            REQUIRE(run.deckSelectCtx.has_value());
+            std::vector<int> choices;
+            for (int i = 0; i < run.deckSelectCtx->minSelection; ++i) {
+                choices.push_back(i);
+            }
+            REQUIRE(RunActions::completeDeckSelect(engine, choices));
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+bool isBannedPair(EncounterId prev, EncounterId next) {
+    switch (prev) {
+        case EncounterId::LOOTER:
+            return next == EncounterId::EXORDIUM_THUGS;
+        case EncounterId::BLUE_SLAVER:
+            return next == EncounterId::RED_SLAVER || next == EncounterId::EXORDIUM_THUGS;
+        case EncounterId::TWO_LOUSE:
+            return next == EncounterId::THREE_LOUSE;
+        case EncounterId::SMALL_SLIMES:
+            return next == EncounterId::LARGE_SLIME || next == EncounterId::LOTS_OF_SLIMES;
+        default:
+            return false;
+    }
+}
+
+}  // namespace
+
+TEST_CASE("RunFlow is deterministic, cleans prior state, and completes Act 1 climb", "[runflow][integration]") {
+    SECTION("Same seed produces identical run pools and startNewRun clears stale state") {
+        GameEngine e1, e2;
+        RunFlow f1, f2;
+        f1.startNewRun(e1, 2026, 0, CharacterId::IRONCLAD);
+        // 污染 e1 的局外与战斗状态后再重开
+        e1.runState->gold = 999;
+        e1.runState->rareCardOffset = 30;
+        e1.runState->cardRemovalCost = 200;
+        e1.runState->eventMonsterChance = 50;
+        e1.runState->rewardCtx = RewardContext{};
+        e1.runState->pendingEventReward = RewardContext{};
+        e1.runState->treasureCtx = TreasureContext{};
+        e1.runState->shopCtx = ShopContext{};
+        e1.runState->eventCtx = EventContext{};
+        e1.runState->deckSelectCtx = DeckSelectContext{};
+        e1.runState->potions.push_back(nullptr);
+
+        f1.startNewRun(e1, 2026, 0, CharacterId::IRONCLAD);
+        f2.startNewRun(e2, 2026, 0, CharacterId::IRONCLAD);
+
+        REQUIRE(e1.runState->gold == e2.runState->gold);
+        REQUIRE(e1.runState->rareCardOffset == kEconomyConfig.rareCardOffsetInit);
+        REQUIRE(e1.runState->cardRemovalCost == kEconomyConfig.cardRemovalBaseCost);
+        REQUIRE(e1.runState->eventMonsterChance == kEconomyConfig.eventMonsterChanceInit);
+        REQUIRE_FALSE(e1.runState->rewardCtx.has_value());
+        REQUIRE_FALSE(e1.runState->pendingEventReward.has_value());
+        REQUIRE_FALSE(e1.runState->treasureCtx.has_value());
+        REQUIRE_FALSE(e1.runState->shopCtx.has_value());
+        REQUIRE_FALSE(e1.runState->eventCtx.has_value());
+        REQUIRE_FALSE(e1.runState->deckSelectCtx.has_value());
+        REQUIRE(e1.runState->potions.empty());
+        REQUIRE(e1.runState->monsterList == e2.runState->monsterList);
+        REQUIRE(e1.runState->eliteList == e2.runState->eliteList);
+        REQUIRE(e1.runState->bossList == e2.runState->bossList);
+        REQUIRE(e1.runState->eventList == e2.runState->eventList);
+        REQUIRE(e1.runState->shrineList == e2.runState->shrineList);
+    }
+
+    SECTION("Full climb across multiple seeds covers rooms through Boss with clean exits") {
+        std::set<NodeType> seenRooms;
+        for (unsigned int seed : {11u, 37u, 73u, 109u, 251u}) {
+            GameEngine engine;
+            RunFlow flow;
+            flow.startNewRun(engine, seed, 0, CharacterId::IRONCLAD);
+            engine.runState->enableLogging = false;
+
+            int steps = 0;
+            while (engine.runState->phase != RunPhase::RUN_OVER && steps++ < 400) {
+                auto& run = *engine.runState;
+                if (run.phase == RunPhase::MAP) {
+                    REQUIRE_FALSE(run.rewardCtx.has_value());
+                    REQUIRE_FALSE(run.pendingEventReward.has_value());
+                    REQUIRE_FALSE(run.treasureCtx.has_value());
+                    REQUIRE_FALSE(run.shopCtx.has_value());
+                    REQUIRE_FALSE(run.eventCtx.has_value());
+                    REQUIRE_FALSE(run.deckSelectCtx.has_value());
+                    auto reachable = flow.getReachableNodes(run);
+                    REQUIRE_FALSE(reachable.empty());
+                    // 优先访问未见过的房间类型，但保证始终沿合法路径推进
+                    REQUIRE(flow.enterNode(engine, reachable.front().x, reachable.front().y));
+                    seenRooms.insert(run.currentNodeType);
+                } else if (run.phase == RunPhase::COMBAT) {
+                    resolveCombatToEnd(engine, flow);
+                } else {
+                    driveNonCombatPhase(engine, flow);
+                }
+            }
+
+            REQUIRE(engine.runState->phase == RunPhase::RUN_OVER);
+            REQUIRE(engine.runState->isVictory);
+            REQUIRE(engine.runState->currentMapY == RunFlow::kBossLayer);
+            REQUIRE(engine.combatState == nullptr);
+            REQUIRE_FALSE(engine.runState->eventCtx.has_value());
+            REQUIRE_FALSE(engine.runState->pendingEventReward.has_value());
+        }
+        REQUIRE(seenRooms.count(NodeType::MONSTER) == 1);
+        REQUIRE(seenRooms.count(NodeType::BOSS) == 1);
+    }
+
+    SECTION("All monsters escaping skips combat reward and clears pendingEventReward") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 55, 0, CharacterId::IRONCLAD);
+        auto reachable = flow.getReachableNodes(*engine.runState);
+        REQUIRE(flow.enterNode(engine, reachable.front().x, reachable.front().y));
+        REQUIRE(engine.runState->phase == RunPhase::COMBAT);
+        engine.combatState->enableLogging = false;
+        engine.runState->pendingEventReward = RewardContext{42, false, RelicId::TORII, false, {}, false, true};
+
+        for (auto& m : engine.combatState->monsters) {
+            m->isEscaped = true;
+            m->current_hp = 10;
+        }
+        engine.combatState->hasKilledMonster = false;
+        // 触发战斗检查
+        for (int i = 0; i < 40 && engine.runState->phase == RunPhase::COMBAT; ++i) {
+            flow.tick(engine);
+        }
+
+        REQUIRE(engine.runState->phase == RunPhase::MAP);
+        REQUIRE_FALSE(engine.runState->lastCombatEarnedReward);
+        REQUIRE_FALSE(engine.runState->rewardCtx.has_value());
+        REQUIRE_FALSE(engine.runState->pendingEventReward.has_value());
+    }
+}
+
+TEST_CASE("EncounterSystem respects pool exclusions, HP ranges, and event isolation", "[runflow][encounter]") {
+    const ActEncounterPoolsDef& pools = getActEncounterPoolsDef(1);
+    for (unsigned int seed : {1u, 17u, 99u, 1234u}) {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, seed, 10, CharacterId::IRONCLAD);
+        const auto& run = *engine.runState;
+
+        REQUIRE(static_cast<int>(run.monsterList.size()) == pools.weakCount + 1 + pools.strongCount);
+        REQUIRE(static_cast<int>(run.eliteList.size()) == pools.eliteCount);
+        REQUIRE(run.bossList.size() == 3);
+        REQUIRE(std::set<EncounterId>(run.bossList.begin(), run.bossList.end()).size() == 3);
+
+        for (size_t i = 0; i < run.monsterList.size(); ++i) {
+            REQUIRE(run.monsterList[i] != EncounterId::THE_MUSHROOM_LAIR);
+            if (i >= 1) REQUIRE(run.monsterList[i] != run.monsterList[i - 1]);
+            if (i >= 2) REQUIRE(run.monsterList[i] != run.monsterList[i - 2]);
+        }
+        REQUIRE_FALSE(isBannedPair(run.monsterList[static_cast<size_t>(pools.weakCount - 1)],
+                                   run.monsterList[static_cast<size_t>(pools.weakCount)]));
+
+        for (size_t i = 0; i < run.eliteList.size(); ++i) {
+            REQUIRE(run.eliteList[i] != EncounterId::THE_MUSHROOM_LAIR);
+            if (i >= 1) REQUIRE(run.eliteList[i] != run.eliteList[i - 1]);
+        }
+        for (EncounterId b : run.bossList) {
+            REQUIRE(b != EncounterId::THE_MUSHROOM_LAIR);
+        }
+
+        RandomManager rng(seed + 7);
+        auto spawned = EncounterSystem::spawnEncounter(run.monsterList.front(), run.ascensionLevel, rng);
+        REQUIRE_FALSE(spawned.empty());
+        for (const auto& m : spawned) {
+            const MonsterDef& def = getMonsterDef(m->monsterId);
+            REQUIRE(m->max_hp >= def.hpMin[run.ascensionLevel]);
+            REQUIRE(m->max_hp <= def.hpMax[run.ascensionLevel]);
+            REQUIRE(m->current_hp == m->max_hp);
+        }
+    }
+}
+
+TEST_CASE("Reward, Rest, Treasure, and Shop enforce economy and returnPhase contracts", "[runflow][economy]") {
+    SECTION("Reward card dedup, rarity pity clamp, claim guards, and leave cleanup") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 88, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+
+        run.rareCardOffset = kEconomyConfig.rareCardOffsetMax;
+        for (int i = 0; i < 40; ++i) {
+            CardRarity r = RewardSystem::rollCardRarity(run, false);
+            if (r == CardRarity::RARE) {
+                REQUIRE(run.rareCardOffset == kEconomyConfig.rareCardOffsetInit);
+            } else {
+                REQUIRE(run.rareCardOffset <= kEconomyConfig.rareCardOffsetMax);
+            }
+        }
+
+        run.rewardCtx = RewardSystem::buildCombatReward(run, false);
+        run.phase = RunPhase::REWARD;
+        REQUIRE(static_cast<int>(run.rewardCtx->cardChoices.size()) == kEconomyConfig.rewardCardCount);
+        std::set<CardId> ids;
+        for (const auto& c : run.rewardCtx->cardChoices) ids.insert(c->cardId);
+        REQUIRE(ids.size() == run.rewardCtx->cardChoices.size());
+
+        int goldBefore = run.gold;
+        int expectedGold = run.rewardCtx->gold;
+        REQUIRE(RunActions::claimGold(engine));
+        REQUIRE_FALSE(RunActions::claimGold(engine));
+        REQUIRE(run.gold == goldBefore + expectedGold);
+
+        size_t deckBefore = run.masterDeck.size();
+        REQUIRE(RunActions::pickRewardCard(engine, 0));
+        REQUIRE_FALSE(RunActions::pickRewardCard(engine, 0));
+        REQUIRE(run.masterDeck.size() == deckBefore + 1);
+
+        REQUIRE(RunActions::leaveReward(engine));
+        REQUIRE(run.phase == RunPhase::MAP);
+        REQUIRE_FALSE(run.rewardCtx.has_value());
+    }
+
+    SECTION("Rest heals capped at max_hp and rejects unupgradeable cards") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 91, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+
+        run.player->current_hp = 50;
+        run.phase = RunPhase::REST;
+        REQUIRE(RunActions::restHeal(engine));
+        int expectedHeal = static_cast<int>(std::floor(run.player->max_hp * kEconomyConfig.restHealFraction));
+        REQUIRE(run.player->current_hp == 50 + expectedHeal);
+        REQUIRE(run.phase == RunPhase::MAP);
+
+        size_t curseIdx = run.masterDeck.size();
+        RunActions::addCardToMasterDeck(engine, createCard(CardId::INJURY));
+        run.phase = RunPhase::REST;
+        REQUIRE_FALSE(RunActions::restUpgradeCard(engine, curseIdx));
+        REQUIRE(RunActions::restUpgradeCard(engine, 0));
+        REQUIRE(run.masterDeck[0]->upgraded);
+        REQUIRE_FALSE(RunActions::restUpgradeCard(engine, 0));
+        REQUIRE(run.phase == RunPhase::MAP);
+    }
+
+    SECTION("Treasure opens into REWARD and excludes EVENT-rarity relics") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 123, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+
+        for (int i = 0; i < 60; ++i) {
+            RelicId r = RewardSystem::pickUnownedRelic(run, RelicRarity::COMMON, {}, run.rng.relicRng);
+            REQUIRE(r != RelicId::GOLDEN_IDOL);
+            REQUIRE(r != RelicId::ODD_MUSHROOM);
+        }
+
+        run.treasureCtx = RewardSystem::buildTreasure(run);
+        run.phase = RunPhase::TREASURE;
+        REQUIRE(RunActions::openChest(engine));
+        REQUIRE_FALSE(run.treasureCtx.has_value());
+        REQUIRE(run.phase == RunPhase::REWARD);
+        REQUIRE(run.rewardCtx.has_value());
+        REQUIRE(run.rewardCtx->cardClaimed);
+        REQUIRE(RunActions::claimRelic(engine));
+        REQUIRE_FALSE(RunActions::claimRelic(engine));
+        REQUIRE(RunActions::leaveReward(engine));
+        REQUIRE(run.phase == RunPhase::MAP);
+    }
+
+    SECTION("Shop enforces Asc16 pricing, card removal returns to SHOP, and guards reject invalid buys") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 144, 16, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+
+        run.gold = 0;
+        run.shopCtx = RewardSystem::buildShop(run);
+        run.phase = RunPhase::SHOP;
+        REQUIRE(run.shopCtx->cards.size() == 5);
+        int onSaleCount = 0;
+        for (const auto& s : run.shopCtx->cards) {
+            if (s.onSale) onSaleCount++;
+        }
+        REQUIRE(onSaleCount == 1);
+        REQUIRE(run.shopCtx->potions.size() == 3);
+        REQUIRE(run.shopCtx->cardRemovalPrice ==
+                static_cast<int>(std::round(kEconomyConfig.cardRemovalBaseCost * kAscensionTable[16].shopPriceMult)));
+        REQUIRE_FALSE(RunActions::buyShopCard(engine, 0));
+
+        run.gold = 1000;
+        int prevRemovalCost = run.cardRemovalCost;
+        REQUIRE(RunActions::buyShopCardRemoval(engine));
+        REQUIRE(run.phase == RunPhase::DECK_SELECT);
+        REQUIRE(run.cardRemovalCost == prevRemovalCost + kEconomyConfig.cardRemovalStep);
+        REQUIRE_FALSE(RunActions::buyShopCardRemoval(engine));
+        REQUIRE_FALSE(RunActions::completeDeckSelect(engine, {0, 0}));
+        REQUIRE(RunActions::completeDeckSelect(engine, {0}));
+        REQUIRE(run.phase == RunPhase::SHOP);
+        REQUIRE_FALSE(run.shopCtx->cardRemovalAvailable);
+
+        // 购买药水不超过上限
+        int ascMaxSlots = kAscensionTable[16].maxPotionSlots;
+        while (static_cast<int>(run.potions.size()) < ascMaxSlots) {
+            run.potions.push_back(nullptr);
+        }
+        REQUIRE_FALSE(RunActions::buyShopPotion(engine, 0));
+        REQUIRE(RunActions::leaveShop(engine));
+        REQUIRE(run.phase == RunPhase::MAP);
+        REQUIRE_FALSE(run.shopCtx.has_value());
+    }
+}
+
+TEST_CASE("Out-of-combat HP loss, max HP loss, Parasite, GoldenIdol, and OddMushroom contracts",
+          "[runflow][relic][curse]") {
+    GameEngine engine;
+    RunFlow flow;
+    flow.startNewRun(engine, 314, 0, CharacterId::IRONCLAD);
+    auto& run = *engine.runState;
+
+    // TungstenRod 挡局外掉血，Torii 只挡 ATTACK 不挡局外掉血
+    run.player->addRelic(createRelic(RelicId::TUNGSTEN_ROD), engine);
+    run.player->addRelic(createRelic(RelicId::TORII), engine);
+    run.player->current_hp = 80;
+    REQUIRE(RunActions::loseHpOutOfCombat(engine, 5) == 4);
+    REQUIRE(run.player->current_hp == 76);
+
+    // decreaseMaxHp 不吃 TungstenRod，钳制 max_hp >= 1 且压低 current_hp
+    run.player->max_hp = 80;
+    run.player->current_hp = 80;
+    size_t p1 = run.masterDeck.size();
+    RunActions::addCardToMasterDeck(engine, createCard(CardId::PARASITE));
+    REQUIRE(RunActions::openDeckSelect(engine, DeckSelectPurpose::REMOVE, RunPhase::MAP, 1, 1));
+    REQUIRE(RunActions::completeDeckSelect(engine, {static_cast<int>(p1)}));
+    REQUIRE(run.player->max_hp == 77);
+    REQUIRE(run.player->current_hp == 77);
+
+    size_t p2 = run.masterDeck.size();
+    RunActions::addCardToMasterDeck(engine, createCard(CardId::PARASITE));
+    REQUIRE(RunActions::openDeckSelect(engine, DeckSelectPurpose::TRANSFORM, RunPhase::MAP, 1, 1));
+    REQUIRE(RunActions::completeDeckSelect(engine, {static_cast<int>(p2)}));
+    REQUIRE(run.player->max_hp == 74);
+    REQUIRE(run.masterDeck[p2]->cardId != CardId::PARASITE);
+
+    run.player->decreaseMaxHp(999);
+    REQUIRE(run.player->max_hp == 1);
+    REQUIRE(run.player->current_hp == 1);
+
+    // 致死局外掉血置 RUN_OVER 判负
+    RunActions::loseHpOutOfCombat(engine, 10);
+    REQUIRE(run.phase == RunPhase::RUN_OVER);
+    REQUIRE_FALSE(run.isVictory);
+
+    // GoldenIdol +25% 金币（round）；OddMushroom 仅防御方 1.25x 易伤
+    flow.startNewRun(engine, 315, 0, CharacterId::IRONCLAD);
+    engine.runState->gold = 0;
+    engine.runState->player->addRelic(createRelic(RelicId::GOLDEN_IDOL), engine);
+    RunActions::gainGold(engine, 25);
+    REQUIRE(engine.runState->gold == 31);
+    RunActions::gainGold(engine, 100);
+    REQUIRE(engine.runState->gold == 156);
+
+    engine.runState->player->addRelic(createRelic(RelicId::ODD_MUSHROOM), engine);
+    auto enemy = std::make_shared<Monster>("Dummy", 50, MonsterId::CULTIST);
+    auto vulnPlayer = createPower(PowerId::VULNERABLE, 2);
+    auto vulnEnemy = createPower(PowerId::VULNERABLE, 2);
+    engine.runState->player->addPower(vulnPlayer);
+    enemy->addPower(vulnEnemy);
+    REQUIRE(vulnPlayer->atDamageReceive(10.0f, DamageType::ATTACK, enemy.get()) == Catch::Approx(12.5f));
+    REQUIRE(vulnEnemy->atDamageReceive(10.0f, DamageType::ATTACK, engine.runState->player.get()) == Catch::Approx(15.0f));
+}
+
+TEST_CASE("EventSystem routing, unknown-room ramp, and all registered event contracts", "[runflow][event]") {
+    SECTION("All registered events construct via factory and initialize options") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 400, 0, CharacterId::IRONCLAD);
+        REQUIRE(kMaxEventNumId == 17);
+        for (size_t i = 1; i <= kMaxEventNumId; ++i) {
+            const EventDef& def = kEventDefs[i];
+            REQUIRE(def.valid);
+            REQUIRE(createEvent(def.id) != nullptr);
+            EventSystem::enterEvent(engine, def.id);
+            REQUIRE(engine.runState->eventCtx.has_value());
+            REQUIRE(engine.runState->eventCtx->eventId == def.id);
+            REQUIRE_FALSE(engine.runState->eventCtx->options.empty());
+        }
+    }
+
+    SECTION("rollUnknownRoom resets hit bucket and ramps others") {
+        const struct { NodeType hit; } expectations[] = {
+            {NodeType::MONSTER},
+            {NodeType::MERCHANT},
+            {NodeType::TREASURE},
+            {NodeType::UNKNOWN},
+        };
+        std::set<NodeType> hitTypes;
+        for (unsigned int seed = 1; seed < 500 && hitTypes.size() < 4; ++seed) {
+            GameEngine engine;
+            RunFlow flow;
+            flow.startNewRun(engine, seed, 0, CharacterId::IRONCLAD);
+            auto& run = *engine.runState;
+            run.eventMonsterChance = 25;
+            run.eventShopChance = 25;
+            run.eventTreasureChance = 25;
+
+            NodeType rolled = EventSystem::rollUnknownRoom(run);
+            hitTypes.insert(rolled);
+            REQUIRE(run.eventMonsterChance ==
+                    ((rolled == NodeType::MONSTER) ? kEconomyConfig.eventMonsterChanceInit
+                                                   : 25 + kEconomyConfig.eventMonsterChanceStep));
+            REQUIRE(run.eventShopChance ==
+                    ((rolled == NodeType::MERCHANT) ? kEconomyConfig.eventShopChanceInit
+                                                    : 25 + kEconomyConfig.eventShopChanceStep));
+            REQUIRE(run.eventTreasureChance ==
+                    ((rolled == NodeType::TREASURE) ? kEconomyConfig.eventTreasureChanceInit
+                                                    : 25 + kEconomyConfig.eventTreasureChanceStep));
+        }
+        for (const auto& ex : expectations) {
+            REQUIRE(hitTypes.count(ex.hit) == 1);
+        }
+    }
+
+    SECTION("Event DECK_SELECT round-trips through onDeckSelectReturned back to MAP") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 405, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+
+        size_t deckBefore = run.masterDeck.size();
+        EventSystem::enterEvent(engine, EventId::PURIFIER);
+        run.phase = RunPhase::EVENT;
+        REQUIRE(flow.chooseEventOption(engine, 0));
+        REQUIRE(run.phase == RunPhase::DECK_SELECT);
+        REQUIRE(run.deckSelectCtx->returnPhase == RunPhase::EVENT);
+        REQUIRE(RunActions::completeDeckSelect(engine, {0}));
+        REQUIRE(run.phase == RunPhase::MAP);
+        REQUIRE_FALSE(run.eventCtx.has_value());
+        REQUIRE(run.masterDeck.size() == deckBefore - 1);
+    }
+
+    SECTION("GoldenIdolEvent scales damage and max HP loss by ascension") {
+        const struct { int asc; int expectedDmg; int expectedMaxHpLoss; } cases[] = {
+            {0, 20, 6},
+            {15, 28, 8},
+        };
+        for (const auto& tc : cases) {
+            GameEngine engine;
+            RunFlow flow;
+            flow.startNewRun(engine, 410, tc.asc, CharacterId::IRONCLAD);
+            auto& run = *engine.runState;
+            run.player->max_hp = 80;
+            run.player->current_hp = 80;
+
+            EventSystem::enterEvent(engine, EventId::GOLDEN_IDOL_EVENT);
+            run.phase = RunPhase::EVENT;
+            REQUIRE(flow.chooseEventOption(engine, 0));
+            REQUIRE(run.phase == RunPhase::EVENT);
+            REQUIRE(run.eventCtx->stage == 1);
+            REQUIRE(run.player->hasRelic(getRelicDef(RelicId::GOLDEN_IDOL).name));
+            REQUIRE(run.eventCtx->auxValue == tc.expectedDmg);
+            REQUIRE(run.eventCtx->auxValue2 == tc.expectedMaxHpLoss);
+            REQUIRE(flow.chooseEventOption(engine, 2));
+            REQUIRE(run.phase == RunPhase::MAP);
+            REQUIRE(run.player->max_hp == 80 - tc.expectedMaxHpLoss);
+        }
+    }
+
+    SECTION("Mushrooms spawns 3 Fungi Beasts with normal card reward and ODD_MUSHROOM relic") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 420, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+
+        EventSystem::enterEvent(engine, EventId::MUSHROOMS);
+        run.phase = RunPhase::EVENT;
+        REQUIRE(flow.chooseEventOption(engine, 0));
+        REQUIRE(run.phase == RunPhase::COMBAT);
+        REQUIRE(engine.combatState->monsters.size() == 3);
+        REQUIRE(run.pendingEventReward.has_value());
+        REQUIRE(run.pendingEventReward->relic == RelicId::ODD_MUSHROOM);
+        REQUIRE_FALSE(run.pendingEventReward->eliteCardReward);
+
+        resolveCombatToEnd(engine, flow);
+        REQUIRE(run.phase == RunPhase::REWARD);
+        REQUIRE(run.rewardCtx->relic == RelicId::ODD_MUSHROOM);
+        REQUIRE(run.rewardCtx->cardChoices.size() == static_cast<size_t>(kEconomyConfig.rewardCardCount));
+    }
+
+    SECTION("DeadAdventurer triggers elite event combat with eliteCardReward flag") {
+        bool triggered = false;
+        for (unsigned int seed = 1; seed < 100 && !triggered; ++seed) {
+            GameEngine engine;
+            RunFlow flow;
+            flow.startNewRun(engine, seed, 15, CharacterId::IRONCLAD);
+            auto& run = *engine.runState;
+            EventSystem::enterEvent(engine, EventId::DEAD_ADVENTURER);
+            run.phase = RunPhase::EVENT;
+            while (run.phase == RunPhase::EVENT) {
+                REQUIRE(flow.chooseEventOption(engine, 0));
+            }
+            if (run.phase == RunPhase::COMBAT) {
+                triggered = true;
+                REQUIRE(run.pendingEventReward.has_value());
+                REQUIRE(run.pendingEventReward->eliteCardReward);
+            }
+        }
+        REQUIRE(triggered);
+    }
+
+    SECTION("MatchAndKeep handles mismatch, match, attempt exhaustion, and Asc15 curse pairs") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 430, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+
+        EventSystem::enterEvent(engine, EventId::MATCH_AND_KEEP);
+        run.phase = RunPhase::EVENT;
+        REQUIRE(run.eventCtx->matchBoard.size() == 12);
+        REQUIRE(run.eventCtx->attempts == 5);
+        std::map<CardId, int> counts;
+        for (CardId cid : run.eventCtx->matchBoard) counts[cid]++;
+        for (const auto& kv : counts) REQUIRE(kv.second % 2 == 0);
+
+        int matchA = -1, matchB = -1, mismatchB = -1;
+        for (int i = 0; i < 12; ++i) {
+            for (int j = i + 1; j < 12; ++j) {
+                if (run.eventCtx->matchBoard[i] == run.eventCtx->matchBoard[j] && matchA == -1) {
+                    matchA = i;
+                    matchB = j;
+                }
+                if (i == 0 && run.eventCtx->matchBoard[0] != run.eventCtx->matchBoard[j] && mismatchB == -1) {
+                    mismatchB = j;
+                }
+            }
+        }
+        size_t deckBefore = run.masterDeck.size();
+        REQUIRE(flow.chooseEventOption(engine, 0));
+        REQUIRE_FALSE(run.eventCtx->options[0].enabled);
+        REQUIRE(flow.chooseEventOption(engine, mismatchB));
+        REQUIRE(run.eventCtx->options[0].enabled);
+        REQUIRE(run.eventCtx->attempts == 4);
+        REQUIRE(run.masterDeck.size() == deckBefore);
+
+        CardId expectedCard = run.eventCtx->matchBoard[matchA];
+        REQUIRE(flow.chooseEventOption(engine, matchA));
+        REQUIRE(flow.chooseEventOption(engine, matchB));
+        REQUIRE(run.eventCtx->attempts == 3);
+        REQUIRE_FALSE(run.eventCtx->options[matchA].enabled);
+        REQUIRE_FALSE(run.eventCtx->options[matchB].enabled);
+        REQUIRE(run.masterDeck.size() == deckBefore + 1);
+        REQUIRE(run.masterDeck.back()->cardId == expectedCard);
+
+        for (int k = 0; k < 3; ++k) {
+            std::vector<int> avail;
+            for (int i = 0; i < 12; ++i) {
+                if (run.eventCtx->options[i].enabled) avail.push_back(i);
+            }
+            REQUIRE(flow.chooseEventOption(engine, avail[0]));
+            REQUIRE(flow.chooseEventOption(engine, avail[1]));
+        }
+        REQUIRE(run.phase == RunPhase::MAP);
+
+        flow.startNewRun(engine, 431, 15, CharacterId::IRONCLAD);
+        EventSystem::enterEvent(engine, EventId::MATCH_AND_KEEP);
+        int curseSlots = 0;
+        for (CardId cid : engine.runState->eventCtx->matchBoard) {
+            if (getCardDef(cid).type == CardType::CURSE) curseSlots++;
+        }
+        REQUIRE(curseSlots == 4);
+    }
+}
