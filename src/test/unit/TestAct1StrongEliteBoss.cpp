@@ -260,7 +260,7 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
         REQUIRE(tLooter->isDead());
         REQUIRE(thornsEng.runState->gold == 100);
 
-        // Escape ends combat with no death event and keeps stolen gold
+        // Escape naturally via real turn flow (Mug -> Mug -> [Lunge] -> Smoke Bomb -> Escape)
         GameEngine escEng = createAct1Engine({createMonster(MonsterId::LOOTER, 0)});
         auto eLooter = escEng.combatState->monsters[0];
         int deaths = 0;
@@ -270,13 +270,55 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
         });
         escEng.eventBus.publish(EventType::PHASE_BATTLE_START, escEng);
         escEng.actionManager.executeUntilBlocked(escEng, flow);
-        escEng.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(eLooter));
-        escEng.actionManager.addAction(std::make_unique<EscapeAction>(eLooter));
-        escEng.actionManager.executeUntilBlocked(escEng, flow);
+
+        int expectedGold = 100;
+        bool sawSmokeBomb = false;
+        for (int turn = 0; turn < 6 && !escEng.combatState->isMonsterDead; ++turn) {
+            std::string move = eLooter->getRealIntent().move_name;
+            if (move == "Mug" || move == "Lunge") {
+                expectedGold -= 15;
+            } else if (move == "Smoke Bomb") {
+                sawSmokeBomb = true;
+            }
+            escEng.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(eLooter));
+            escEng.actionManager.executeUntilBlocked(escEng, flow);
+            if (move == "Smoke Bomb") {
+                REQUIRE(eLooter->block == 6);
+            }
+            if (!escEng.combatState->isMonsterDead) {
+                escEng.actionManager.addAction(std::make_unique<RollAllMonsterIntentsAction>());
+                escEng.actionManager.executeUntilBlocked(escEng, flow);
+            }
+        }
+        REQUIRE(sawSmokeBomb);
         REQUIRE(deaths == 0);
         REQUIRE(eLooter->isEscaped);
         REQUIRE(escEng.combatState->isMonsterDead);
-        REQUIRE(escEng.runState->gold == 85);
+        REQUIRE(escEng.runState->gold == expectedGold);
+    }
+
+    SECTION("PHASE_MONSTER_TURN finishes monster 1 actions before monster 2 takeTurn begins") {
+        class TurnStartHpSpy final : public Monster {
+        public:
+            int observedPlayerHp = -1;
+            TurnStartHpSpy() : Monster("Spy", 50) {}
+            void takeTurn(GameEngine& engine) override {
+                observedPlayerHp = engine.combatState->player->current_hp;
+            }
+        };
+
+        auto attacker = createMonster(MonsterId::GREMLIN_THIEF, 0);
+        auto spy = std::make_shared<TurnStartHpSpy>();
+        GameEngine engine = createAct1Engine({attacker, spy});
+        auto p = engine.combatState->player;
+        int initHp = p->current_hp;
+
+        attacker->rollIntent(engine);
+        int expectedDmg = attacker->getRealIntent().base_damage;
+        engine.eventBus.publish(EventType::PHASE_MONSTER_TURN, engine);
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(spy->observedPlayerHp == initHp - expectedDmg);
     }
 }
 
