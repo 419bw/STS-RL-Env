@@ -71,7 +71,6 @@ void CombatState::cleanup(GameEngine& engine) {
     drawPile.clear();
     limbo.clear();
     monsters.clear();
-    potions.clear();
     selectionCtx = std::nullopt;
     currentPhase = StatePhase::BATTLE_START;
     isPlayerDead = false;

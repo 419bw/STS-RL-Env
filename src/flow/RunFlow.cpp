@@ -9,6 +9,7 @@
 #include "src/system/EncounterSystem.h"
 #include "src/system/RewardSystem.h"
 #include <algorithm>
+#include <cmath>
 
 namespace {
 
@@ -55,7 +56,16 @@ void RunFlow::startNewRun(GameEngine& engine,
     run.currentMapY = -1;
 
     const CharacterDef& cdef = getCharacterDef(characterId);
+    const AscensionConfig& ascCfg = kAscensionTable[run.ascensionLevel];
     run.player = std::make_shared<Player>(cdef.name, cdef.startingHp);
+    // 对齐原版 dungeonTransitionSetup：先减最大生命（Asc14），再按剩余最大生命折算起始血量（Asc6）
+    if (ascCfg.maxHpPenalty > 0) {
+        run.player->decreaseMaxHp(ascCfg.maxHpPenalty);
+    }
+    if (ascCfg.startingDamagePct > 0.0f) {
+        run.player->current_hp = static_cast<int>(
+            std::round(run.player->max_hp * (1.0f - ascCfg.startingDamagePct)));
+    }
     run.gold = cdef.startingGold;
     run.masterDeck.clear();
     run.masterDeck.reserve(cdef.startingDeckSize);

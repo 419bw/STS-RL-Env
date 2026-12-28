@@ -192,6 +192,36 @@ TEST_CASE("RunFlow is deterministic, cleans prior state, and completes Act 1 cli
         REQUIRE(seenRooms.count(NodeType::BOSS) == 1);
     }
 
+    SECTION("Ascension start HP penalties apply in vanilla order") {
+        const struct { int asc; int expectedHp; int expectedMaxHp; } cases[] = {
+            {0, 80, 80},
+            {6, 72, 80},
+            {14, 68, 75},
+        };
+        for (const auto& tc : cases) {
+            GameEngine engine;
+            RunFlow flow;
+            flow.startNewRun(engine, 77, tc.asc, CharacterId::IRONCLAD);
+            REQUIRE(engine.runState->player->max_hp == tc.expectedMaxHp);
+            REQUIRE(engine.runState->player->current_hp == tc.expectedHp);
+        }
+    }
+
+    SECTION("PHASE_BATTLE_END drains queued actions before combat cleanup") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 78, 0, CharacterId::IRONCLAD);
+        engine.runState->player->current_hp = 50;
+        auto node = flow.getReachableNodes(*engine.runState).front();
+        REQUIRE(flow.enterNode(engine, node.x, node.y));
+        engine.eventBus.subscribe(EventType::PHASE_BATTLE_END, [](GameEngine& eng, void*) -> bool {
+            eng.actionManager.addAction(std::make_unique<HealAction>(eng.combatState->player, 6));
+            return true;
+        });
+        resolveCombatToEnd(engine, flow);
+        REQUIRE(engine.runState->player->current_hp == 56);
+    }
+
     SECTION("All monsters escaping skips combat reward and clears pendingEventReward") {
         GameEngine engine;
         RunFlow flow;
