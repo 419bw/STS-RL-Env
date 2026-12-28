@@ -39,3 +39,7 @@ cmake_build_test/
 
 # 废弃文件
 base(no use)/
+
+# Python 缓存
+__pycache__/
+*.pyc
