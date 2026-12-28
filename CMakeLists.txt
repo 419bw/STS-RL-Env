@@ -276,6 +276,7 @@ set(TEST_SOURCES
     src/test/unit/TestDeckSystem.cpp
     src/test/unit/TestCombatQueries.cpp
     src/test/unit/TestAct1EasyPool.cpp
+    src/test/unit/TestAct1StrongEliteBoss.cpp
     src/test/unit/TestIroncladCommon.cpp
     src/test/integration/TestCombatFlow.cpp
 )

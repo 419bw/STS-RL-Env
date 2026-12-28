@@ -20,7 +20,10 @@ bool RollAllMonsterIntentsAction::update(GameEngine& engine) {
 
 bool MonsterTakeTurnAction::update(GameEngine& engine) {
     if (!monster->isDead()) {
-        monster->takeTurn(engine);
+        // 保证当前怪物本回合产生的伤害/状态/闭包动作在下一个排队动作（如其他怪物行动）前完整结算
+        engine.actionManager.runAsFrontBatch([&]() {
+            monster->takeTurn(engine);
+        });
     }
     return true;
 }
