@@ -18,6 +18,8 @@ std::shared_ptr<AbstractPower> makePower_THIEVERY(int amount);
 std::shared_ptr<AbstractPower> makePower_ENRAGE(int amount);
 std::shared_ptr<AbstractPower> makePower_ARTIFACT(int amount);
 std::shared_ptr<AbstractPower> makePower_METALLICIZE(int amount);
+std::shared_ptr<AbstractPower> makePower_MODE_SHIFT(int amount);
+std::shared_ptr<AbstractPower> makePower_SHARP_HIDE(int amount);
 
 std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
     switch (id) {
@@ -38,6 +40,8 @@ std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
         case PowerId::ENRAGE: return makePower_ENRAGE(amount);
         case PowerId::ARTIFACT: return makePower_ARTIFACT(amount);
         case PowerId::METALLICIZE: return makePower_METALLICIZE(amount);
+        case PowerId::MODE_SHIFT: return makePower_MODE_SHIFT(amount);
+        case PowerId::SHARP_HIDE: return makePower_SHARP_HIDE(amount);
         default: return nullptr;
     }
 }

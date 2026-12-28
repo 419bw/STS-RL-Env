@@ -25,6 +25,7 @@ std::shared_ptr<Monster> makeMonster_SENTRY(int ascensionLevel);
 std::shared_ptr<Monster> makeMonster_LAGAVULIN(int ascensionLevel);
 std::shared_ptr<Monster> makeMonster_SLIME_BOSS(int ascensionLevel);
 std::shared_ptr<Monster> makeMonster_HEXAGHOST(int ascensionLevel);
+std::shared_ptr<Monster> makeMonster_THE_GUARDIAN(int ascensionLevel);
 
 std::shared_ptr<Monster> createMonster(MonsterId id, int ascensionLevel) {
     switch (id) {
@@ -52,6 +53,7 @@ std::shared_ptr<Monster> createMonster(MonsterId id, int ascensionLevel) {
         case MonsterId::LAGAVULIN: return makeMonster_LAGAVULIN(ascensionLevel);
         case MonsterId::SLIME_BOSS: return makeMonster_SLIME_BOSS(ascensionLevel);
         case MonsterId::HEXAGHOST: return makeMonster_HEXAGHOST(ascensionLevel);
+        case MonsterId::THE_GUARDIAN: return makeMonster_THE_GUARDIAN(ascensionLevel);
         default: return nullptr;
     }
 }

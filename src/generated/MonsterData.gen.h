@@ -31,7 +31,8 @@ enum class MonsterId : uint16_t {
     LAGAVULIN = 22,
     SLIME_BOSS = 23,
     HEXAGHOST = 24,
-    COUNT = 25,
+    THE_GUARDIAN = 25,
+    COUNT = 26,
 };
 
 struct MonsterDef {
@@ -42,7 +43,7 @@ struct MonsterDef {
     std::array<int16_t, 21> hpMax{};
 };
 
-inline constexpr size_t kMaxMonsterNumId = 24;
+inline constexpr size_t kMaxMonsterNumId = 25;
 inline constexpr MonsterDef kMonsterDefs[kMaxMonsterNumId + 1] = {
     {false, MonsterId::UNKNOWN, "", {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}, {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}},
     {true, MonsterId::JAW_WORM, "Jaw Worm", {{40, 40, 40, 40, 40, 40, 40, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42}}, {{44, 44, 44, 44, 44, 44, 44, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46}}},
@@ -69,6 +70,7 @@ inline constexpr MonsterDef kMonsterDefs[kMaxMonsterNumId + 1] = {
     {true, MonsterId::LAGAVULIN, "Lagavulin", {{109, 109, 109, 109, 109, 109, 109, 109, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112}}, {{111, 111, 111, 111, 111, 111, 111, 111, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115}}},
     {true, MonsterId::SLIME_BOSS, "Slime Boss", {{140, 140, 140, 140, 140, 140, 140, 140, 140, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150}}, {{140, 140, 140, 140, 140, 140, 140, 140, 140, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150}}},
     {true, MonsterId::HEXAGHOST, "Hexaghost", {{250, 250, 250, 250, 250, 250, 250, 250, 250, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264}}, {{250, 250, 250, 250, 250, 250, 250, 250, 250, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264, 264}}},
+    {true, MonsterId::THE_GUARDIAN, "The Guardian", {{240, 240, 240, 240, 240, 240, 240, 240, 240, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250}}, {{240, 240, 240, 240, 240, 240, 240, 240, 240, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250}}},
 };
 
 inline const MonsterDef& getMonsterDef(MonsterId id) {
@@ -245,3 +247,16 @@ struct HexaghostMoves {
     std::array<int16_t, 21> inflameStr{{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3}};
 };
 inline constexpr HexaghostMoves kHexaghostMoves{};
+
+struct TheGuardianMoves {
+    std::array<int16_t, 21> fierceBashDmg{{32, 32, 32, 32, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36}};
+    std::array<int16_t, 21> rollDmg{{9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}};
+    std::array<int16_t, 21> whirlwindDmg{{5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}};
+    std::array<int16_t, 21> twinSlamDmg{{8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}};
+    std::array<int16_t, 21> chargingBlock{{9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9}};
+    std::array<int16_t, 21> defensiveBlock{{20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}};
+    std::array<int16_t, 21> ventDebuff{{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}};
+    std::array<int16_t, 21> sharpHide{{3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4}};
+    std::array<int16_t, 21> modeShift{{30, 30, 30, 30, 30, 30, 30, 30, 30, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 40, 40}};
+};
+inline constexpr TheGuardianMoves kTheGuardianMoves{};

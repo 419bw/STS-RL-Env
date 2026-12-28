@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x0ED2863799E9A261",
+  "schema_hash": "0x1C2EA1CCF43EE423",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -49,7 +49,9 @@
     "THIEVERY": 14,
     "ENRAGE": 15,
     "ARTIFACT": 16,
-    "METALLICIZE": 17
+    "METALLICIZE": 17,
+    "MODE_SHIFT": 18,
+    "SHARP_HIDE": 19
   },
   "relics": {
     "CUSTOM_VAJRA": 1,
@@ -85,7 +87,8 @@
     "SENTRY": 21,
     "LAGAVULIN": 22,
     "SLIME_BOSS": 23,
-    "HEXAGHOST": 24
+    "HEXAGHOST": 24,
+    "THE_GUARDIAN": 25
   },
   "characters": {
     "IRONCLAD": 1
