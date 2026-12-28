@@ -40,7 +40,11 @@ set(STATE_SOURCES
 
 set(ACTION_SOURCES
     src/action/ActionManager.cpp
-    src/action/Actions.cpp
+    src/action/CardPlayActions.cpp
+    src/action/CombatActions.cpp
+    src/action/DeckActions.cpp
+    src/action/PowerActions.cpp
+    src/action/TurnActions.cpp
     src/action/PlayerActions.cpp
     src/action/LambdaAction.cpp
 )
@@ -233,7 +237,11 @@ set(ENGINE_SOURCES
     src/state/RunState.cpp
     src/state/CombatState.cpp
     src/action/ActionManager.cpp
-    src/action/Actions.cpp
+    src/action/CardPlayActions.cpp
+    src/action/CombatActions.cpp
+    src/action/DeckActions.cpp
+    src/action/PowerActions.cpp
+    src/action/TurnActions.cpp
     src/action/PlayerActions.cpp
     src/action/LambdaAction.cpp
     src/system/DeckSystem.cpp
