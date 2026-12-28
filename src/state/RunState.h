@@ -6,6 +6,7 @@
 #include "src/core/RandomManager.h"
 #include "src/character/Character.h"
 #include "src/card/AbstractCard.h"
+#include "src/generated/EncounterData.gen.h"
 
 // ==========================================
 // RunState - 持久层（一整局游戏）
@@ -54,6 +55,15 @@ public:
     // ==========================================
     int currentAct = 1;
     int currentFloor = 1;
+    int ascensionLevel = 0;
+
+    // 当前 Act 的遭遇队列与游标（由 EncounterSystem::generateActEncounters 填充）
+    std::vector<EncounterId> monsterList;   // weak + firstStrong + strong
+    size_t monsterListIndex = 0;
+    std::vector<EncounterId> eliteList;
+    size_t eliteListIndex = 0;
+    std::vector<EncounterId> bossList;
+    size_t bossListIndex = 0;
 
     // ==========================================
     // 随机数（用于地图生成和掉落）

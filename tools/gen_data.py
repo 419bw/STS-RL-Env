@@ -231,6 +231,105 @@ def generate_all(data_dir: Path) -> dict[str, str]:
         d["_act"] = p.parent.parent.name
         monsters.append(d)
     check_unique_num_ids(monsters, "monsters")
+    monster_ids = {d["id"] for d in monsters}
+
+    encounters = []
+    act_pools = []
+    for p in sorted(data_dir.glob("act*/encounters.json")):
+        d = load_json(p)
+        require_fields(d, ["act", "pools", "encounters"], p)
+        act = int(d["act"])
+        if act <= 0:
+            fail(f"{p}: 'act' must be a positive integer, got {act}")
+        local_ids = set()
+        for enc in d["encounters"]:
+            require_fields(enc, ["num_id", "id", "name"], p)
+            has_slots = "slots" in enc
+            has_variants = "variants" in enc
+            if has_slots == has_variants:
+                fail(f"{p}: encounter '{enc['id']}' must define exactly one of 'slots' or 'variants'")
+            if has_slots:
+                if not isinstance(enc["slots"], list) or not enc["slots"]:
+                    fail(f"{p}: encounter '{enc['id']}' slots must be a non-empty list")
+                for slot in enc["slots"]:
+                    keys = [k for k in ("monster", "pick_one", "pick_group") if k in slot]
+                    if len(keys) != 1:
+                        fail(f"{p}: encounter '{enc['id']}' slot must have exactly one of monster/pick_one/pick_group")
+                    kind = keys[0]
+                    if kind == "monster":
+                        if slot["monster"] not in monster_ids:
+                            fail(f"{p}: encounter '{enc['id']}' references unknown monster '{slot['monster']}'")
+                    elif kind == "pick_one":
+                        picks = slot["pick_one"]
+                        if not isinstance(picks, list) or not picks:
+                            fail(f"{p}: encounter '{enc['id']}' pick_one must be non-empty")
+                        total_w = 0.0
+                        for pe in picks:
+                            require_fields(pe, ["monster", "weight"], p)
+                            if pe["monster"] not in monster_ids:
+                                fail(f"{p}: encounter '{enc['id']}' references unknown monster '{pe['monster']}'")
+                            w = float(pe["weight"])
+                            if w <= 0.0:
+                                fail(f"{p}: encounter '{enc['id']}' pick_one weight must be > 0")
+                            total_w += w
+                    else:
+                        pg = slot["pick_group"]
+                        require_fields(pg, ["count", "pool"], p)
+                        cnt = int(pg["count"])
+                        pool = pg["pool"]
+                        if not isinstance(pool, list) or cnt <= 0 or cnt > len(pool):
+                            fail(f"{p}: encounter '{enc['id']}' pick_group count {cnt} invalid for pool size {len(pool)}")
+                        for mid in pool:
+                            if mid not in monster_ids:
+                                fail(f"{p}: encounter '{enc['id']}' references unknown monster '{mid}'")
+            else:
+                variants = enc["variants"]
+                if not isinstance(variants, list) or not variants:
+                    fail(f"{p}: encounter '{enc['id']}' variants must be non-empty")
+                for var in variants:
+                    if not isinstance(var, list) or not var:
+                        fail(f"{p}: encounter '{enc['id']}' variant must be non-empty list")
+                    for mid in var:
+                        if mid not in monster_ids:
+                            fail(f"{p}: encounter '{enc['id']}' references unknown monster '{mid}'")
+            enc_copy = dict(enc)
+            enc_copy["_act"] = act
+            encounters.append(enc_copy)
+            local_ids.add(enc["id"])
+
+        pools = d["pools"]
+        require_fields(pools, ["weak", "strong", "elite", "boss"], p)
+        for pname in ("weak", "strong", "elite", "boss"):
+            pool_obj = pools[pname]
+            require_fields(pool_obj, ["entries"], p)
+            if pname != "boss":
+                require_fields(pool_obj, ["count"], p)
+            entries = pool_obj["entries"]
+            if not isinstance(entries, list) or not entries:
+                fail(f"{p}: pool '{pname}' entries must be non-empty")
+            for entry in entries:
+                require_fields(entry, ["id", "weight"], p)
+                if entry["id"] not in local_ids:
+                    fail(f"{p}: pool '{pname}' references unknown encounter '{entry['id']}'")
+                if float(entry["weight"]) <= 0.0:
+                    fail(f"{p}: pool '{pname}' entry '{entry['id']}' weight must be > 0")
+
+        exclusions = d.get("exclusions", {})
+        if not isinstance(exclusions, dict):
+            fail(f"{p}: 'exclusions' must be an object")
+        for prev_id, banned_list in exclusions.items():
+            if prev_id not in local_ids:
+                fail(f"{p}: exclusions key '{prev_id}' unknown")
+            for bid in banned_list:
+                if bid not in local_ids:
+                    fail(f"{p}: exclusions value '{bid}' unknown for '{prev_id}'")
+
+        act_pools.append({
+            "act": act,
+            "pools": pools,
+            "exclusions": exclusions,
+        })
+    check_unique_num_ids(encounters, "encounters")
 
     characters = []
     for p in sorted((data_dir / "characters").glob("*.json")):
@@ -258,6 +357,7 @@ def generate_all(data_dir: Path) -> dict[str, str]:
         "relics": sorted((d["num_id"], d["id"], d["pool"]) for d in relics),
         "potions": sorted((d["num_id"], d["id"], d["pool"]) for d in potions),
         "monsters": sorted((d["num_id"], d["id"]) for d in monsters),
+        "encounters": sorted((d["num_id"], d["id"], d["_act"]) for d in encounters),
         "characters": sorted((d["num_id"], d["id"]) for d in characters),
     }
     schema_hash_hex = "0x" + hashlib.sha256(
@@ -283,6 +383,7 @@ def generate_all(data_dir: Path) -> dict[str, str]:
     files["CardFactory.gen.cpp"] = _emit_card_factory(cards)
     files["MonsterData.gen.h"] = _emit_monster_header(monsters)
     files["MonsterFactory.gen.cpp"] = _emit_monster_factory(monsters)
+    files["EncounterData.gen.h"] = _emit_encounter_header(encounters, act_pools)
     files["AscensionData.gen.h"] = _emit_ascension_header(asc_expanded, econ)
     files["CharacterData.gen.h"] = _emit_character_header(characters)
 
@@ -293,6 +394,7 @@ def generate_all(data_dir: Path) -> dict[str, str]:
         "relics": {d["id"]: d["num_id"] for d in sorted(relics, key=lambda x: x["num_id"])},
         "potions": {d["id"]: d["num_id"] for d in sorted(potions, key=lambda x: x["num_id"])},
         "monsters": {d["id"]: d["num_id"] for d in sorted(monsters, key=lambda x: x["num_id"])},
+        "encounters": {d["id"]: d["num_id"] for d in sorted(encounters, key=lambda x: x["num_id"])},
         "characters": {d["id"]: d["num_id"] for d in sorted(characters, key=lambda x: x["num_id"])},
     }
     files["vocab.json"] = json.dumps(vocab, ensure_ascii=False, indent=2) + "\n"
@@ -799,6 +901,219 @@ def _emit_ascension_header(asc: dict[str, list], econ: dict) -> str:
         "};",
         "",
         "inline constexpr EconomyConfig kEconomyConfig{};",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def _emit_encounter_header(encounters: list[dict], act_pools: list[dict]) -> str:
+    encounters = sorted(encounters, key=lambda x: x["num_id"])
+    act_pools = sorted(act_pools, key=lambda x: x["act"])
+    max_id = max((e["num_id"] for e in encounters), default=0)
+    by_num = {e["num_id"]: e for e in encounters}
+    lines = [
+        "// AUTO-GENERATED by tools/gen_data.py — DO NOT EDIT.",
+        "#pragma once",
+        "#include <cassert>",
+        "#include <cstddef>",
+        "#include <cstdint>",
+        '#include "src/generated/MonsterData.gen.h"',
+        "",
+        "enum class EncounterId : uint16_t {",
+        "    UNKNOWN = 0,",
+    ]
+    for e in encounters:
+        lines.append(f"    {e['id']} = {e['num_id']},")
+    lines += [
+        f"    COUNT = {max_id + 1},",
+        "};",
+        "",
+        "enum class EncounterSlotKind : uint8_t {",
+        "    FIXED = 0,",
+        "    PICK_ONE = 1,",
+        "    PICK_GROUP = 2,",
+        "};",
+        "",
+        "struct EncounterPickEntry {",
+        "    MonsterId monster = MonsterId::UNKNOWN;",
+        "    float weight = 0.0f;",
+        "};",
+        "",
+        "struct EncounterSlotDef {",
+        "    EncounterSlotKind kind = EncounterSlotKind::FIXED;",
+        "    MonsterId monster = MonsterId::UNKNOWN;",
+        "    uint8_t groupCount = 0;",
+        "    const EncounterPickEntry* picks = nullptr;",
+        "    size_t pickCount = 0;",
+        "    const MonsterId* pool = nullptr;",
+        "    size_t poolCount = 0;",
+        "};",
+        "",
+        "struct EncounterVariantDef {",
+        "    const MonsterId* monsters = nullptr;",
+        "    size_t count = 0;",
+        "};",
+        "",
+        "struct EncounterDef {",
+        "    bool valid = false;",
+        "    EncounterId id = EncounterId::UNKNOWN;",
+        '    const char* name = "";',
+        "    uint8_t act = 0;",
+        "    const EncounterSlotDef* slots = nullptr;",
+        "    size_t slotCount = 0;",
+        "    const EncounterVariantDef* variants = nullptr;",
+        "    size_t variantCount = 0;",
+        "};",
+        "",
+        "struct EncounterPoolEntry {",
+        "    EncounterId id = EncounterId::UNKNOWN;",
+        "    float weight = 0.0f;",
+        "};",
+        "",
+        "struct EncounterExclusionDef {",
+        "    EncounterId prev = EncounterId::UNKNOWN;",
+        "    const EncounterId* banned = nullptr;",
+        "    size_t bannedCount = 0;",
+        "};",
+        "",
+        "struct ActEncounterPoolsDef {",
+        "    uint8_t act = 0;",
+        "    int weakCount = 0;",
+        "    int strongCount = 0;",
+        "    int eliteCount = 0;",
+        "    const EncounterPoolEntry* weak = nullptr;",
+        "    size_t weakSize = 0;",
+        "    const EncounterPoolEntry* strong = nullptr;",
+        "    size_t strongSize = 0;",
+        "    const EncounterPoolEntry* elite = nullptr;",
+        "    size_t eliteSize = 0;",
+        "    const EncounterPoolEntry* boss = nullptr;",
+        "    size_t bossSize = 0;",
+        "    const EncounterExclusionDef* exclusions = nullptr;",
+        "    size_t exclusionCount = 0;",
+        "};",
+        "",
+    ]
+
+    for e in encounters:
+        pfx = f"kEnc{pascal_from_upper(e['id'])}"
+        if "slots" in e:
+            slot_inits = []
+            for s_idx, slot in enumerate(e["slots"]):
+                if "monster" in slot:
+                    slot_inits.append(
+                        f"{{EncounterSlotKind::FIXED, MonsterId::{slot['monster']}, 0, nullptr, 0, nullptr, 0}}"
+                    )
+                elif "pick_one" in slot:
+                    arr_name = f"{pfx}Slot{s_idx}Picks"
+                    vals = ", ".join(
+                        f"{{MonsterId::{pe['monster']}, {fmt_float(pe['weight'])}}}"
+                        for pe in slot["pick_one"]
+                    )
+                    lines.append(f"inline constexpr EncounterPickEntry {arr_name}[] = {{{vals}}};")
+                    slot_inits.append(
+                        f"{{EncounterSlotKind::PICK_ONE, MonsterId::UNKNOWN, 0, {arr_name}, {len(slot['pick_one'])}, nullptr, 0}}"
+                    )
+                else:
+                    pg = slot["pick_group"]
+                    arr_name = f"{pfx}Slot{s_idx}Pool"
+                    vals = ", ".join(f"MonsterId::{mid}" for mid in pg["pool"])
+                    lines.append(f"inline constexpr MonsterId {arr_name}[] = {{{vals}}};")
+                    slot_inits.append(
+                        f"{{EncounterSlotKind::PICK_GROUP, MonsterId::UNKNOWN, {int(pg['count'])}, nullptr, 0, {arr_name}, {len(pg['pool'])}}}"
+                    )
+            lines.append(f"inline constexpr EncounterSlotDef {pfx}Slots[] = {{")
+            for init in slot_inits:
+                lines.append(f"    {init},")
+            lines.append("};")
+        else:
+            var_inits = []
+            for v_idx, var in enumerate(e["variants"]):
+                arr_name = f"{pfx}Var{v_idx}"
+                vals = ", ".join(f"MonsterId::{mid}" for mid in var)
+                lines.append(f"inline constexpr MonsterId {arr_name}[] = {{{vals}}};")
+                var_inits.append(f"{{{arr_name}, {len(var)}}}")
+            lines.append(f"inline constexpr EncounterVariantDef {pfx}Variants[] = {{")
+            for init in var_inits:
+                lines.append(f"    {init},")
+            lines.append("};")
+    lines.append("")
+
+    lines.append(f"inline constexpr size_t kMaxEncounterNumId = {max_id};")
+    lines.append("inline constexpr EncounterDef kEncounterDefs[kMaxEncounterNumId + 1] = {")
+    for i in range(max_id + 1):
+        e = by_num.get(i)
+        if not e:
+            lines.append('    {false, EncounterId::UNKNOWN, "", 0, nullptr, 0, nullptr, 0},')
+        else:
+            pfx = f"kEnc{pascal_from_upper(e['id'])}"
+            if "slots" in e:
+                lines.append(
+                    f"    {{true, EncounterId::{e['id']}, {c_str(e['name'])}, {e['_act']}, "
+                    f"{pfx}Slots, {len(e['slots'])}, nullptr, 0}},"
+                )
+            else:
+                lines.append(
+                    f"    {{true, EncounterId::{e['id']}, {c_str(e['name'])}, {e['_act']}, "
+                    f"nullptr, 0, {pfx}Variants, {len(e['variants'])}}},"
+                )
+    lines.append("};")
+    lines.append("")
+
+    for ap in act_pools:
+        act = ap["act"]
+        pools = ap["pools"]
+        for pname in ("weak", "strong", "elite", "boss"):
+            entries = pools[pname]["entries"]
+            arr_name = f"kAct{act}{pname.capitalize()}Pool"
+            vals = ", ".join(
+                f"{{EncounterId::{en['id']}, {fmt_float(en['weight'])}}}"
+                for en in entries
+            )
+            lines.append(f"inline constexpr EncounterPoolEntry {arr_name}[] = {{{vals}}};")
+        ex_items = list(ap["exclusions"].items())
+        for prev_id, banned in ex_items:
+            arr_name = f"kAct{act}Excl{pascal_from_upper(prev_id)}"
+            vals = ", ".join(f"EncounterId::{bid}" for bid in banned)
+            lines.append(f"inline constexpr EncounterId {arr_name}[] = {{{vals}}};")
+        if ex_items:
+            lines.append(f"inline constexpr EncounterExclusionDef kAct{act}Exclusions[] = {{")
+            for prev_id, banned in ex_items:
+                arr_name = f"kAct{act}Excl{pascal_from_upper(prev_id)}"
+                lines.append(f"    {{EncounterId::{prev_id}, {arr_name}, {len(banned)}}},")
+            lines.append("};")
+    lines.append("")
+
+    lines.append("inline constexpr ActEncounterPoolsDef kActEncounterPools[] = {")
+    for ap in act_pools:
+        act = ap["act"]
+        pools = ap["pools"]
+        ex_count = len(ap["exclusions"])
+        ex_ptr = f"kAct{act}Exclusions" if ex_count else "nullptr"
+        lines.append(
+            f"    {{{act}, {int(pools['weak']['count'])}, {int(pools['strong']['count'])}, {int(pools['elite']['count'])}, "
+            f"kAct{act}WeakPool, {len(pools['weak']['entries'])}, "
+            f"kAct{act}StrongPool, {len(pools['strong']['entries'])}, "
+            f"kAct{act}ElitePool, {len(pools['elite']['entries'])}, "
+            f"kAct{act}BossPool, {len(pools['boss']['entries'])}, "
+            f"{ex_ptr}, {ex_count}}},"
+        )
+    lines.append("};")
+    lines.append("")
+    lines += [
+        "inline const EncounterDef& getEncounterDef(EncounterId id) {",
+        "    size_t idx = static_cast<size_t>(id);",
+        "    assert(idx <= kMaxEncounterNumId && kEncounterDefs[idx].valid);",
+        "    return kEncounterDefs[idx];",
+        "}",
+        "",
+        "inline const ActEncounterPoolsDef& getActEncounterPoolsDef(int act) {",
+        "    for (const auto& pools : kActEncounterPools) {",
+        "        if (pools.act == act) return pools;",
+        "    }",
+        '    assert(false && "Unknown act encounter pool");',
+        "    return kActEncounterPools[0];",
+        "}",
         "",
     ]
     return "\n".join(lines)

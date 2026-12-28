@@ -51,6 +51,7 @@ set(ACTION_SOURCES
 
 set(SYSTEM_SOURCES
     src/system/DeckSystem.cpp
+    src/system/EncounterSystem.cpp
 )
 
 file(GLOB_RECURSE MONSTER_IMPL_SOURCES CONFIGURE_DEPENDS
@@ -245,6 +246,7 @@ set(ENGINE_SOURCES
     src/action/PlayerActions.cpp
     src/action/LambdaAction.cpp
     src/system/DeckSystem.cpp
+    src/system/EncounterSystem.cpp
     src/flow/CombatFlow.cpp
     src/rules/BasicRules.cpp
     ${POWER_SOURCES}

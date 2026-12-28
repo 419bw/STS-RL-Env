@@ -1,0 +1,282 @@
+{
+  "act": 1,
+  "pools": {
+    "weak": {
+      "count": 3,
+      "entries": [
+        { "id": "CULTIST", "weight": 2 },
+        { "id": "JAW_WORM", "weight": 2 },
+        { "id": "TWO_LOUSE", "weight": 2 },
+        { "id": "SMALL_SLIMES", "weight": 2 }
+      ]
+    },
+    "strong": {
+      "count": 12,
+      "entries": [
+        { "id": "BLUE_SLAVER", "weight": 2 },
+        { "id": "GREMLIN_GANG", "weight": 1 },
+        { "id": "LOOTER", "weight": 2 },
+        { "id": "LARGE_SLIME", "weight": 2 },
+        { "id": "LOTS_OF_SLIMES", "weight": 1 },
+        { "id": "EXORDIUM_THUGS", "weight": 1.5 },
+        { "id": "EXORDIUM_WILDLIFE", "weight": 1.5 },
+        { "id": "RED_SLAVER", "weight": 1 },
+        { "id": "THREE_LOUSE", "weight": 2 },
+        { "id": "TWO_FUNGI_BEASTS", "weight": 2 }
+      ]
+    },
+    "elite": {
+      "count": 10,
+      "entries": [
+        { "id": "GREMLIN_NOB", "weight": 1 },
+        { "id": "LAGAVULIN", "weight": 1 },
+        { "id": "THREE_SENTRIES", "weight": 1 }
+      ]
+    },
+    "boss": {
+      "entries": [
+        { "id": "SLIME_BOSS", "weight": 1 },
+        { "id": "HEXAGHOST", "weight": 1 },
+        { "id": "THE_GUARDIAN", "weight": 1 }
+      ]
+    }
+  },
+  "exclusions": {
+    "LOOTER": ["EXORDIUM_THUGS"],
+    "BLUE_SLAVER": ["RED_SLAVER", "EXORDIUM_THUGS"],
+    "TWO_LOUSE": ["THREE_LOUSE"],
+    "SMALL_SLIMES": ["LARGE_SLIME", "LOTS_OF_SLIMES"]
+  },
+  "encounters": [
+    {
+      "num_id": 1,
+      "id": "CULTIST",
+      "name": "Cultist",
+      "slots": [{ "monster": "CULTIST" }]
+    },
+    {
+      "num_id": 2,
+      "id": "JAW_WORM",
+      "name": "Jaw Worm",
+      "slots": [{ "monster": "JAW_WORM" }]
+    },
+    {
+      "num_id": 3,
+      "id": "TWO_LOUSE",
+      "name": "2 Louse",
+      "slots": [
+        {
+          "pick_one": [
+            { "monster": "LOUSE_NORMAL", "weight": 1 },
+            { "monster": "LOUSE_DEFENSIVE", "weight": 1 }
+          ]
+        },
+        {
+          "pick_one": [
+            { "monster": "LOUSE_NORMAL", "weight": 1 },
+            { "monster": "LOUSE_DEFENSIVE", "weight": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "num_id": 4,
+      "id": "SMALL_SLIMES",
+      "name": "Small Slimes",
+      "variants": [
+        ["SPIKE_SLIME_S", "ACID_SLIME_M"],
+        ["ACID_SLIME_S", "SPIKE_SLIME_M"]
+      ]
+    },
+    {
+      "num_id": 5,
+      "id": "BLUE_SLAVER",
+      "name": "Blue Slaver",
+      "slots": [{ "monster": "SLAVER_BLUE" }]
+    },
+    {
+      "num_id": 6,
+      "id": "GREMLIN_GANG",
+      "name": "Gremlin Gang",
+      "slots": [
+        {
+          "pick_group": {
+            "count": 4,
+            "pool": [
+              "GREMLIN_WARRIOR",
+              "GREMLIN_WARRIOR",
+              "GREMLIN_THIEF",
+              "GREMLIN_THIEF",
+              "GREMLIN_FAT",
+              "GREMLIN_FAT",
+              "GREMLIN_TSUNDERE",
+              "GREMLIN_WIZARD"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "num_id": 7,
+      "id": "LOOTER",
+      "name": "Looter",
+      "slots": [{ "monster": "LOOTER" }]
+    },
+    {
+      "num_id": 8,
+      "id": "LARGE_SLIME",
+      "name": "Large Slime",
+      "slots": [
+        {
+          "pick_one": [
+            { "monster": "ACID_SLIME_L", "weight": 1 },
+            { "monster": "SPIKE_SLIME_L", "weight": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "num_id": 9,
+      "id": "LOTS_OF_SLIMES",
+      "name": "Lots of Slimes",
+      "slots": [
+        {
+          "pick_group": {
+            "count": 5,
+            "pool": [
+              "SPIKE_SLIME_S",
+              "SPIKE_SLIME_S",
+              "SPIKE_SLIME_S",
+              "ACID_SLIME_S",
+              "ACID_SLIME_S"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "num_id": 10,
+      "id": "EXORDIUM_THUGS",
+      "name": "Exordium Thugs",
+      "slots": [
+        {
+          "pick_one": [
+            { "monster": "LOUSE_NORMAL", "weight": 0.5 },
+            { "monster": "LOUSE_DEFENSIVE", "weight": 0.5 },
+            { "monster": "SPIKE_SLIME_M", "weight": 1 },
+            { "monster": "ACID_SLIME_M", "weight": 1 }
+          ]
+        },
+        {
+          "pick_one": [
+            { "monster": "CULTIST", "weight": 1 },
+            { "monster": "SLAVER_RED", "weight": 0.5 },
+            { "monster": "SLAVER_BLUE", "weight": 0.5 },
+            { "monster": "LOOTER", "weight": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "num_id": 11,
+      "id": "EXORDIUM_WILDLIFE",
+      "name": "Exordium Wildlife",
+      "slots": [
+        {
+          "pick_one": [
+            { "monster": "FUNGI_BEAST", "weight": 1 },
+            { "monster": "JAW_WORM", "weight": 1 }
+          ]
+        },
+        {
+          "pick_one": [
+            { "monster": "LOUSE_NORMAL", "weight": 0.5 },
+            { "monster": "LOUSE_DEFENSIVE", "weight": 0.5 },
+            { "monster": "SPIKE_SLIME_M", "weight": 1 },
+            { "monster": "ACID_SLIME_M", "weight": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "num_id": 12,
+      "id": "RED_SLAVER",
+      "name": "Red Slaver",
+      "slots": [{ "monster": "SLAVER_RED" }]
+    },
+    {
+      "num_id": 13,
+      "id": "THREE_LOUSE",
+      "name": "3 Louse",
+      "slots": [
+        {
+          "pick_one": [
+            { "monster": "LOUSE_NORMAL", "weight": 1 },
+            { "monster": "LOUSE_DEFENSIVE", "weight": 1 }
+          ]
+        },
+        {
+          "pick_one": [
+            { "monster": "LOUSE_NORMAL", "weight": 1 },
+            { "monster": "LOUSE_DEFENSIVE", "weight": 1 }
+          ]
+        },
+        {
+          "pick_one": [
+            { "monster": "LOUSE_NORMAL", "weight": 1 },
+            { "monster": "LOUSE_DEFENSIVE", "weight": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "num_id": 14,
+      "id": "TWO_FUNGI_BEASTS",
+      "name": "2 Fungi Beasts",
+      "slots": [
+        { "monster": "FUNGI_BEAST" },
+        { "monster": "FUNGI_BEAST" }
+      ]
+    },
+    {
+      "num_id": 15,
+      "id": "GREMLIN_NOB",
+      "name": "Gremlin Nob",
+      "slots": [{ "monster": "GREMLIN_NOB" }]
+    },
+    {
+      "num_id": 16,
+      "id": "LAGAVULIN",
+      "name": "Lagavulin",
+      "slots": [{ "monster": "LAGAVULIN" }]
+    },
+    {
+      "num_id": 17,
+      "id": "THREE_SENTRIES",
+      "name": "3 Sentries",
+      "slots": [
+        { "monster": "SENTRY" },
+        { "monster": "SENTRY" },
+        { "monster": "SENTRY" }
+      ]
+    },
+    {
+      "num_id": 18,
+      "id": "SLIME_BOSS",
+      "name": "Slime Boss",
+      "slots": [{ "monster": "SLIME_BOSS" }]
+    },
+    {
+      "num_id": 19,
+      "id": "HEXAGHOST",
+      "name": "Hexaghost",
+      "slots": [{ "monster": "HEXAGHOST" }]
+    },
+    {
+      "num_id": 20,
+      "id": "THE_GUARDIAN",
+      "name": "The Guardian",
+      "slots": [{ "monster": "THE_GUARDIAN" }]
+    }
+  ]
+}

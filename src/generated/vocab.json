@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x1C2EA1CCF43EE423",
+  "schema_hash": "0x34ADC3770042851B",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -89,6 +89,28 @@
     "SLIME_BOSS": 23,
     "HEXAGHOST": 24,
     "THE_GUARDIAN": 25
+  },
+  "encounters": {
+    "CULTIST": 1,
+    "JAW_WORM": 2,
+    "TWO_LOUSE": 3,
+    "SMALL_SLIMES": 4,
+    "BLUE_SLAVER": 5,
+    "GREMLIN_GANG": 6,
+    "LOOTER": 7,
+    "LARGE_SLIME": 8,
+    "LOTS_OF_SLIMES": 9,
+    "EXORDIUM_THUGS": 10,
+    "EXORDIUM_WILDLIFE": 11,
+    "RED_SLAVER": 12,
+    "THREE_LOUSE": 13,
+    "TWO_FUNGI_BEASTS": 14,
+    "GREMLIN_NOB": 15,
+    "LAGAVULIN": 16,
+    "THREE_SENTRIES": 17,
+    "SLIME_BOSS": 18,
+    "HEXAGHOST": 19,
+    "THE_GUARDIAN": 20
   },
   "characters": {
     "IRONCLAD": 1
