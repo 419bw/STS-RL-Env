@@ -1,0 +1,9 @@
+{
+  "num_id": 12,
+  "id": "ANCIENT_POTION",
+  "name": "ancient_potion",
+  "rarity": "UNCOMMON",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "artifact": 1 }
+}

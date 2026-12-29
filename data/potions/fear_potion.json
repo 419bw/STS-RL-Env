@@ -1,0 +1,9 @@
+{
+  "num_id": 5,
+  "id": "FEAR_POTION",
+  "name": "fear_potion",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "target": "ENEMY",
+  "params": { "vulnerable": 3 }
+}

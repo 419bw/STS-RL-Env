@@ -1,0 +1,9 @@
+{
+  "num_id": 15,
+  "id": "STEROID_POTION",
+  "name": "steroid_potion",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "strength": 5 }
+}

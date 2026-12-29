@@ -1,0 +1,9 @@
+{
+  "num_id": 7,
+  "id": "EXPLOSIVE_POTION",
+  "name": "explosive_potion",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "target": "ALL_ENEMY",
+  "params": { "damage": 10 }
+}

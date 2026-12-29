@@ -1,0 +1,9 @@
+{
+  "num_id": 21,
+  "id": "REGEN_POTION",
+  "name": "regen_potion",
+  "rarity": "UNCOMMON",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "regen": 5 }
+}

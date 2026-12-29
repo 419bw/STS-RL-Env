@@ -21,6 +21,10 @@ std::shared_ptr<AbstractPower> makePower_METALLICIZE(int amount);
 std::shared_ptr<AbstractPower> makePower_MODE_SHIFT(int amount);
 std::shared_ptr<AbstractPower> makePower_SHARP_HIDE(int amount);
 std::shared_ptr<AbstractPower> makePower_DEMON_FORM(int amount);
+std::shared_ptr<AbstractPower> makePower_LOSE_AGILITY(int amount);
+std::shared_ptr<AbstractPower> makePower_THORNS(int amount);
+std::shared_ptr<AbstractPower> makePower_PLATED_ARMOR(int amount);
+std::shared_ptr<AbstractPower> makePower_REGEN(int amount);
 
 std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
     switch (id) {
@@ -44,6 +48,10 @@ std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
         case PowerId::MODE_SHIFT: return makePower_MODE_SHIFT(amount);
         case PowerId::SHARP_HIDE: return makePower_SHARP_HIDE(amount);
         case PowerId::DEMON_FORM: return makePower_DEMON_FORM(amount);
+        case PowerId::LOSE_AGILITY: return makePower_LOSE_AGILITY(amount);
+        case PowerId::THORNS: return makePower_THORNS(amount);
+        case PowerId::PLATED_ARMOR: return makePower_PLATED_ARMOR(amount);
+        case PowerId::REGEN: return makePower_REGEN(amount);
         default: return nullptr;
     }
 }

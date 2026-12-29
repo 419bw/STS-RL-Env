@@ -1,0 +1,9 @@
+{
+  "num_id": 9,
+  "id": "SWIFT_POTION",
+  "name": "swift_potion",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "draw": 3 }
+}

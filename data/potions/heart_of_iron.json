@@ -1,0 +1,9 @@
+{
+  "num_id": 14,
+  "id": "HEART_OF_IRON",
+  "name": "heart_of_iron",
+  "rarity": "RARE",
+  "pool": "RED",
+  "target": "SELF",
+  "params": { "metallicize": 6 }
+}

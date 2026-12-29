@@ -1,0 +1,9 @@
+{
+  "num_id": 11,
+  "id": "FRUIT_JUICE",
+  "name": "fruit_juice",
+  "rarity": "RARE",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "max_hp": 5 }
+}

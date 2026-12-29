@@ -1,0 +1,9 @@
+{
+  "num_id": 10,
+  "id": "BLOOD_POTION",
+  "name": "blood_potion",
+  "rarity": "COMMON",
+  "pool": "RED",
+  "target": "SELF",
+  "params": { "heal_percent": 20 }
+}

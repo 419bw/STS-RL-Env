@@ -5,6 +5,23 @@ std::shared_ptr<AbstractPotion> makePotion_STRENGTH_POTION();
 std::shared_ptr<AbstractPotion> makePotion_BLOCK_POTION();
 std::shared_ptr<AbstractPotion> makePotion_DEXTERITY_POTION();
 std::shared_ptr<AbstractPotion> makePotion_FIRE_POTION();
+std::shared_ptr<AbstractPotion> makePotion_FEAR_POTION();
+std::shared_ptr<AbstractPotion> makePotion_WEAKEN_POTION();
+std::shared_ptr<AbstractPotion> makePotion_EXPLOSIVE_POTION();
+std::shared_ptr<AbstractPotion> makePotion_ENERGY_POTION();
+std::shared_ptr<AbstractPotion> makePotion_SWIFT_POTION();
+std::shared_ptr<AbstractPotion> makePotion_BLOOD_POTION();
+std::shared_ptr<AbstractPotion> makePotion_FRUIT_JUICE();
+std::shared_ptr<AbstractPotion> makePotion_ANCIENT_POTION();
+std::shared_ptr<AbstractPotion> makePotion_CULTIST_POTION();
+std::shared_ptr<AbstractPotion> makePotion_HEART_OF_IRON();
+std::shared_ptr<AbstractPotion> makePotion_STEROID_POTION();
+std::shared_ptr<AbstractPotion> makePotion_BLESSING_OF_THE_FORGE();
+std::shared_ptr<AbstractPotion> makePotion_DISTILLED_CHAOS_POTION();
+std::shared_ptr<AbstractPotion> makePotion_SPEED_POTION();
+std::shared_ptr<AbstractPotion> makePotion_LIQUID_BRONZE();
+std::shared_ptr<AbstractPotion> makePotion_ESSENCE_OF_STEEL();
+std::shared_ptr<AbstractPotion> makePotion_REGEN_POTION();
 
 std::shared_ptr<AbstractPotion> createPotion(PotionId id) {
     switch (id) {
@@ -12,6 +29,23 @@ std::shared_ptr<AbstractPotion> createPotion(PotionId id) {
         case PotionId::BLOCK_POTION: return makePotion_BLOCK_POTION();
         case PotionId::DEXTERITY_POTION: return makePotion_DEXTERITY_POTION();
         case PotionId::FIRE_POTION: return makePotion_FIRE_POTION();
+        case PotionId::FEAR_POTION: return makePotion_FEAR_POTION();
+        case PotionId::WEAKEN_POTION: return makePotion_WEAKEN_POTION();
+        case PotionId::EXPLOSIVE_POTION: return makePotion_EXPLOSIVE_POTION();
+        case PotionId::ENERGY_POTION: return makePotion_ENERGY_POTION();
+        case PotionId::SWIFT_POTION: return makePotion_SWIFT_POTION();
+        case PotionId::BLOOD_POTION: return makePotion_BLOOD_POTION();
+        case PotionId::FRUIT_JUICE: return makePotion_FRUIT_JUICE();
+        case PotionId::ANCIENT_POTION: return makePotion_ANCIENT_POTION();
+        case PotionId::CULTIST_POTION: return makePotion_CULTIST_POTION();
+        case PotionId::HEART_OF_IRON: return makePotion_HEART_OF_IRON();
+        case PotionId::STEROID_POTION: return makePotion_STEROID_POTION();
+        case PotionId::BLESSING_OF_THE_FORGE: return makePotion_BLESSING_OF_THE_FORGE();
+        case PotionId::DISTILLED_CHAOS_POTION: return makePotion_DISTILLED_CHAOS_POTION();
+        case PotionId::SPEED_POTION: return makePotion_SPEED_POTION();
+        case PotionId::LIQUID_BRONZE: return makePotion_LIQUID_BRONZE();
+        case PotionId::ESSENCE_OF_STEEL: return makePotion_ESSENCE_OF_STEEL();
+        case PotionId::REGEN_POTION: return makePotion_REGEN_POTION();
         default: return nullptr;
     }
 }

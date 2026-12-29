@@ -210,6 +210,7 @@ void PlayerActions::endTurn(GameEngine& engine, CombatFlow& flow) {
 }
 
 bool PlayerActions::usePotion(GameEngine& engine, CombatFlow& flow, std::shared_ptr<AbstractPotion> potion, std::shared_ptr<Character> target) {
+    // 目前仅支持局内饮用；未来支持 BloodPotion / FruitJuice 等局外使用时需在 RunActions 增加对应入口
     if (!engine.combatState) return false;
 
     auto& state = *engine.combatState;

@@ -1,0 +1,9 @@
+{
+  "num_id": 20,
+  "id": "ESSENCE_OF_STEEL",
+  "name": "essence_of_steel",
+  "rarity": "UNCOMMON",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "plated_armor": 4 }
+}

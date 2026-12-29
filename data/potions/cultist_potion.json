@@ -1,0 +1,9 @@
+{
+  "num_id": 13,
+  "id": "CULTIST_POTION",
+  "name": "cultist_potion",
+  "rarity": "RARE",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "ritual": 1 }
+}

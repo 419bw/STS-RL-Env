@@ -1,0 +1,9 @@
+{
+  "num_id": 19,
+  "id": "LIQUID_BRONZE",
+  "name": "liquid_bronze",
+  "rarity": "UNCOMMON",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "thorns": 3 }
+}

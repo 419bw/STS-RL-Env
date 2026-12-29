@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0xCA0B7692E0A3FA75",
+  "schema_hash": "0xF56C471D912833B9",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -67,7 +67,11 @@
     "METALLICIZE": 17,
     "MODE_SHIFT": 18,
     "SHARP_HIDE": 19,
-    "DEMON_FORM": 20
+    "DEMON_FORM": 20,
+    "LOSE_AGILITY": 21,
+    "THORNS": 22,
+    "PLATED_ARMOR": 23,
+    "REGEN": 24
   },
   "relics": {
     "CUSTOM_VAJRA": 1,
@@ -83,7 +87,24 @@
     "STRENGTH_POTION": 1,
     "BLOCK_POTION": 2,
     "DEXTERITY_POTION": 3,
-    "FIRE_POTION": 4
+    "FIRE_POTION": 4,
+    "FEAR_POTION": 5,
+    "WEAKEN_POTION": 6,
+    "EXPLOSIVE_POTION": 7,
+    "ENERGY_POTION": 8,
+    "SWIFT_POTION": 9,
+    "BLOOD_POTION": 10,
+    "FRUIT_JUICE": 11,
+    "ANCIENT_POTION": 12,
+    "CULTIST_POTION": 13,
+    "HEART_OF_IRON": 14,
+    "STEROID_POTION": 15,
+    "BLESSING_OF_THE_FORGE": 16,
+    "DISTILLED_CHAOS_POTION": 17,
+    "SPEED_POTION": 18,
+    "LIQUID_BRONZE": 19,
+    "ESSENCE_OF_STEEL": 20,
+    "REGEN_POTION": 21
   },
   "monsters": {
     "JAW_WORM": 1,

@@ -4,6 +4,7 @@
 #include "src/system/DeckSystem.h"
 
 bool UpgradeCardAction::update(GameEngine&) {
+    // 未来接入 SearingBlow 等可重复升级牌时改为 targetCard->canUpgrade() 判定
     if (targetCard && !targetCard->upgraded) {
         targetCard->upgrade();
     }

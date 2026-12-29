@@ -12,7 +12,24 @@ enum class PotionId : uint16_t {
     BLOCK_POTION = 2,
     DEXTERITY_POTION = 3,
     FIRE_POTION = 4,
-    COUNT = 5,
+    FEAR_POTION = 5,
+    WEAKEN_POTION = 6,
+    EXPLOSIVE_POTION = 7,
+    ENERGY_POTION = 8,
+    SWIFT_POTION = 9,
+    BLOOD_POTION = 10,
+    FRUIT_JUICE = 11,
+    ANCIENT_POTION = 12,
+    CULTIST_POTION = 13,
+    HEART_OF_IRON = 14,
+    STEROID_POTION = 15,
+    BLESSING_OF_THE_FORGE = 16,
+    DISTILLED_CHAOS_POTION = 17,
+    SPEED_POTION = 18,
+    LIQUID_BRONZE = 19,
+    ESSENCE_OF_STEEL = 20,
+    REGEN_POTION = 21,
+    COUNT = 22,
 };
 
 struct PotionDef {
@@ -24,13 +41,30 @@ struct PotionDef {
     PotionTarget target = PotionTarget::SELF;
 };
 
-inline constexpr size_t kMaxPotionNumId = 4;
+inline constexpr size_t kMaxPotionNumId = 21;
 inline constexpr PotionDef kPotionDefs[kMaxPotionNumId + 1] = {
     {false, PotionId::NONE, "", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
     {true, PotionId::STRENGTH_POTION, "strength_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
     {true, PotionId::BLOCK_POTION, "block_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
     {true, PotionId::DEXTERITY_POTION, "dexterity_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
     {true, PotionId::FIRE_POTION, "fire_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::ENEMY},
+    {true, PotionId::FEAR_POTION, "fear_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::ENEMY},
+    {true, PotionId::WEAKEN_POTION, "weaken_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::ENEMY},
+    {true, PotionId::EXPLOSIVE_POTION, "explosive_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::ALL_ENEMY},
+    {true, PotionId::ENERGY_POTION, "energy_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::SWIFT_POTION, "swift_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::BLOOD_POTION, "blood_potion", PotionRarity::COMMON, ContentPool::RED, PotionTarget::SELF},
+    {true, PotionId::FRUIT_JUICE, "fruit_juice", PotionRarity::RARE, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::ANCIENT_POTION, "ancient_potion", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::CULTIST_POTION, "cultist_potion", PotionRarity::RARE, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::HEART_OF_IRON, "heart_of_iron", PotionRarity::RARE, ContentPool::RED, PotionTarget::SELF},
+    {true, PotionId::STEROID_POTION, "steroid_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::BLESSING_OF_THE_FORGE, "blessing_of_the_forge", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::DISTILLED_CHAOS_POTION, "distilled_chaos_potion", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::NONE},
+    {true, PotionId::SPEED_POTION, "speed_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::LIQUID_BRONZE, "liquid_bronze", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::ESSENCE_OF_STEEL, "essence_of_steel", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::REGEN_POTION, "regen_potion", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::SELF},
 };
 
 inline const PotionDef& getPotionDef(PotionId id) {
@@ -58,3 +92,83 @@ struct FirePotionParams {
     int damage = 20;
 };
 inline constexpr FirePotionParams kFirePotionParams{};
+
+struct FearPotionParams {
+    int vulnerable = 3;
+};
+inline constexpr FearPotionParams kFearPotionParams{};
+
+struct WeakenPotionParams {
+    int weak = 3;
+};
+inline constexpr WeakenPotionParams kWeakenPotionParams{};
+
+struct ExplosivePotionParams {
+    int damage = 10;
+};
+inline constexpr ExplosivePotionParams kExplosivePotionParams{};
+
+struct EnergyPotionParams {
+    int energy = 2;
+};
+inline constexpr EnergyPotionParams kEnergyPotionParams{};
+
+struct SwiftPotionParams {
+    int draw = 3;
+};
+inline constexpr SwiftPotionParams kSwiftPotionParams{};
+
+struct BloodPotionParams {
+    int healPercent = 20;
+};
+inline constexpr BloodPotionParams kBloodPotionParams{};
+
+struct FruitJuiceParams {
+    int maxHp = 5;
+};
+inline constexpr FruitJuiceParams kFruitJuiceParams{};
+
+struct AncientPotionParams {
+    int artifact = 1;
+};
+inline constexpr AncientPotionParams kAncientPotionParams{};
+
+struct CultistPotionParams {
+    int ritual = 1;
+};
+inline constexpr CultistPotionParams kCultistPotionParams{};
+
+struct HeartOfIronParams {
+    int metallicize = 6;
+};
+inline constexpr HeartOfIronParams kHeartOfIronParams{};
+
+struct SteroidPotionParams {
+    int strength = 5;
+};
+inline constexpr SteroidPotionParams kSteroidPotionParams{};
+
+struct DistilledChaosPotionParams {
+    int cards = 3;
+};
+inline constexpr DistilledChaosPotionParams kDistilledChaosPotionParams{};
+
+struct SpeedPotionParams {
+    int agility = 5;
+};
+inline constexpr SpeedPotionParams kSpeedPotionParams{};
+
+struct LiquidBronzeParams {
+    int thorns = 3;
+};
+inline constexpr LiquidBronzeParams kLiquidBronzeParams{};
+
+struct EssenceOfSteelParams {
+    int platedArmor = 4;
+};
+inline constexpr EssenceOfSteelParams kEssenceOfSteelParams{};
+
+struct RegenPotionParams {
+    int regen = 5;
+};
+inline constexpr RegenPotionParams kRegenPotionParams{};

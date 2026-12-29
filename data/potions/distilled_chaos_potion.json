@@ -1,0 +1,9 @@
+{
+  "num_id": 17,
+  "id": "DISTILLED_CHAOS_POTION",
+  "name": "distilled_chaos_potion",
+  "rarity": "UNCOMMON",
+  "pool": "SHARED",
+  "target": "NONE",
+  "params": { "cards": 3 }
+}
