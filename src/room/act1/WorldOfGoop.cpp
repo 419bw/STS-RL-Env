@@ -30,8 +30,7 @@ public:
                 return {RunPhase::RUN_OVER, std::nullopt, std::nullopt};
             }
         } else {
-            // 目前无扣金拦截需求；后续若需统一扣金钩子再收口至 RunActions::spendGold
-            run.gold = std::max(0, run.gold - run.eventCtx->auxValue);
+            RunActions::loseGold(engine, run.eventCtx->auxValue);
         }
         return EventSystem::finishEvent(run);
     }

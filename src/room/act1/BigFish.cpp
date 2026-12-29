@@ -20,13 +20,13 @@ public:
         auto& run = *engine.runState;
         const auto& p = kBigFishParams;
         if (optionIndex == 0) {
-            run.player->heal(run.player->max_hp / p.healDivisor);
+            RunActions::healOutOfCombat(engine, run.player->max_hp / p.healDivisor);
         } else if (optionIndex == 1) {
-            run.player->max_hp += p.maxHpGain;
-            run.player->current_hp += p.maxHpGain;
+            RunActions::increaseMaxHp(engine, p.maxHpGain);
         } else {
-            EventSystem::grantRandomUnownedRelic(engine, RelicRarity::COMMON);
+            // 对齐原版：先获得诅咒 Regret 再给遗物，因此箱子开出御守不会抵消本次诅咒
             RunActions::addCardToMasterDeck(engine, createCard(CardId::REGRET));
+            EventSystem::grantRandomUnownedRelic(engine, RelicRarity::COMMON);
         }
         return EventSystem::finishEvent(run);
     }

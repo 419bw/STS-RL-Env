@@ -33,6 +33,6 @@ EventOutcome finishEvent(RunState& run);
 EventOutcome startDeckSelect(GameEngine& engine, DeckSelectPurpose purpose);
 bool grantRandomUnownedRelic(GameEngine& engine, RelicRarity preferred);
 bool hasAttackWithMinDamage(const RunState& run, int minDmg);
-void upgradeRandomCards(RunState& run, int count);
+void upgradeRandomCards(GameEngine& engine, int count);
 
 }  // namespace EventSystem

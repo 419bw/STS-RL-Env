@@ -30,7 +30,7 @@ public:
             return {RunPhase::COMBAT, EncounterId::THE_MUSHROOM_LAIR, bonus};
         }
         int healAmount = static_cast<int>(run.player->max_hp * p.healPct);
-        run.player->heal(healAmount);
+        RunActions::healOutOfCombat(engine, healAmount);
         RunActions::addCardToMasterDeck(engine, createCard(CardId::PARASITE));
         return EventSystem::finishEvent(run);
     }

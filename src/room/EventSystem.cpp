@@ -142,12 +142,7 @@ bool grantRandomUnownedRelic(GameEngine& engine, RelicRarity preferred) {
     auto& run = *engine.runState;
     RelicId rid = RewardSystem::pickUnownedRelic(run, preferred, {}, run.rng.relicRng);
     if (rid == RelicId::NONE) return false;
-    auto relic = createRelic(rid);
-    if (relic) {
-        run.player->addRelic(relic, engine);
-        return true;
-    }
-    return false;
+    return RunActions::grantRelic(engine, createRelic(rid));
 }
 
 bool hasAttackWithMinDamage(const RunState& run, int minDmg) {
@@ -159,12 +154,13 @@ bool hasAttackWithMinDamage(const RunState& run, int minDmg) {
     return false;
 }
 
-void upgradeRandomCards(RunState& run, int count) {
+void upgradeRandomCards(GameEngine& engine, int count) {
+    auto& run = *engine.runState;
     auto candidates = RunActions::getUpgradeableDeckIndices(run);
     std::shuffle(candidates.begin(), candidates.end(), run.rng.miscRng);
     int n = std::min(count, static_cast<int>(candidates.size()));
     for (int i = 0; i < n; ++i) {
-        run.masterDeck[candidates[static_cast<size_t>(i)]]->upgrade();
+        RunActions::upgradeCardInMasterDeck(engine, candidates[static_cast<size_t>(i)]);
     }
 }
 

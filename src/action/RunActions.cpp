@@ -17,25 +17,83 @@ bool isCardUpgradeable(const std::shared_ptr<AbstractCard>& card) {
 }  // namespace
 
 void RunActions::gainGold(GameEngine& engine, int amount) {
-    if (!engine.runState || amount <= 0) return;
+    if (amount <= 0) return;
     // 当前仅单标量修饰；若后续需区分直接给金/奖励金币（黄金神像原版仅加成 RewardItem）或接入血腥神像/灵体外质，可升为 GoldGainQuery（含来源与取消位）+ 事后事件
+    auto& run = *engine.runState;
     int finalAmount = amount;
-    if (engine.runState->player) {
-        engine.runState->player->forEachRelic([&finalAmount](const auto& relic) {
-            finalAmount = relic->modifyGoldGain(finalAmount);
-        });
-    }
-    engine.runState->gold += std::max(0, finalAmount);
+    run.player->forEachRelic([&finalAmount](const auto& relic) {
+        finalAmount = relic->modifyGoldGain(finalAmount);
+    });
+    run.gold += std::max(0, finalAmount);
+}
+
+bool RunActions::spendGold(GameEngine& engine, int amount) {
+    if (amount < 0) return false;
+    if (amount == 0) return true;
+    auto& run = *engine.runState;
+    if (run.gold < amount) return false;
+    run.gold -= amount;
+    // 未来接入 Maw Bank 等“商店消费触发”遗物时，在此发布事件
+    return true;
+}
+
+int RunActions::loseGold(GameEngine& engine, int amount) {
+    if (amount <= 0) return 0;
+    auto& run = *engine.runState;
+    int actual = std::min(run.gold, amount);
+    run.gold -= actual;
+    // 与 spendGold 分离：事件失金/付费不触发商店消费类遗物（如 Maw Bank）
+    return actual;
 }
 
 void RunActions::addCardToMasterDeck(GameEngine& engine, std::shared_ptr<AbstractCard> card) {
-    if (!engine.runState || !card) return;
+    if (!card) return;
     // 未来接入三蛋/陶瓷小鱼/御守/黑石护符时，在此统一拦截与广播 ON_CARD_OBTAINED
     engine.runState->masterDeck.push_back(std::move(card));
 }
 
+void RunActions::removeCardFromMasterDeck(GameEngine& engine, size_t deckIndex) {
+    auto& deck = engine.runState->masterDeck;
+    if (deckIndex >= deck.size()) return;
+    auto card = std::move(deck[deckIndex]);
+    deck.erase(deck.begin() + static_cast<std::ptrdiff_t>(deckIndex));
+    if (card) {
+        card->onRemoveFromMasterDeck(engine);
+    }
+}
+
+bool RunActions::upgradeCardInMasterDeck(GameEngine& engine, size_t deckIndex) {
+    auto& deck = engine.runState->masterDeck;
+    if (deckIndex >= deck.size() || !isCardUpgradeable(deck[deckIndex])) {
+        return false;
+    }
+    deck[deckIndex]->upgrade();
+    return true;
+}
+
+int RunActions::getMaxPotionSlots(const RunState& runState) {
+    int asc = std::max(0, std::min(20, runState.ascensionLevel));
+    // 未来接入 Potion Belt 时，在此累加槽位加成
+    return kAscensionTable[asc].maxPotionSlots;
+}
+
+bool RunActions::obtainPotion(GameEngine& engine, std::shared_ptr<AbstractPotion> potion) {
+    if (!potion) return false;
+    auto& run = *engine.runState;
+    // 未来接入 Sozu 时，在此拦截并返回 false
+    size_t maxSlots = static_cast<size_t>(getMaxPotionSlots(run));
+    if (run.potions.size() >= maxSlots) return false;
+    run.potions.push_back(std::move(potion));
+    return true;
+}
+
+int RunActions::healOutOfCombat(GameEngine& engine, int amount) {
+    if (amount <= 0) return 0;
+    return engine.runState->player->heal(amount);
+}
+
 int RunActions::loseHpOutOfCombat(GameEngine& engine, int amount) {
-    if (!engine.runState || !engine.runState->player || amount <= 0) return 0;
+    if (amount <= 0) return 0;
     auto& run = *engine.runState;
     int actual = run.player->loseHp(amount);
     if (run.player->current_hp <= 0) {
@@ -44,6 +102,22 @@ int RunActions::loseHpOutOfCombat(GameEngine& engine, int amount) {
         run.isVictory = false;
     }
     return actual;
+}
+
+void RunActions::increaseMaxHp(GameEngine& engine, int amount) {
+    if (amount <= 0) return;
+    engine.runState->player->increaseMaxHp(amount);
+}
+
+void RunActions::decreaseMaxHp(GameEngine& engine, int amount) {
+    if (amount <= 0) return;
+    engine.runState->player->decreaseMaxHp(amount);
+}
+
+bool RunActions::grantRelic(GameEngine& engine, std::shared_ptr<AbstractRelic> relic) {
+    if (!relic) return false;
+    engine.runState->player->addRelic(relic, engine);
+    return true;
 }
 
 bool RunActions::claimGold(GameEngine& engine) {
@@ -65,10 +139,7 @@ bool RunActions::claimRelic(GameEngine& engine) {
     auto& ctx = *engine.runState->rewardCtx;
     if (ctx.relicClaimed || ctx.relic == RelicId::NONE) return false;
     ctx.relicClaimed = true;
-    auto relic = createRelic(ctx.relic);
-    if (relic) {
-        engine.runState->player->addRelic(relic, engine);
-    }
+    grantRelic(engine, createRelic(ctx.relic));
     return true;
 }
 
@@ -140,29 +211,23 @@ bool RunActions::buyShopCard(GameEngine& engine, size_t index) {
     auto& shop = *run.shopCtx;
     if (index >= shop.cards.size()) return false;
     auto& slot = shop.cards[index];
-    if (slot.purchased || !slot.card || run.gold < slot.price) return false;
-    run.gold -= slot.price;
+    if (slot.purchased || !slot.card || !spendGold(engine, slot.price)) return false;
     slot.purchased = true;
     addCardToMasterDeck(engine, std::move(slot.card));
     return true;
 }
 
 bool RunActions::buyShopRelic(GameEngine& engine, size_t index) {
-    if (!engine.runState || engine.runState->phase != RunPhase::SHOP ||
-        !engine.runState->shopCtx || !engine.runState->player) {
+    if (!engine.runState || engine.runState->phase != RunPhase::SHOP || !engine.runState->shopCtx) {
         return false;
     }
     auto& run = *engine.runState;
     auto& shop = *run.shopCtx;
     if (index >= shop.relics.size()) return false;
     auto& slot = shop.relics[index];
-    if (slot.purchased || slot.relic == RelicId::NONE || run.gold < slot.price) return false;
-    run.gold -= slot.price;
+    if (slot.purchased || slot.relic == RelicId::NONE || !spendGold(engine, slot.price)) return false;
     slot.purchased = true;
-    auto relic = createRelic(slot.relic);
-    if (relic) {
-        run.player->addRelic(relic, engine);
-    }
+    grantRelic(engine, createRelic(slot.relic));
     return true;
 }
 
@@ -173,14 +238,12 @@ bool RunActions::buyShopPotion(GameEngine& engine, size_t index) {
     auto& run = *engine.runState;
     auto& shop = *run.shopCtx;
     if (index >= shop.potions.size()) return false;
-    int asc = std::max(0, std::min(20, run.ascensionLevel));
-    size_t maxSlots = static_cast<size_t>(kAscensionTable[asc].maxPotionSlots);
-    if (run.potions.size() >= maxSlots) return false;
     auto& slot = shop.potions[index];
     if (slot.purchased || slot.potion == PotionId::NONE || run.gold < slot.price) return false;
-    run.gold -= slot.price;
+    // 先校验药水槽位与获取拦截（如 Sozu），成功后再扣款标记售出
+    if (!obtainPotion(engine, createPotion(slot.potion))) return false;
+    spendGold(engine, slot.price);
     slot.purchased = true;
-    run.potions.push_back(createPotion(slot.potion));
     return true;
 }
 
@@ -190,10 +253,9 @@ bool RunActions::buyShopCardRemoval(GameEngine& engine) {
     }
     auto& run = *engine.runState;
     auto& shop = *run.shopCtx;
-    if (!shop.cardRemovalAvailable || run.gold < shop.cardRemovalPrice || run.masterDeck.empty()) {
+    if (!shop.cardRemovalAvailable || run.masterDeck.empty() || !spendGold(engine, shop.cardRemovalPrice)) {
         return false;
     }
-    run.gold -= shop.cardRemovalPrice;
     shop.cardRemovalAvailable = false;
     run.cardRemovalCost += kEconomyConfig.cardRemovalStep;
     return openDeckSelect(engine, DeckSelectPurpose::REMOVE, RunPhase::SHOP, 1, 1);
@@ -225,7 +287,7 @@ bool RunActions::restHeal(GameEngine& engine) {
     auto& run = *engine.runState;
     int healAmount = static_cast<int>(std::floor(run.player->max_hp * kEconomyConfig.restHealFraction));
     // 未来接入帝王枕头（+15）时，先经 RestHealQuery 修饰 healAmount，再走 player->heal（已含 HealAmountQuery）
-    run.player->heal(healAmount);
+    healOutOfCombat(engine, healAmount);
     // 未来接入捕梦网/古茶具时，在此发布 ON_REST（只填 rewardCtx 或 counter，不改 phase）
     run.phase = run.rewardCtx.has_value() ? RunPhase::REWARD : RunPhase::MAP;
     return true;
@@ -235,12 +297,10 @@ bool RunActions::restUpgradeCard(GameEngine& engine, size_t deckIndex) {
     if (!engine.runState || engine.runState->phase != RunPhase::REST) {
         return false;
     }
-    auto& run = *engine.runState;
-    if (deckIndex >= run.masterDeck.size() || !isCardUpgradeable(run.masterDeck[deckIndex])) {
+    if (!upgradeCardInMasterDeck(engine, deckIndex)) {
         return false;
     }
-    run.masterDeck[deckIndex]->upgrade();
-    run.phase = RunPhase::MAP;
+    engine.runState->phase = RunPhase::MAP;
     return true;
 }
 
@@ -308,20 +368,18 @@ bool RunActions::completeDeckSelect(GameEngine& engine, const std::vector<int>& 
     // 倒序处理以免删除元素时导致前序索引偏移
     std::sort(deckIndices.rbegin(), deckIndices.rend());
     for (size_t idx : deckIndices) {
-        auto& card = run.masterDeck[idx];
         switch (ctx.purpose) {
             case DeckSelectPurpose::UPGRADE:
-                card->upgrade();
+                upgradeCardInMasterDeck(engine, idx);
                 break;
             case DeckSelectPurpose::REMOVE:
-                card->onRemoveFromMasterDeck(engine);
-                run.masterDeck.erase(run.masterDeck.begin() + static_cast<std::ptrdiff_t>(idx));
+                removeCardFromMasterDeck(engine, idx);
                 break;
             case DeckSelectPurpose::TRANSFORM: {
-                card->onRemoveFromMasterDeck(engine);
-                auto replacement = RewardSystem::pickTransformCard(run, *card);
+                auto replacement = RewardSystem::pickTransformCard(run, *run.masterDeck[idx]);
                 if (replacement) {
-                    card = std::move(replacement);
+                    removeCardFromMasterDeck(engine, idx);
+                    addCardToMasterDeck(engine, std::move(replacement));
                 }
                 break;
             }

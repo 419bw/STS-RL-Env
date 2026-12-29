@@ -1,4 +1,5 @@
 #include "src/room/AbstractEvent.h"
+#include "src/action/RunActions.h"
 #include "src/engine/GameEngine.h"
 #include "src/room/EventSystem.h"
 
@@ -19,14 +20,13 @@ public:
     EventOutcome chooseOption(GameEngine& engine, int optionIndex) override {
         auto& run = *engine.runState;
         const auto& p = kTheClericParams;
-        // 目前无扣金拦截需求；后续若需统一扣金钩子再收口至 RunActions::spendGold
         if (optionIndex == 0) {
-            run.gold -= p.healCost;
-            run.player->heal(run.player->max_hp / p.healDivisor);
+            RunActions::loseGold(engine, p.healCost);
+            RunActions::healOutOfCombat(engine, run.player->max_hp / p.healDivisor);
             return EventSystem::finishEvent(run);
         }
         if (optionIndex == 1) {
-            run.gold -= EventSystem::isUnfavorableEvents(run) ? p.purifyCostAsc15 : p.purifyCostAsc0;
+            RunActions::loseGold(engine, EventSystem::isUnfavorableEvents(run) ? p.purifyCostAsc15 : p.purifyCostAsc0);
             return EventSystem::startDeckSelect(engine, DeckSelectPurpose::REMOVE);
         }
         return EventSystem::finishEvent(run);

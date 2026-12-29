@@ -28,7 +28,7 @@ public:
                 EventSystem::grantRandomUnownedRelic(engine, RelicRarity::COMMON);
                 return EventSystem::finishEvent(run);
             case 2:
-                run.player->heal(run.player->max_hp);
+                RunActions::healOutOfCombat(engine, run.player->max_hp);
                 return EventSystem::finishEvent(run);
             case 3:
                 RunActions::addCardToMasterDeck(engine, createCard(CardId::DECAY));

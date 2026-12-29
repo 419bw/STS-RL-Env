@@ -118,6 +118,9 @@ public:
     // 统一回血入口（走 HealAmountQuery）
     int heal(int amount);
 
+    // 增加最大生命并同步回复（走 heal 管线，对齐原版 increaseMaxHp）
+    void increaseMaxHp(int amount);
+
     // 减少最大生命（最低钳制为 1，对齐原版 decreaseMaxHealth）
     void decreaseMaxHp(int amount);
     

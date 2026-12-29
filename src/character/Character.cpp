@@ -195,6 +195,13 @@ int Character::heal(int amount) {
     return current_hp - prev;
 }
 
+void Character::increaseMaxHp(int amount) {
+    if (amount <= 0) return;
+    max_hp += amount;
+    // 对齐原版：加最大生命后通过 heal() 同步涨血，以便 Mark of the Bloom / 魔法花等拦截
+    heal(amount);
+}
+
 void Character::decreaseMaxHp(int amount) {
     if (amount <= 0) return;
     max_hp = std::max(1, max_hp - amount);

@@ -24,7 +24,7 @@ public:
             if (!EventSystem::loseHpAndSurvived(engine, run.eventCtx->auxValue)) {
                 return {RunPhase::RUN_OVER, std::nullopt, std::nullopt};
             }
-            EventSystem::upgradeRandomCards(run, kShiningLightParams.upgradeCount);
+            EventSystem::upgradeRandomCards(engine, kShiningLightParams.upgradeCount);
         }
         return EventSystem::finishEvent(run);
     }

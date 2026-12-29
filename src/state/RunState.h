@@ -202,7 +202,7 @@ public:
     RandomManager rng;
 
     // ==========================================
-    // 药水（战斗中消耗后全局消失）
+    // 药水（紧凑列表：战斗中消耗后直接 erase 移除，获取统一走 RunActions::obtainPotion）
     // ==========================================
     std::vector<std::shared_ptr<AbstractPotion>> potions;
 

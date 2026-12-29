@@ -1,4 +1,5 @@
 #include "src/card/AbstractCard.h"
+#include "src/action/RunActions.h"
 #include "src/engine/GameEngine.h"
 
 class ParasiteCard final : public CloneableCard<ParasiteCard> {
@@ -8,9 +9,7 @@ public:
     void upgrade() override {}
 
     void onRemoveFromMasterDeck(GameEngine& engine) override {
-        if (engine.runState && engine.runState->player) {
-            engine.runState->player->decreaseMaxHp(stats().magic);
-        }
+        RunActions::decreaseMaxHp(engine, stats().magic);
     }
 };
 

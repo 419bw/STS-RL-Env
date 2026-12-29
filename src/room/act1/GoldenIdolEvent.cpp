@@ -31,10 +31,7 @@ public:
                 return EventSystem::finishEvent(run);
             }
             if (!run.player->hasRelic(getRelicDef(RelicId::GOLDEN_IDOL).name)) {
-                auto relic = createRelic(RelicId::GOLDEN_IDOL);
-                if (relic) {
-                    run.player->addRelic(relic, engine);
-                }
+                RunActions::grantRelic(engine, createRelic(RelicId::GOLDEN_IDOL));
             }
             ctx.stage = 1;
             ctx.options = {
@@ -52,7 +49,7 @@ public:
                 return {RunPhase::RUN_OVER, std::nullopt, std::nullopt};
             }
         } else {
-            run.player->decreaseMaxHp(ctx.auxValue2);
+            RunActions::decreaseMaxHp(engine, ctx.auxValue2);
         }
         return EventSystem::finishEvent(run);
     }

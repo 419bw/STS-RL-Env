@@ -6,19 +6,32 @@
 #include "src/state/RunState.h"
 
 class AbstractCard;
+class AbstractPotion;
+class AbstractRelic;
 class GameEngine;
 
 // ==========================================
 // RunActions - 局外外部动作入口（对称 PlayerActions）
 //
 // 所有局外操作均同步写回 RunState，不走战斗内 ActionManager 队列。
+// 除 RunFlow::startNewRun 初始化外，局外业务代码一律通过此类修改 RunState/player 状态。
 // ==========================================
 class RunActions {
 public:
     // --- 统一局外状态写入口（供奖励/篝火/商店/事件共用，便于遗物单点拦截） ---
     static void gainGold(GameEngine& engine, int amount);
+    static bool spendGold(GameEngine& engine, int amount);  // 商店消费（余额不足不扣款；未来 Maw Bank 仅拦截此入口）
+    static int loseGold(GameEngine& engine, int amount);    // 事件丢钱/付费（不触发商店消费语义）
     static void addCardToMasterDeck(GameEngine& engine, std::shared_ptr<AbstractCard> card);
+    static void removeCardFromMasterDeck(GameEngine& engine, size_t deckIndex);
+    static bool upgradeCardInMasterDeck(GameEngine& engine, size_t deckIndex);
+    static int getMaxPotionSlots(const RunState& runState);
+    static bool obtainPotion(GameEngine& engine, std::shared_ptr<AbstractPotion> potion);
+    static int healOutOfCombat(GameEngine& engine, int amount);
     static int loseHpOutOfCombat(GameEngine& engine, int amount);
+    static void increaseMaxHp(GameEngine& engine, int amount);
+    static void decreaseMaxHp(GameEngine& engine, int amount);
+    static bool grantRelic(GameEngine& engine, std::shared_ptr<AbstractRelic> relic);
 
     // --- REWARD 阶段操作 ---
     static bool claimGold(GameEngine& engine);
