@@ -4,6 +4,7 @@
 #include "src/core/RandomManager.h"
 #include "src/engine/GameEngine.h"
 #include "src/map/MapGenerator.h"
+#include "src/relic/Relics.h"
 #include "src/room/EventSystem.h"
 #include "src/rules/BasicRules.h"
 #include "src/state/RunState.h"
@@ -70,6 +71,9 @@ void RunFlow::startNewRun(GameEngine& engine,
     }
 
     BasicRules::registerRules(engine);
+    if (cdef.startingRelic != RelicId::NONE) {
+        RunActions::grantRelic(engine, createRelic(cdef.startingRelic));
+    }
 
     MapGeneratorParams mapParams;
     mapParams.ascensionLevel = run.ascensionLevel;

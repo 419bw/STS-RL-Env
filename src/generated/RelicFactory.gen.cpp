@@ -8,6 +8,7 @@ std::shared_ptr<AbstractRelic> makeRelic_TUNGSTEN_ROD();
 std::shared_ptr<AbstractRelic> makeRelic_RUNIC_DOME();
 std::shared_ptr<AbstractRelic> makeRelic_GOLDEN_IDOL();
 std::shared_ptr<AbstractRelic> makeRelic_ODD_MUSHROOM();
+std::shared_ptr<AbstractRelic> makeRelic_BURNING_BLOOD();
 
 std::shared_ptr<AbstractRelic> createRelic(RelicId id) {
     switch (id) {
@@ -18,6 +19,7 @@ std::shared_ptr<AbstractRelic> createRelic(RelicId id) {
         case RelicId::RUNIC_DOME: return makeRelic_RUNIC_DOME();
         case RelicId::GOLDEN_IDOL: return makeRelic_GOLDEN_IDOL();
         case RelicId::ODD_MUSHROOM: return makeRelic_ODD_MUSHROOM();
+        case RelicId::BURNING_BLOOD: return makeRelic_BURNING_BLOOD();
         default: return nullptr;
     }
 }

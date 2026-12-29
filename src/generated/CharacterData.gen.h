@@ -6,6 +6,7 @@
 #include <cstdint>
 #include "src/core/Types.h"
 #include "src/generated/CardData.gen.h"
+#include "src/generated/RelicData.gen.h"
 
 enum class CharacterId : uint16_t {
     UNKNOWN = 0,
@@ -24,14 +25,15 @@ struct CharacterDef {
     int cardsPerTurn = 5;
     const CardId* startingDeck = nullptr;
     size_t startingDeckSize = 0;
+    RelicId startingRelic = RelicId::NONE;
 };
 
 inline constexpr CardId kIroncladStartingDeck[] = {CardId::STRIKE, CardId::STRIKE, CardId::STRIKE, CardId::STRIKE, CardId::STRIKE, CardId::DEFEND, CardId::DEFEND, CardId::DEFEND, CardId::DEFEND, CardId::BASH};
 
 inline constexpr size_t kMaxCharacterNumId = 1;
 inline constexpr CharacterDef kCharacterDefs[kMaxCharacterNumId + 1] = {
-    {false, CharacterId::UNKNOWN, "", CardColor::RED, 0, 0, 3, 5, nullptr, 0},
-    {true, CharacterId::IRONCLAD, "Ironclad", CardColor::RED, 80, 99, 3, 5, kIroncladStartingDeck, 10},
+    {false, CharacterId::UNKNOWN, "", CardColor::RED, 0, 0, 3, 5, nullptr, 0, RelicId::NONE},
+    {true, CharacterId::IRONCLAD, "Ironclad", CardColor::RED, 80, 99, 3, 5, kIroncladStartingDeck, 10, RelicId::BURNING_BLOOD},
 };
 
 inline const CharacterDef& getCharacterDef(CharacterId id) {

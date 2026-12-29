@@ -1,0 +1,10 @@
+{
+  "num_id": 8,
+  "id": "BURNING_BLOOD",
+  "name": "燃烧之血",
+  "rarity": "STARTER",
+  "pool": "RED",
+  "params": {
+    "heal_amount": 6
+  }
+}

@@ -44,7 +44,7 @@ def generate_all(data_dir: Path) -> dict[str, str]:
     monsters = load_monsters(data_dir)
     encounters, act_pools = load_encounters(data_dir, {d["id"] for d in monsters})
     events = load_events(data_dir)
-    characters = load_characters(data_dir, {d["id"] for d in cards})
+    characters = load_characters(data_dir, {d["id"] for d in cards}, {d["id"] for d in relics})
     asc_expanded, econ = load_ascension_and_economy(data_dir)
 
     # Canonical schema hash binds .pt checkpoints to stable numeric IDs & vocabulary.

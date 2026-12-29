@@ -7,6 +7,7 @@
   "starting_gold": 99,
   "max_energy": 3,
   "cards_per_turn": 5,
+  "starting_relic": "BURNING_BLOOD",
   "starting_deck": [
     "STRIKE", "STRIKE", "STRIKE", "STRIKE", "STRIKE",
     "DEFEND", "DEFEND", "DEFEND", "DEFEND",

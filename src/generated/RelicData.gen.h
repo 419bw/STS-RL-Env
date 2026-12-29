@@ -15,7 +15,8 @@ enum class RelicId : uint16_t {
     RUNIC_DOME = 5,
     GOLDEN_IDOL = 6,
     ODD_MUSHROOM = 7,
-    COUNT = 8,
+    BURNING_BLOOD = 8,
+    COUNT = 9,
 };
 
 struct RelicDef {
@@ -26,7 +27,7 @@ struct RelicDef {
     ContentPool pool = ContentPool::SHARED;
 };
 
-inline constexpr size_t kMaxRelicNumId = 7;
+inline constexpr size_t kMaxRelicNumId = 8;
 inline constexpr RelicDef kRelicDefs[kMaxRelicNumId + 1] = {
     {false, RelicId::NONE, "", RelicRarity::COMMON, ContentPool::SHARED},
     {true, RelicId::CUSTOM_VAJRA, "魔改金刚杵", RelicRarity::COMMON, ContentPool::SHARED},
@@ -36,6 +37,7 @@ inline constexpr RelicDef kRelicDefs[kMaxRelicNumId + 1] = {
     {true, RelicId::RUNIC_DOME, "符文圆顶", RelicRarity::BOSS, ContentPool::SHARED},
     {true, RelicId::GOLDEN_IDOL, "黄金神像", RelicRarity::EVENT, ContentPool::SHARED},
     {true, RelicId::ODD_MUSHROOM, "奇怪的蘑菇", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::BURNING_BLOOD, "燃烧之血", RelicRarity::STARTER, ContentPool::RED},
 };
 
 inline const RelicDef& getRelicDef(RelicId id) {
@@ -69,3 +71,8 @@ struct OddMushroomParams {
     float vulnerableMultiplier = 1.25f;
 };
 inline constexpr OddMushroomParams kOddMushroomParams{};
+
+struct BurningBloodParams {
+    int healAmount = 6;
+};
+inline constexpr BurningBloodParams kBurningBloodParams{};

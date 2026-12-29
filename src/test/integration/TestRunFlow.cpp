@@ -211,6 +211,7 @@ TEST_CASE("RunFlow is deterministic, cleans prior state, and completes Act 1 cli
         GameEngine engine;
         RunFlow flow;
         flow.startNewRun(engine, 78, 0, CharacterId::IRONCLAD);
+        engine.runState->player->clearRelics(engine);
         engine.runState->player->current_hp = 50;
         auto node = flow.getReachableNodes(*engine.runState).front();
         REQUIRE(flow.enterNode(engine, node.x, node.y));

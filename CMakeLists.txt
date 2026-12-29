@@ -298,6 +298,7 @@ set(TEST_SOURCES
     src/test/unit/TestAct1EasyPool.cpp
     src/test/unit/TestAct1StrongEliteBoss.cpp
     src/test/unit/TestIroncladCommon.cpp
+    src/test/unit/TestRelics.cpp
     src/test/integration/TestCombatFlow.cpp
     src/test/integration/TestRunFlow.cpp
 )

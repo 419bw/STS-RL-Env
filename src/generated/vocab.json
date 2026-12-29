@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x5AA61636DEF5587D",
+  "schema_hash": "0xCA0B7692E0A3FA75",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -76,7 +76,8 @@
     "TUNGSTEN_ROD": 4,
     "RUNIC_DOME": 5,
     "GOLDEN_IDOL": 6,
-    "ODD_MUSHROOM": 7
+    "ODD_MUSHROOM": 7,
+    "BURNING_BLOOD": 8
   },
   "potions": {
     "STRENGTH_POTION": 1,

@@ -117,7 +117,7 @@ def load_cards(data_dir: Path) -> list[dict]:
     return cards
 
 
-def load_characters(data_dir: Path, card_ids: set[str]) -> list[dict]:
+def load_characters(data_dir: Path, card_ids: set[str], relic_ids: set[str]) -> list[dict]:
     characters = []
     for p in sorted((data_dir / "characters").glob("*.json")):
         d = load_json(p)
@@ -131,6 +131,9 @@ def load_characters(data_dir: Path, card_ids: set[str]) -> list[dict]:
         for cid in d["starting_deck"]:
             if cid not in card_ids:
                 fail(f"{p}: starting_deck references unknown card '{cid}'")
+        starting_relic = d.get("starting_relic")
+        if starting_relic is not None and starting_relic != "NONE" and starting_relic not in relic_ids:
+            fail(f"{p}: starting_relic references unknown relic '{starting_relic}'")
         characters.append(d)
     check_unique_num_ids(characters, "characters")
     return characters
@@ -439,6 +442,7 @@ def emit_character_header(chars: list[dict]) -> str:
         "#include <cstdint>",
         '#include "src/core/Types.h"',
         '#include "src/generated/CardData.gen.h"',
+        '#include "src/generated/RelicData.gen.h"',
         "",
         "enum class CharacterId : uint16_t {",
         "    UNKNOWN = 0,",
@@ -460,6 +464,7 @@ def emit_character_header(chars: list[dict]) -> str:
         "    int cardsPerTurn = 5;",
         "    const CardId* startingDeck = nullptr;",
         "    size_t startingDeckSize = 0;",
+        "    RelicId startingRelic = RelicId::NONE;",
         "};",
         "",
     ]
@@ -476,13 +481,14 @@ def emit_character_header(chars: list[dict]) -> str:
     for i in range(max_id + 1):
         c = by_num.get(i)
         if not c:
-            lines.append('    {false, CharacterId::UNKNOWN, "", CardColor::RED, 0, 0, 3, 5, nullptr, 0},')
+            lines.append('    {false, CharacterId::UNKNOWN, "", CardColor::RED, 0, 0, 3, 5, nullptr, 0, RelicId::NONE},')
         else:
             arr_name = f"k{pascal_from_upper(c['id'])}StartingDeck"
+            starting_relic = c.get("starting_relic") or "NONE"
             lines.append(
                 f"    {{true, CharacterId::{c['id']}, {c_str(c['name'])}, CardColor::{c['color']}, "
                 f"{int(c['starting_hp'])}, {int(c['starting_gold'])}, {int(c['max_energy'])}, "
-                f"{int(c['cards_per_turn'])}, {arr_name}, {len(c['starting_deck'])}}},"
+                f"{int(c['cards_per_turn'])}, {arr_name}, {len(c['starting_deck'])}, RelicId::{starting_relic}}},"
             )
     lines += [
         "};",
