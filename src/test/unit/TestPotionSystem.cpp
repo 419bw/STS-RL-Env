@@ -8,6 +8,7 @@
 #include "src/power/Powers.h"
 #include "src/character/Character.h"
 #include "src/action/CardPlayActions.h"
+#include "src/action/CombatActions.h"
 #include "src/card/Cards.h"
 #include "src/test/TestHelpers.h"
 
@@ -86,4 +87,38 @@ TEST_CASE("UsePotion removes potion before ON_POTION_USED so mutating potions ve
     REQUIRE(engine.runState->potions.size() == 8);
     REQUIRE(std::find(engine.runState->potions.begin(), engine.runState->potions.end(), used)
             == engine.runState->potions.end());
+}
+
+TEST_CASE("UsePotion FirePotion deals blockable THORNS damage and DexterityPotion grants Agility", "[potion][unit]") {
+    SECTION("FirePotion validates enemy target and damages through block") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 50), 1337);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto m = engine.combatState->monsters[0];
+        auto fire = createPotion(PotionId::FIRE_POTION);
+        engine.runState->potions.push_back(fire);
+
+        REQUIRE_FALSE(PlayerActions::usePotion(engine, flow, fire, engine.combatState->player));
+        REQUIRE(engine.runState->potions.size() == 1);
+
+        engine.actionManager.addAction(std::make_unique<GainBlockAction>(m, 5));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(PlayerActions::usePotion(engine, flow, fire, m));
+        REQUIRE(m->block == 0);
+        REQUIRE(m->current_hp == 35);
+        REQUIRE(engine.runState->potions.empty());
+    }
+
+    SECTION("DexterityPotion grants 2 Agility and consumes potion") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 50), 1337);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto dex = createPotion(PotionId::DEXTERITY_POTION);
+        engine.runState->potions.push_back(dex);
+
+        REQUIRE(PlayerActions::usePotion(engine, flow, dex, nullptr));
+        REQUIRE(engine.combatState->player->getPower(PowerId::AGILITY) != nullptr);
+        REQUIRE(engine.combatState->player->getPower(PowerId::AGILITY)->getAmount() == 2);
+        REQUIRE(engine.runState->potions.empty());
+    }
 }

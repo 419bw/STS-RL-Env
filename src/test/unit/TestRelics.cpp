@@ -1,10 +1,14 @@
 #include <catch_amalgamated.hpp>
+#include <cmath>
 #include "src/action/CombatActions.h"
+#include "src/action/PowerActions.h"
 #include "src/action/RunActions.h"
 #include "src/action/TurnActions.h"
+#include "src/character/Monsters.h"
 #include "src/core/Queries.h"
 #include "src/engine/GameEngine.h"
 #include "src/flow/RunFlow.h"
+#include "src/power/Powers.h"
 #include "src/relic/AbstractRelic.h"
 #include "src/relic/Relics.h"
 
@@ -210,4 +214,57 @@ TEST_CASE("BurningBlood contract across combat outcomes and healing pipeline", "
             REQUIRE(engine.runState->player->current_hp == 50 + static_cast<int>(healAmount * 1.5f));
         }
     }
+}
+
+TEST_CASE("RunicDome hides enemy intents without altering monster execution", "[relic][runic_dome][unit]") {
+    auto fx = TestHelpers::makeReadyCombat(createMonster(MonsterId::JAW_WORM, 0), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
+    auto worm = engine.combatState->monsters[0];
+    auto p = engine.combatState->player;
+    int initHp = p->current_hp;
+
+    REQUIRE(worm->getVisibleIntent(*engine.combatState).visible);
+    p->addRelic(createRelic(RelicId::RUNIC_DOME), engine);
+    REQUIRE_FALSE(p->canSeeEnemyIntents());
+    REQUIRE_FALSE(worm->getVisibleIntent(*engine.combatState).visible);
+    REQUIRE(worm->getRealIntent().type == IntentType::ATTACK);
+
+    int expectedDmg = worm->getRealIntent().base_damage;
+    PlayerActions::endTurn(engine, flow);
+    TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+    REQUIRE(p->current_hp == initHp - expectedDmg);
+}
+
+TEST_CASE("OddMushroom reduces incoming vulnerable damage via DamageAction", "[relic][odd_mushroom][unit]") {
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Attacker", 50));
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
+    auto p = engine.combatState->player;
+    auto m = engine.combatState->monsters[0];
+    p->addRelic(createRelic(RelicId::ODD_MUSHROOM), engine);
+
+    int initHp = p->current_hp;
+    engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+        m, p, createPower(PowerId::VULNERABLE, 2)));
+    engine.actionManager.addAction(std::make_unique<DamageAction>(m, p, 10, DamageType::ATTACK));
+    engine.actionManager.executeUntilBlocked(engine, flow);
+
+    REQUIRE(p->current_hp == initHp - 12);
+}
+
+TEST_CASE("GoldenIdol boosts claimed combat reward gold by 25 percent", "[relic][golden_idol][unit]") {
+    GameEngine engine;
+    RunFlow flow;
+    flow.startNewRun(engine, 123, 0, CharacterId::IRONCLAD);
+    engine.runState->enableLogging = false;
+    enterFirstCombat(engine, flow);
+    resolveCombatToEnd(engine, flow);
+    REQUIRE(engine.runState->phase == RunPhase::REWARD);
+    int baseGold = engine.runState->rewardCtx->gold;
+    int goldBefore = engine.runState->gold;
+
+    engine.runState->player->addRelic(createRelic(RelicId::GOLDEN_IDOL), engine);
+    REQUIRE(RunActions::claimGold(engine));
+    REQUIRE(engine.runState->gold == goldBefore + static_cast<int>(std::round(baseGold * 1.25f)));
 }
