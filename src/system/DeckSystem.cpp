@@ -204,7 +204,7 @@ void DeckSystem::discardHand(GameEngine& engine) {
 // ==========================================
 // eraseFromAllPiles - 从所有牌堆中移除
 //
-// 从 drawPile / hand / discardPile / limbo 中移除
+// 从 drawPile / hand / discardPile / exhaustPile / limbo 中移除
 // 私有方法，被 moveToDiscard/moveToExhaust/moveToHand 调用
 // ==========================================
 void DeckSystem::eraseFromAllPiles(GameEngine& engine, std::shared_ptr<AbstractCard> card) {
@@ -220,5 +220,6 @@ void DeckSystem::eraseFromAllPiles(GameEngine& engine, std::shared_ptr<AbstractC
     eraseFrom(combat.drawPile);
     eraseFrom(combat.hand);
     eraseFrom(combat.discardPile);
+    eraseFrom(combat.exhaustPile);
     eraseFrom(combat.limbo);
 }
