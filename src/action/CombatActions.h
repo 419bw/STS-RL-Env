@@ -42,9 +42,11 @@ class DamageAction : public AbstractAction {
     std::shared_ptr<Character> target;
     int amount;
     DamageType damageType;
+    std::shared_ptr<int> outHpLost;
 public:
     DamageAction(std::shared_ptr<Character> src, std::shared_ptr<Character> tgt, int a,
-                 DamageType type = DamageType::ATTACK);
+                 DamageType type = DamageType::ATTACK,
+                 std::shared_ptr<int> hpLostAccum = nullptr);
     bool update(GameEngine& engine) override;
 };
 

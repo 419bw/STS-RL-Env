@@ -77,6 +77,11 @@ std::shared_ptr<AbstractCard> makeCard_RAGE();
 std::shared_ptr<AbstractCard> makeCard_COMBUST();
 std::shared_ptr<AbstractCard> makeCard_BRUTALITY();
 std::shared_ptr<AbstractCard> makeCard_BERSERK();
+std::shared_ptr<AbstractCard> makeCard_SPOT_WEAKNESS();
+std::shared_ptr<AbstractCard> makeCard_RAMPAGE();
+std::shared_ptr<AbstractCard> makeCard_REAPER();
+std::shared_ptr<AbstractCard> makeCard_FEED();
+std::shared_ptr<AbstractCard> makeCard_INFERNAL_BLADE();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -156,6 +161,11 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::COMBUST: return makeCard_COMBUST();
         case CardId::BRUTALITY: return makeCard_BRUTALITY();
         case CardId::BERSERK: return makeCard_BERSERK();
+        case CardId::SPOT_WEAKNESS: return makeCard_SPOT_WEAKNESS();
+        case CardId::RAMPAGE: return makeCard_RAMPAGE();
+        case CardId::REAPER: return makeCard_REAPER();
+        case CardId::FEED: return makeCard_FEED();
+        case CardId::INFERNAL_BLADE: return makeCard_INFERNAL_BLADE();
         default: return nullptr;
     }
 }

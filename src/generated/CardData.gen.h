@@ -83,7 +83,12 @@ enum class CardId : uint16_t {
     COMBUST = 74,
     BRUTALITY = 75,
     BERSERK = 76,
-    COUNT = 77,
+    SPOT_WEAKNESS = 77,
+    RAMPAGE = 78,
+    REAPER = 79,
+    FEED = 80,
+    INFERNAL_BLADE = 81,
+    COUNT = 82,
 };
 
 enum CardFlag : uint16_t {
@@ -93,6 +98,7 @@ enum CardFlag : uint16_t {
     CARD_FLAG_INNATE     = 1 << 2,
     CARD_FLAG_UNPLAYABLE = 1 << 3,
     CARD_FLAG_STRIKE     = 1 << 4,
+    CARD_FLAG_HEALING    = 1 << 5,
 };
 
 struct CardStats {
@@ -115,7 +121,7 @@ struct CardDef {
     CardStats upgraded{};
 };
 
-inline constexpr size_t kMaxCardNumId = 76;
+inline constexpr size_t kMaxCardNumId = 81;
 inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {false, CardId::UNKNOWN, "", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::STRIKE, "Strike", CardColor::RED, CardRarity::BASIC, CardType::ATTACK, CardTarget::ENEMY, {1, 6, 0, 0, CARD_FLAG_STRIKE}, {1, 9, 0, 0, CARD_FLAG_STRIKE}},
@@ -194,6 +200,11 @@ inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {true, CardId::COMBUST, "自燃", CardColor::RED, CardRarity::UNCOMMON, CardType::POWER, CardTarget::SELF, {1, 0, 0, 5, CARD_FLAG_NONE}, {1, 0, 0, 7, CARD_FLAG_NONE}},
     {true, CardId::BRUTALITY, "残暴", CardColor::RED, CardRarity::RARE, CardType::POWER, CardTarget::SELF, {0, 0, 0, 1, CARD_FLAG_NONE}, {0, 0, 0, 1, CARD_FLAG_INNATE}},
     {true, CardId::BERSERK, "狂暴", CardColor::RED, CardRarity::RARE, CardType::POWER, CardTarget::SELF, {0, 0, 0, 2, CARD_FLAG_NONE}, {0, 0, 0, 1, CARD_FLAG_NONE}},
+    {true, CardId::SPOT_WEAKNESS, "观察弱点", CardColor::RED, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::ENEMY, {1, 0, 0, 3, CARD_FLAG_NONE}, {1, 0, 0, 4, CARD_FLAG_NONE}},
+    {true, CardId::RAMPAGE, "暴走", CardColor::RED, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ENEMY, {1, 8, 0, 5, CARD_FLAG_NONE}, {1, 8, 0, 8, CARD_FLAG_NONE}},
+    {true, CardId::REAPER, "死亡收割", CardColor::RED, CardRarity::RARE, CardType::ATTACK, CardTarget::ALL_ENEMY, {2, 4, 0, 0, CARD_FLAG_EXHAUST | CARD_FLAG_HEALING}, {2, 5, 0, 0, CARD_FLAG_EXHAUST | CARD_FLAG_HEALING}},
+    {true, CardId::FEED, "狂宴", CardColor::RED, CardRarity::RARE, CardType::ATTACK, CardTarget::ENEMY, {1, 10, 0, 3, CARD_FLAG_EXHAUST | CARD_FLAG_HEALING}, {1, 12, 0, 4, CARD_FLAG_EXHAUST | CARD_FLAG_HEALING}},
+    {true, CardId::INFERNAL_BLADE, "地狱之刃", CardColor::RED, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::NONE, {1, 0, 0, 0, CARD_FLAG_EXHAUST}, {0, 0, 0, 0, CARD_FLAG_EXHAUST}},
 };
 
 inline const CardDef& getCardDef(CardId id) {

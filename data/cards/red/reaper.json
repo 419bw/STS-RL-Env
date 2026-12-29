@@ -1,0 +1,11 @@
+{
+  "num_id": 79,
+  "id": "REAPER",
+  "name": "死亡收割",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "ATTACK",
+  "target": "ALL_ENEMY",
+  "base": { "cost": 2, "damage": 4, "flags": ["EXHAUST", "HEALING"] },
+  "upgraded": { "damage": 5 }
+}

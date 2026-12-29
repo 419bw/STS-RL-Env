@@ -1,0 +1,11 @@
+{
+  "num_id": 77,
+  "id": "SPOT_WEAKNESS",
+  "name": "观察弱点",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "ENEMY",
+  "base": { "cost": 1, "magic": 3 },
+  "upgraded": { "magic": 4 }
+}

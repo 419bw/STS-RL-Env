@@ -320,4 +320,25 @@ std::shared_ptr<AbstractCard> pickTransformCard(RunState& run, const AbstractCar
     return createCard(pool[pick]);
 }
 
+CardId rollRandomCombatCard(std::mt19937& rng,
+                            CardColor color,
+                            std::optional<CardType> type) {
+    std::vector<CardId> pool;
+    for (size_t i = 1; i <= kMaxCardNumId; ++i) {
+        const CardDef& d = kCardDefs[i];
+        if (!d.valid || d.color != color) continue;
+        if (type && d.type != *type) continue;
+        if (d.rarity != CardRarity::COMMON
+            && d.rarity != CardRarity::UNCOMMON
+            && d.rarity != CardRarity::RARE) {
+            continue;
+        }
+        if ((d.base.flags & CARD_FLAG_HEALING) != 0) continue;
+        pool.push_back(d.id);
+    }
+    if (pool.empty()) return CardId::UNKNOWN;
+    std::uniform_int_distribution<size_t> dist(0, pool.size() - 1);
+    return pool[dist(rng)];
+}
+
 }  // namespace RewardSystem

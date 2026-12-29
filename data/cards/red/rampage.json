@@ -1,0 +1,11 @@
+{
+  "num_id": 78,
+  "id": "RAMPAGE",
+  "name": "暴走",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1, "damage": 8, "magic": 5 },
+  "upgraded": { "magic": 8 }
+}

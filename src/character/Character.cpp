@@ -171,13 +171,10 @@ int Character::loseHp(int amount) {
     // 兜底保护：掉血不可能变成回血
     final_amount = std::max(0, final_amount);
     
-    // 真实扣血
-    if (final_amount > 0) {
-        current_hp -= final_amount;
-        if (current_hp < 0) current_hp = 0;
-    }
-    
-    return final_amount;  // 返回真实掉血的收据
+    // 真实扣血（按剩余生命封顶，对齐原版 lastDamageTaken = min(damageAmount, currentHealth)）
+    int prev = current_hp;
+    current_hp = std::max(0, current_hp - final_amount);
+    return prev - current_hp;  // 返回真实掉血的收据
 }
 
 int Character::addBlockFinal(int amount) {

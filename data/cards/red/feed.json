@@ -1,0 +1,11 @@
+{
+  "num_id": 80,
+  "id": "FEED",
+  "name": "狂宴",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1, "damage": 10, "magic": 3, "flags": ["EXHAUST", "HEALING"] },
+  "upgraded": { "damage": 12, "magic": 4 }
+}

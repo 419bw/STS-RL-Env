@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <random>
 #include <vector>
 #include "src/core/Types.h"
@@ -41,5 +42,10 @@ ShopContext buildShop(RunState& run);
 
 // 变化卡牌：排除原卡 ID（诅咒变诅咒，其他变同色非基础卡），走 rng.miscRng
 std::shared_ptr<AbstractCard> pickTransformCard(RunState& run, const AbstractCard& original);
+
+// 战斗内随机生成卡牌（仅 COMMON/UNCOMMON/RARE 且排除 CARD_FLAG_HEALING）
+CardId rollRandomCombatCard(std::mt19937& rng,
+                            CardColor color,
+                            std::optional<CardType> type = std::nullopt);
 
 }  // namespace RewardSystem

@@ -42,8 +42,8 @@ bool HealAction::update(GameEngine& engine) {
 }
 
 DamageAction::DamageAction(std::shared_ptr<Character> src, std::shared_ptr<Character> tgt, int a,
-                           DamageType type)
-    : source(src), target(tgt), amount(a), damageType(type) {}
+                           DamageType type, std::shared_ptr<int> hpLostAccum)
+    : source(src), target(tgt), amount(a), damageType(type), outHpLost(std::move(hpLostAccum)) {}
 
 bool DamageAction::update(GameEngine& engine) {
     if (!target->isDead()) {
@@ -80,6 +80,7 @@ bool DamageAction::update(GameEngine& engine) {
 
         // 第三层广播：ON_HP_LOST 仅在实际掉血后发布
         if (receipt.hp_lost > 0) {
+            if (outHpLost) *outHpLost += receipt.hp_lost;
             DamageContext ctx(target.get(), source.get(), this->damageType, receipt.hp_lost);
             engine.eventBus.publish(EventType::ON_HP_LOST, engine, &ctx);
         }
