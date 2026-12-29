@@ -13,8 +13,9 @@ public:
 
     void onEndOfTurnInHand(GameEngine& engine, const std::shared_ptr<AbstractCard>& self) override {
         auto player = engine.combatState->player;
+        // 回合末以 nullptr 为来源施加，让 ApplyPowerAction 在 !isPlayerTurn 下激活 justApplied，避免本轮结束即掉光
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
-            player, player, createPower(PowerId::WEAK, stats().magic)));
+            nullptr, player, createPower(PowerId::WEAK, stats().magic)));
         // 对齐原版 dontTriggerOnUseCard 自动结算：不发 ON_CARD_PLAYED / ON_CARD_DISCARDED
         engine.actionManager.addAction(LambdaAction::make(
             player, [self](GameEngine& eng, Character*) {
