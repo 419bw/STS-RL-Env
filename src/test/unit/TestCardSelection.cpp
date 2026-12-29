@@ -1,428 +1,161 @@
 #include <catch_amalgamated.hpp>
-#include "src/engine/GameEngine.h"
-#include "src/flow/CombatFlow.h"
-#include "src/action/PlayerActions.h"
-#include "src/action/Actions.h"
-#include "src/card/Cards.h"
-#include "src/rules/BasicRules.h"
-#include "src/system/DeckSystem.h"
 #include <algorithm>
-
-static GameEngine createTestEngine() {
-    GameEngine engine;
-    engine.startNewRun(1337);
-    engine.startCombat(std::make_shared<Monster>("TestMonster", 50));
-    engine.combatState->enableLogging = false;
-    BasicRules::registerRules(engine);
-    return engine;
-}
-
-TEST_CASE("RequestCardSelectionAction sets phase", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
-    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.combatState->currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
-    REQUIRE(engine.combatState->selectionCtx.has_value());
-}
-
-TEST_CASE("RequestCardSelectionAction sets minMax selection", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
-    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
-    engine.combatState->hand.push_back(createCard(CardId::WHIRLWIND));
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 0, 2));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.combatState->selectionCtx.has_value());
-    REQUIRE(engine.combatState->selectionCtx->minSelection == 0);
-    REQUIRE(engine.combatState->selectionCtx->maxSelection == 2);
-}
-
-TEST_CASE("RequestCardSelectionAction empty pile skips", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.combatState->currentPhase == StatePhase::PLAYING_CARD);
-    REQUIRE(!engine.combatState->selectionCtx.has_value());
-}
-
-TEST_CASE("ChooseCard single selection", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    auto strike = createCard(CardId::STRIKE);
-    engine.combatState->hand.push_back(strike);
-    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.combatState->currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
-    size_t initialHandSize = engine.combatState->hand.size();
-
-    PlayerActions::chooseCard(engine, flow, 0);
-
-    REQUIRE(engine.combatState->currentPhase == StatePhase::PLAYING_CARD);
-    REQUIRE(!engine.combatState->selectionCtx.has_value());
-    REQUIRE(engine.combatState->hand.size() < initialHandSize);
-}
-
-TEST_CASE("ChooseCards multiple selection", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
-    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
-    engine.combatState->hand.push_back(createCard(CardId::WHIRLWIND));
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 0, 2));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    std::vector<int> choices = {0, 2};
-    PlayerActions::chooseCards(engine, flow, choices);
-
-    REQUIRE(engine.combatState->currentPhase == StatePhase::PLAYING_CARD);
-}
-
-TEST_CASE("ChooseCards invalid count rejected", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
-    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    std::vector<int> tooManyChoices = {0, 1};
-    PlayerActions::chooseCards(engine, flow, tooManyChoices);
-
-    REQUIRE(engine.combatState->currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
-}
-
-TEST_CASE("ChooseCard wrong phase ignored", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    engine.combatState->currentPhase = StatePhase::PLAYING_CARD;
-    engine.combatState->selectionCtx = std::nullopt;
-
-    PlayerActions::chooseCard(engine, flow, 0);
-
-    REQUIRE(engine.combatState->currentPhase == StatePhase::PLAYING_CARD);
-}
-
-TEST_CASE("Selection purpose routing: exhaust from hand", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    auto card = createCard(CardId::STRIKE);
-    engine.combatState->hand.push_back(card);
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    size_t initialExhaustPile = engine.combatState->exhaustPile.size();
-    PlayerActions::chooseCard(engine, flow, 0);
-
-    REQUIRE(engine.combatState->exhaustPile.size() > initialExhaustPile);
-    REQUIRE(engine.combatState->exhaustPile.back() == card);
-}
-
-TEST_CASE("Selection purpose routing: discard from hand", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    auto card = createCard(CardId::STRIKE);
-    engine.combatState->hand.push_back(card);
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::DISCARD_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    size_t initialDiscardPile = engine.combatState->discardPile.size();
-    PlayerActions::chooseCard(engine, flow, 0);
-
-    REQUIRE(engine.combatState->discardPile.size() > initialDiscardPile);
-    REQUIRE(engine.combatState->discardPile.back() == card);
-}
-
-TEST_CASE("Selection purpose routing: move to hand", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    auto card = createCard(CardId::STRIKE);
-    engine.combatState->discardPile.push_back(card);
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::DISCARD_PILE, SelectionPurpose::MOVE_TO_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    size_t initialHandSize = engine.combatState->hand.size();
-    PlayerActions::chooseCard(engine, flow, 0);
-
-    REQUIRE(engine.combatState->hand.size() > initialHandSize);
-}
-
-TEST_CASE("Max selection clamped to pile size", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 5));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.combatState->selectionCtx.has_value());
-    REQUIRE(engine.combatState->selectionCtx->maxSelection == 1);
-}
-
-TEST_CASE("Selection context preserves purpose", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::MOVE_TO_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.combatState->selectionCtx.has_value());
-    REQUIRE(engine.combatState->selectionCtx->purpose == SelectionPurpose::MOVE_TO_HAND);
-}
-
-TEST_CASE("Pile type: draw pile selection", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    auto card = createCard(CardId::STRIKE);
-    engine.combatState->drawPile.push_back(card);
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::DRAW_PILE, SelectionPurpose::MOVE_TO_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.combatState->selectionCtx.has_value());
-    REQUIRE(engine.combatState->selectionCtx->choices.size() == 1);
-
-    PlayerActions::chooseCard(engine, flow, 0);
-
-    REQUIRE(engine.combatState->hand.size() == 1);
-}
-
-TEST_CASE("Pile type: exhaust pile selection", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    auto card = createCard(CardId::STRIKE);
-    engine.combatState->exhaustPile.push_back(card);
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::EXHAUST_PILE, SelectionPurpose::MOVE_TO_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.combatState->selectionCtx.has_value());
-    REQUIRE(engine.combatState->selectionCtx->choices.size() == 1);
-
-    PlayerActions::chooseCard(engine, flow, 0);
-
-    REQUIRE(engine.combatState->hand.size() == 1);
-}
-
-TEST_CASE("Timing: draw then select", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    for (int i = 0; i < 4; i++) {
-        engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
+#include <vector>
+#include "src/action/CardPlayActions.h"
+#include "src/action/DeckActions.h"
+#include "src/card/Cards.h"
+#include "src/test/TestHelpers.h"
+
+namespace {
+
+std::vector<std::shared_ptr<AbstractCard>>& pileRef(CombatState& state, PileType type) {
+    switch (type) {
+        case PileType::HAND: return state.hand;
+        case PileType::DRAW_PILE: return state.drawPile;
+        case PileType::DISCARD_PILE: return state.discardPile;
+        case PileType::EXHAUST_PILE: return state.exhaustPile;
+        case PileType::LIMBO: return state.limbo;
     }
-    engine.combatState->hand.push_back(createCard(CardId::DEADLY_POISON));
-
-    engine.actionManager.addAction(std::make_unique<DrawCardsAction>(4));
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::DISCARD_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.combatState->selectionCtx.has_value());
-    REQUIRE(engine.combatState->selectionCtx->choices.size() == 5);
-
-    PlayerActions::chooseCard(engine, flow, 0);
-
-    REQUIRE(engine.combatState->hand.size() == 4);
-    REQUIRE(engine.combatState->discardPile.size() == 1);
+    FAIL("Unexpected PileType");
+    return state.hand;
 }
 
-TEST_CASE("Timing: multiple draws before select", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+}  // namespace
 
-    for (int i = 0; i < 10; i++) {
-        engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
+TEST_CASE("Card selection context guards, clamps, and rejects invalid choices", "[cardselection][unit]") {
+    SECTION("Empty source pile skips selection and stays in PLAYING_CARD") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 50));
+        fx.engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
+            PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
+        fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+
+        REQUIRE(fx.engine.combatState->currentPhase == StatePhase::PLAYING_CARD);
+        REQUIRE_FALSE(fx.engine.combatState->selectionCtx.has_value());
     }
 
-    engine.actionManager.addAction(std::make_unique<DrawCardsAction>(3));
-    engine.actionManager.addAction(std::make_unique<DrawCardsAction>(2));
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::DISCARD_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
+    SECTION("maxSelection clamps to pile size and preserves minSelection and purpose") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 50));
+        fx.engine.combatState->hand = {createCard(CardId::STRIKE), createCard(CardId::DEFEND)};
 
-    REQUIRE(engine.combatState->selectionCtx.has_value());
-    REQUIRE(engine.combatState->selectionCtx->choices.size() == 5);
+        fx.engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
+            PileType::HAND, SelectionPurpose::MOVE_TO_HAND, 0, 5));
+        fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+
+        REQUIRE(fx.engine.combatState->currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
+        REQUIRE(fx.engine.combatState->selectionCtx.has_value());
+        REQUIRE(fx.engine.combatState->selectionCtx->purpose == SelectionPurpose::MOVE_TO_HAND);
+        REQUIRE(fx.engine.combatState->selectionCtx->minSelection == 0);
+        REQUIRE(fx.engine.combatState->selectionCtx->maxSelection == 2);
+    }
+
+    SECTION("Invalid counts, duplicates, out-of-range indices, and wrong phase are ignored") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 50));
+        PlayerActions::chooseCard(fx.engine, fx.flow, 0);
+        REQUIRE(fx.engine.combatState->currentPhase == StatePhase::PLAYING_CARD);
+
+        fx.engine.combatState->hand = {createCard(CardId::STRIKE), createCard(CardId::DEADLY_POISON)};
+        fx.engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
+            PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
+        fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+
+        for (const std::vector<int>& bad : std::vector<std::vector<int>>{{}, {0, 1}, {-1}, {9}}) {
+            PlayerActions::chooseCards(fx.engine, fx.flow, bad);
+            REQUIRE(fx.engine.combatState->currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
+            REQUIRE(fx.engine.combatState->selectionCtx.has_value());
+        }
+        REQUIRE(fx.engine.combatState->exhaustPile.empty());
+
+        auto dupFx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 50));
+        dupFx.engine.combatState->hand = {
+            createCard(CardId::STRIKE),
+            createCard(CardId::DEADLY_POISON),
+            createCard(CardId::WHIRLWIND),
+        };
+        dupFx.engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
+            PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 2, 2));
+        dupFx.engine.actionManager.executeUntilBlocked(dupFx.engine, dupFx.flow);
+        PlayerActions::chooseCards(dupFx.engine, dupFx.flow, {0, 0});
+        REQUIRE(dupFx.engine.combatState->currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
+        REQUIRE(dupFx.engine.combatState->exhaustPile.empty());
+    }
 }
 
-TEST_CASE("Timing: real-time hand update", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+TEST_CASE("Card selection routes exact cards across piles and snapshots real-time hand", "[cardselection][unit]") {
+    SECTION("Single-card routing preserves exact card identity") {
+        struct Case {
+            PileType src;
+            PileType dst;
+            SelectionPurpose purpose;
+            int pickIndex;
+        };
+        const Case cases[] = {
+            {PileType::HAND, PileType::EXHAUST_PILE, SelectionPurpose::EXHAUST_FROM_HAND, 1},
+            {PileType::HAND, PileType::DISCARD_PILE, SelectionPurpose::DISCARD_FROM_HAND, 0},
+            {PileType::DISCARD_PILE, PileType::HAND, SelectionPurpose::MOVE_TO_HAND, 1},
+            {PileType::DRAW_PILE, PileType::HAND, SelectionPurpose::MOVE_TO_HAND, 0},
+            {PileType::EXHAUST_PILE, PileType::HAND, SelectionPurpose::MOVE_TO_HAND, 1},
+        };
 
-    engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
-    engine.combatState->drawPile.push_back(createCard(CardId::DEADLY_POISON));
-    engine.combatState->drawPile.push_back(createCard(CardId::WHIRLWIND));
-    engine.combatState->hand.push_back(createCard(CardId::STRIKE));
+        for (const auto& tc : cases) {
+            auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 50));
+            auto c0 = createCard(CardId::STRIKE);
+            auto c1 = createCard(CardId::DEADLY_POISON);
+            auto c2 = createCard(CardId::WHIRLWIND);
+            auto& src = pileRef(*fx.engine.combatState, tc.src);
+            src = {c0, c1, c2};
+            auto expected = src[static_cast<size_t>(tc.pickIndex)];
 
-    engine.actionManager.addAction(std::make_unique<DrawCardsAction>(2));
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
+            fx.engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
+                tc.src, tc.purpose, 1, 1));
+            fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+            PlayerActions::chooseCard(fx.engine, fx.flow, tc.pickIndex);
 
-    REQUIRE(engine.combatState->selectionCtx->choices.size() == 3);
+            REQUIRE(fx.engine.combatState->currentPhase == StatePhase::PLAYING_CARD);
+            REQUIRE_FALSE(fx.engine.combatState->selectionCtx.has_value());
+            auto& dst = pileRef(*fx.engine.combatState, tc.dst);
+            REQUIRE(dst.size() == 1);
+            REQUIRE(dst.back() == expected);
+            REQUIRE(src.size() == 2);
+            REQUIRE(std::find(src.begin(), src.end(), expected) == src.end());
+        }
+    }
 
-    size_t initialExhaustPile = engine.combatState->exhaustPile.size();
-    PlayerActions::chooseCard(engine, flow, 2);
+    SECTION("Multi-card selection moves exact chosen identities and keeps unselected cards") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 50));
+        auto strike = createCard(CardId::STRIKE);
+        auto poison = createCard(CardId::DEADLY_POISON);
+        auto whirlwind = createCard(CardId::WHIRLWIND);
+        fx.engine.combatState->hand = {strike, poison, whirlwind};
 
-    REQUIRE(engine.combatState->exhaustPile.size() > initialExhaustPile);
-    REQUIRE(engine.combatState->hand.size() == 2);
-}
+        fx.engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
+            PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 2, 2));
+        fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+        PlayerActions::chooseCards(fx.engine, fx.flow, {0, 2});
 
-TEST_CASE("Selected card identity: exhaust correct card", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+        REQUIRE(fx.engine.combatState->currentPhase == StatePhase::PLAYING_CARD);
+        REQUIRE(fx.engine.combatState->exhaustPile == std::vector<std::shared_ptr<AbstractCard>>{strike, whirlwind});
+        REQUIRE(fx.engine.combatState->hand == std::vector<std::shared_ptr<AbstractCard>>{poison});
+    }
 
-    auto strike = createCard(CardId::STRIKE);
-    auto poison = createCard(CardId::DEADLY_POISON);
-    auto whirlwind = createCard(CardId::WHIRLWIND);
-    engine.combatState->hand.push_back(strike);
-    engine.combatState->hand.push_back(poison);
-    engine.combatState->hand.push_back(whirlwind);
+    SECTION("Selection snapshots real-time pile state after queued DrawCardsAction") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 50));
+        auto original = createCard(CardId::STRIKE);
+        auto drawn1 = createCard(CardId::DEADLY_POISON);
+        auto drawn2 = createCard(CardId::WHIRLWIND);
+        fx.engine.combatState->hand = {original};
+        fx.engine.combatState->drawPile = {drawn1, drawn2};
 
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
+        fx.engine.actionManager.addAction(std::make_unique<DrawCardsAction>(2));
+        fx.engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
+            PileType::HAND, SelectionPurpose::DISCARD_FROM_HAND, 1, 1));
+        fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
 
-    PlayerActions::chooseCard(engine, flow, 1);
+        REQUIRE(fx.engine.combatState->selectionCtx.has_value());
+        REQUIRE(fx.engine.combatState->selectionCtx->choices.size() == 3);
 
-    REQUIRE(engine.combatState->exhaustPile.back() == poison);
-    REQUIRE(std::find(engine.combatState->hand.begin(), engine.combatState->hand.end(), poison) == engine.combatState->hand.end());
-    REQUIRE(std::find(engine.combatState->hand.begin(), engine.combatState->hand.end(), strike) != engine.combatState->hand.end());
-    REQUIRE(std::find(engine.combatState->hand.begin(), engine.combatState->hand.end(), whirlwind) != engine.combatState->hand.end());
-}
-
-TEST_CASE("Selected card identity: discard correct card", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    auto strike = createCard(CardId::STRIKE);
-    auto poison = createCard(CardId::DEADLY_POISON);
-    engine.combatState->hand.push_back(strike);
-    engine.combatState->hand.push_back(poison);
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::DISCARD_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    PlayerActions::chooseCard(engine, flow, 0);
-
-    REQUIRE(engine.combatState->discardPile.back() == strike);
-    REQUIRE(std::find(engine.combatState->hand.begin(), engine.combatState->hand.end(), strike) == engine.combatState->hand.end());
-    REQUIRE(std::find(engine.combatState->hand.begin(), engine.combatState->hand.end(), poison) != engine.combatState->hand.end());
-}
-
-TEST_CASE("Selected card identity: move to hand correct card", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    auto strike = createCard(CardId::STRIKE);
-    auto poison = createCard(CardId::DEADLY_POISON);
-    engine.combatState->discardPile.push_back(strike);
-    engine.combatState->discardPile.push_back(poison);
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::DISCARD_PILE, SelectionPurpose::MOVE_TO_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    PlayerActions::chooseCard(engine, flow, 1);
-
-    REQUIRE(engine.combatState->hand.back() == poison);
-    REQUIRE(std::find(engine.combatState->discardPile.begin(), engine.combatState->discardPile.end(), poison) == engine.combatState->discardPile.end());
-    REQUIRE(std::find(engine.combatState->discardPile.begin(), engine.combatState->discardPile.end(), strike) != engine.combatState->discardPile.end());
-}
-
-TEST_CASE("Selected card identity: multiple cards exhaust", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    auto strike = createCard(CardId::STRIKE);
-    auto poison = createCard(CardId::DEADLY_POISON);
-    auto whirlwind = createCard(CardId::WHIRLWIND);
-    engine.combatState->hand.push_back(strike);
-    engine.combatState->hand.push_back(poison);
-    engine.combatState->hand.push_back(whirlwind);
-
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::EXHAUST_FROM_HAND, 2, 2));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    std::vector<int> choices = {0, 2};
-    PlayerActions::chooseCards(engine, flow, choices);
-
-    REQUIRE(engine.combatState->exhaustPile.size() == 2);
-    REQUIRE(std::find(engine.combatState->exhaustPile.begin(), engine.combatState->exhaustPile.end(), strike) != engine.combatState->exhaustPile.end());
-    REQUIRE(std::find(engine.combatState->exhaustPile.begin(), engine.combatState->exhaustPile.end(), whirlwind) != engine.combatState->exhaustPile.end());
-    REQUIRE(std::find(engine.combatState->exhaustPile.begin(), engine.combatState->exhaustPile.end(), poison) == engine.combatState->exhaustPile.end());
-    REQUIRE(std::find(engine.combatState->hand.begin(), engine.combatState->hand.end(), poison) != engine.combatState->hand.end());
-}
-
-TEST_CASE("Selected card identity: draw then select correct card", "[cardselection][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    auto originalCard = createCard(CardId::STRIKE);
-    auto drawnCard1 = createCard(CardId::DEADLY_POISON);
-    auto drawnCard2 = createCard(CardId::WHIRLWIND);
-    engine.combatState->hand.push_back(originalCard);
-    engine.combatState->drawPile.push_back(drawnCard1);
-    engine.combatState->drawPile.push_back(drawnCard2);
-
-    engine.actionManager.addAction(std::make_unique<DrawCardsAction>(2));
-    engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-        PileType::HAND, SelectionPurpose::DISCARD_FROM_HAND, 1, 1));
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.combatState->selectionCtx->choices.size() == 3);
-
-    PlayerActions::chooseCard(engine, flow, 2);
-
-    REQUIRE(engine.combatState->discardPile.back() == drawnCard1);
-    REQUIRE(std::find(engine.combatState->hand.begin(), engine.combatState->hand.end(), originalCard) != engine.combatState->hand.end());
-    REQUIRE(std::find(engine.combatState->hand.begin(), engine.combatState->hand.end(), drawnCard2) != engine.combatState->hand.end());
-    REQUIRE(std::find(engine.combatState->hand.begin(), engine.combatState->hand.end(), drawnCard1) == engine.combatState->hand.end());
+        // drawPile 栈顶为 back()：先抽 drawn2，再抽 drawn1
+        PlayerActions::chooseCard(fx.engine, fx.flow, 2);
+        REQUIRE(fx.engine.combatState->discardPile == std::vector<std::shared_ptr<AbstractCard>>{drawn1});
+        REQUIRE(fx.engine.combatState->hand == std::vector<std::shared_ptr<AbstractCard>>{original, drawn2});
+    }
 }

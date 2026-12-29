@@ -7,35 +7,32 @@
 #include "src/potion/Potions.h"
 #include "src/power/Powers.h"
 #include "src/character/Character.h"
-#include "src/rules/BasicRules.h"
-
-static GameEngine createReadyEngine(CombatFlow& flow) {
-    GameEngine engine;
-    engine.startNewRun(1337);
-    engine.startCombat(std::make_shared<Monster>("TestMonster", 30));
-    engine.combatState->enableLogging = false;
-    BasicRules::registerRules(engine);
-    for (int i = 0; i < 10 && flow.getCurrentPhase() != BattlePhase::PLAYER_ACTION; ++i) {
-        flow.tick(engine);
-    }
-    return engine;
-}
+#include "src/action/CardPlayActions.h"
+#include "src/card/Cards.h"
+#include "src/test/TestHelpers.h"
 
 TEST_CASE("UsePotion rejects invalid states without consuming potion", "[potion][unit]") {
-    CombatFlow flow;
-    GameEngine engine = createReadyEngine(flow);
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 30), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto potion = createPotion(PotionId::STRENGTH_POTION);
 
     SECTION("wrong phase") {
         engine.runState->potions.push_back(potion);
-        engine.combatState->currentPhase = StatePhase::WAITING_FOR_CARD_SELECTION;
+        engine.combatState->hand.push_back(createCard(CardId::STRIKE));
+        engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
+            PileType::HAND, SelectionPurpose::DISCARD_FROM_HAND, 1, 1));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(engine.combatState->currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
         REQUIRE(PlayerActions::usePotion(engine, flow, potion, engine.combatState->player) == false);
         REQUIRE(engine.runState->potions.size() == 1);
     }
 
     SECTION("not player turn") {
         engine.runState->potions.push_back(potion);
-        engine.combatState->isPlayerTurn = false;
+        PlayerActions::endTurn(engine, flow);
+        flow.tick(engine);
+        REQUIRE_FALSE(engine.combatState->isPlayerTurn);
         REQUIRE(PlayerActions::usePotion(engine, flow, potion, engine.combatState->player) == false);
         REQUIRE(engine.runState->potions.size() == 1);
     }
@@ -53,8 +50,9 @@ TEST_CASE("UsePotion rejects invalid states without consuming potion", "[potion]
 }
 
 TEST_CASE("UsePotion StrengthPotion grants 2 strength and consumes potion", "[potion][unit]") {
-    CombatFlow flow;
-    GameEngine engine = createReadyEngine(flow);
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 30), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto potion = createPotion(PotionId::STRENGTH_POTION);
     engine.runState->potions.push_back(potion);
 
@@ -66,8 +64,9 @@ TEST_CASE("UsePotion StrengthPotion grants 2 strength and consumes potion", "[po
 }
 
 TEST_CASE("UsePotion removes potion before ON_POTION_USED so mutating potions vector is safe", "[potion][unit]") {
-    CombatFlow flow;
-    GameEngine engine = createReadyEngine(flow);
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 30), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto used = createPotion(PotionId::STRENGTH_POTION);
     engine.runState->potions.push_back(used);
 

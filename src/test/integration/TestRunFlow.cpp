@@ -6,6 +6,7 @@
 #include <vector>
 #include "src/action/CombatActions.h"
 #include "src/action/RunActions.h"
+#include "src/action/TurnActions.h"
 #include "src/card/Cards.h"
 #include "src/core/Queries.h"
 #include "src/engine/GameEngine.h"
@@ -16,83 +17,25 @@
 #include "src/room/Events.h"
 #include "src/system/EncounterSystem.h"
 #include "src/system/RewardSystem.h"
+#include "src/test/TestHelpers.h"
+
+using TestHelpers::driveNonCombatPhase;
+using TestHelpers::resolveCombatToEnd;
 
 namespace {
 
-void resolveCombatToEnd(GameEngine& engine, RunFlow& flow) {
-    REQUIRE(engine.runState->phase == RunPhase::COMBAT);
-    REQUIRE(engine.combatState != nullptr);
-    engine.combatState->enableLogging = false;
-
-    for (auto& monster : engine.combatState->monsters) {
-        monster->current_hp = 1;
-        monster->block = 0;
-        monster->clearPowers(engine);
-    }
-
-    // 经真实 DamageAction -> CombatFlow 死亡检查 -> RunFlow::finalizeCombat
-    auto targets = engine.combatState->monsters;
-    for (auto& m : targets) {
-        engine.actionManager.addAction(std::make_unique<DamageAction>(
-            engine.combatState->player, m, 999, DamageType::THORNS));
-    }
-    for (int i = 0; i < 40 && engine.runState->phase == RunPhase::COMBAT; ++i) {
-        flow.tick(engine);
-    }
-    REQUIRE(engine.runState->phase != RunPhase::COMBAT);
-}
-
-void driveNonCombatPhase(GameEngine& engine, RunFlow& flow) {
-    auto& run = *engine.runState;
-    switch (run.phase) {
-        case RunPhase::REWARD:
-            if (run.rewardCtx) {
-                if (run.rewardCtx->gold > 0 && !run.rewardCtx->goldClaimed) {
-                    REQUIRE(RunActions::claimGold(engine));
-                }
-                if (run.rewardCtx->relic != RelicId::NONE && !run.rewardCtx->relicClaimed) {
-                    REQUIRE(RunActions::claimRelic(engine));
-                }
-                if (!run.rewardCtx->cardClaimed) {
-                    REQUIRE(RunActions::pickRewardCard(engine, run.rewardCtx->cardChoices.empty() ? -1 : 0));
-                }
+bool mapDataEqual(const MapData& a, const MapData& b) {
+    if (a.size() != b.size()) return false;
+    for (size_t y = 0; y < a.size(); ++y) {
+        if (a[y].size() != b[y].size()) return false;
+        for (size_t i = 0; i < a[y].size(); ++i) {
+            if (a[y][i].x != b[y][i].x || a[y][i].y != b[y][i].y ||
+                a[y][i].type != b[y][i].type || a[y][i].next_x != b[y][i].next_x) {
+                return false;
             }
-            REQUIRE(RunActions::leaveReward(engine));
-            break;
-        case RunPhase::REST:
-            REQUIRE(RunActions::restHeal(engine));
-            break;
-        case RunPhase::TREASURE:
-            REQUIRE(RunActions::openChest(engine));
-            break;
-        case RunPhase::SHOP:
-            REQUIRE(RunActions::leaveShop(engine));
-            break;
-        case RunPhase::EVENT: {
-            REQUIRE(run.eventCtx.has_value());
-            int pick = -1;
-            for (size_t i = 0; i < run.eventCtx->options.size(); ++i) {
-                if (run.eventCtx->options[i].enabled) {
-                    pick = static_cast<int>(i);
-                    break;
-                }
-            }
-            REQUIRE(pick >= 0);
-            REQUIRE(flow.chooseEventOption(engine, pick));
-            break;
         }
-        case RunPhase::DECK_SELECT: {
-            REQUIRE(run.deckSelectCtx.has_value());
-            std::vector<int> choices;
-            for (int i = 0; i < run.deckSelectCtx->minSelection; ++i) {
-                choices.push_back(i);
-            }
-            REQUIRE(RunActions::completeDeckSelect(engine, choices));
-            break;
-        }
-        default:
-            break;
     }
+    return true;
 }
 
 bool isBannedPair(EncounterId prev, EncounterId next) {
@@ -149,6 +92,13 @@ TEST_CASE("RunFlow is deterministic, cleans prior state, and completes Act 1 cli
         REQUIRE(e1.runState->bossList == e2.runState->bossList);
         REQUIRE(e1.runState->eventList == e2.runState->eventList);
         REQUIRE(e1.runState->shrineList == e2.runState->shrineList);
+        REQUIRE(mapDataEqual(e1.runState->map, e2.runState->map));
+        REQUIRE_FALSE(e1.runState->map.empty());
+
+        GameEngine e3;
+        RunFlow f3;
+        f3.startNewRun(e3, 2027, 0, CharacterId::IRONCLAD);
+        REQUIRE_FALSE(mapDataEqual(e1.runState->map, e3.runState->map));
     }
 
     SECTION("Full climb across multiple seeds covers rooms through Boss with clean exits") {
@@ -233,15 +183,12 @@ TEST_CASE("RunFlow is deterministic, cleans prior state, and completes Act 1 cli
         engine.combatState->enableLogging = false;
         engine.runState->pendingEventReward = RewardContext{42, false, RelicId::TORII, false, {}, false, true};
 
-        for (auto& m : engine.combatState->monsters) {
-            m->isEscaped = true;
-            m->current_hp = 10;
+        auto targets = engine.combatState->monsters;
+        for (auto& m : targets) {
+            engine.actionManager.addAction(std::make_unique<EscapeAction>(m));
         }
-        engine.combatState->hasKilledMonster = false;
         // 触发战斗检查
-        for (int i = 0; i < 40 && engine.runState->phase == RunPhase::COMBAT; ++i) {
-            flow.tick(engine);
-        }
+        TestHelpers::tickCombatToEnd(engine, flow);
 
         REQUIRE(engine.runState->phase == RunPhase::MAP);
         REQUIRE_FALSE(engine.runState->lastCombatEarnedReward);

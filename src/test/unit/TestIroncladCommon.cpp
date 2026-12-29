@@ -6,20 +6,15 @@
 #include "src/card/Cards.h"
 #include "src/power/Powers.h"
 #include "src/relic/Relics.h"
-#include "src/rules/BasicRules.h"
+#include "src/test/TestHelpers.h"
 
 namespace {
 
-GameEngine createIroncladEngine(int monsterHp = 300) {
-    GameEngine engine;
-    engine.startNewRun(42);
-    engine.startCombat(std::make_shared<Monster>("Dummy", monsterHp));
-    engine.combatState->enableLogging = false;
-    engine.combatState->currentPhase = StatePhase::PLAYING_CARD;
-    engine.combatState->isPlayerTurn = true;
-    engine.combatState->player->resetEnergy(5);
-    BasicRules::registerRules(engine);
-    return engine;
+TestHelpers::CombatFixture createIroncladEngine(int monsterHp = 300) {
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", monsterHp), 42);
+    fx.engine.actionManager.addAction(std::make_unique<GainEnergyAction>(fx.engine.combatState->player, 2));
+    fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+    return fx;
 }
 
 std::shared_ptr<AbstractCard> makeUpgraded(CardId id) {
@@ -37,10 +32,10 @@ public:
 }  // namespace
 
 TEST_CASE("PlayTopCardAction preserves front-batch FIFO ordering and handles edge cases", "[havoc][action][unit]") {
-    CombatFlow flow;
-
     SECTION("Havoc+ playing ShrugItOff with empty discard does not reshuffle itself") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto havoc = makeUpgraded(CardId::HAVOC);
         engine.combatState->hand.push_back(havoc);
         engine.combatState->drawPile.push_back(createCard(CardId::SHRUG_IT_OFF));
@@ -55,7 +50,9 @@ TEST_CASE("PlayTopCardAction preserves front-batch FIFO ordering and handles edg
     }
 
     SECTION("Sequential PlayTopCardActions resolve card 1 completely before card 2") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto m = engine.combatState->monsters[0];
         // drawPile 栈顶是 back()：先打 Defend，再打 Strike
         engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
@@ -73,7 +70,9 @@ TEST_CASE("PlayTopCardAction preserves front-batch FIFO ordering and handles edg
     }
 
     SECTION("Nested Havoc+ -> Havoc -> Strike resolves without deadlock") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto m = engine.combatState->monsters[0];
         auto havocPlus = makeUpgraded(CardId::HAVOC);
         engine.combatState->hand.push_back(havocPlus);
@@ -87,7 +86,9 @@ TEST_CASE("PlayTopCardAction preserves front-batch FIFO ordering and handles edg
     }
 
     SECTION("Havoc+ -> Headbutt pauses for selection and resumes cleanly") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto havocPlus = makeUpgraded(CardId::HAVOC);
         engine.combatState->hand.push_back(havocPlus);
         engine.combatState->discardPile.push_back(createCard(CardId::DEFEND));
@@ -106,7 +107,9 @@ TEST_CASE("PlayTopCardAction preserves front-batch FIFO ordering and handles edg
     }
 
     SECTION("Unplayable top card is still exhausted and cleared from limbo") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         int playingCount = 0;
         int playedCount = 0;
         engine.eventBus.subscribe(EventType::ON_CARD_PLAYING, [&](GameEngine&, void*) {
@@ -140,7 +143,9 @@ TEST_CASE("PlayTopCardAction preserves front-batch FIFO ordering and handles edg
         };
 
         for (const auto& tc : cases) {
-            GameEngine engine = createIroncladEngine();
+            auto fx = createIroncladEngine();
+            auto& engine = fx.engine;
+            auto& flow = fx.flow;
             auto p = engine.combatState->player;
             auto m = engine.combatState->monsters[0];
             p->resetEnergy(3);
@@ -163,7 +168,9 @@ TEST_CASE("PlayTopCardAction preserves front-batch FIFO ordering and handles edg
     }
 
     SECTION("Havoc playing Strike emits ON_CARD_PLAYING and ON_CARD_PLAYED for both cards") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         int playingCount = 0;
         int playedCount = 0;
         engine.eventBus.subscribe(EventType::ON_CARD_PLAYING, [&](GameEngine&, void*) {
@@ -185,7 +192,9 @@ TEST_CASE("PlayTopCardAction preserves front-batch FIFO ordering and handles edg
     }
 
     SECTION("PlayTopCardAction with forceExhaust does not exhaust or discard Power cards") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         engine.combatState->drawPile.push_back(std::make_shared<DummyPowerCard>());
 
         engine.actionManager.addAction(std::make_unique<PlayTopCardAction>(true));
@@ -198,10 +207,10 @@ TEST_CASE("PlayTopCardAction preserves front-batch FIFO ordering and handles edg
 }
 
 TEST_CASE("Ironclad Common card rules and scaling", "[card][ironclad][unit]") {
-    CombatFlow flow;
-
     SECTION("Clash requires every card in hand to be an Attack") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto clash = createCard(CardId::CLASH);
         auto strike = createCard(CardId::STRIKE);
         auto defend = createCard(CardId::DEFEND);
@@ -220,7 +229,9 @@ TEST_CASE("Ironclad Common card rules and scaling", "[card][ironclad][unit]") {
             {true, 14 + 3 * 5},
         };
         for (const auto& tc : cases) {
-            GameEngine engine = createIroncladEngine();
+            auto fx = createIroncladEngine();
+            auto& engine = fx.engine;
+            auto& flow = fx.flow;
             auto p = engine.combatState->player;
             auto m = engine.combatState->monsters[0];
             engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
@@ -235,7 +246,9 @@ TEST_CASE("Ironclad Common card rules and scaling", "[card][ironclad][unit]") {
     }
 
     SECTION("PerfectedStrike counts combat piles including self and excludes exhausted strikes") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto ps = createCard(CardId::PERFECTED_STRIKE);
         engine.combatState->hand = {ps, createCard(CardId::STRIKE)};
         engine.combatState->drawPile = {createCard(CardId::TWIN_STRIKE)};
@@ -248,7 +261,9 @@ TEST_CASE("Ironclad Common card rules and scaling", "[card][ironclad][unit]") {
     }
 
     SECTION("BodySlam deals damage equal to current block") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         engine.combatState->player->block = 17;
         auto bs = createCard(CardId::BODY_SLAM);
         engine.combatState->hand.push_back(bs);
@@ -258,7 +273,9 @@ TEST_CASE("Ironclad Common card rules and scaling", "[card][ironclad][unit]") {
     }
 
     SECTION("Flex grants temporary Strength reverted by LoseStrength at turn end") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto p = engine.combatState->player;
         auto flex = createCard(CardId::FLEX);
         engine.combatState->hand.push_back(flex);
@@ -273,7 +290,9 @@ TEST_CASE("Ironclad Common card rules and scaling", "[card][ironclad][unit]") {
     }
 
     SECTION("Armaments filters unupgradable cards and Armaments+ upgrades all eligible cards") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto arm = createCard(CardId::ARMAMENTS);
         auto upgradedStrike = makeUpgraded(CardId::STRIKE);
         auto wound = createCard(CardId::WOUND);
@@ -299,7 +318,9 @@ TEST_CASE("Ironclad Common card rules and scaling", "[card][ironclad][unit]") {
     }
 
     SECTION("Anger copies to discard, WildStrike shuffles Wound into draw, Warcry places card on top") {
-        GameEngine engine = createIroncladEngine();
+        auto fx = createIroncladEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto anger = createCard(CardId::ANGER);
         auto wild = createCard(CardId::WILD_STRIKE);
         engine.combatState->hand = {anger, wild};

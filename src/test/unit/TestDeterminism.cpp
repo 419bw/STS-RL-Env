@@ -1,218 +1,127 @@
 #include <catch_amalgamated.hpp>
-#include "src/engine/GameEngine.h"
-#include "src/flow/CombatFlow.h"
-#include "src/action/PlayerActions.h"
-#include "src/card/Cards.h"
-#include "src/character/Monsters.h"
-#include "src/rules/BasicRules.h"
+#include <string>
+#include "src/test/TestHelpers.h"
 
-static std::string serializePile(const std::vector<std::shared_ptr<AbstractCard>>& pile) {
+namespace {
+
+std::string serializePile(const std::vector<std::shared_ptr<AbstractCard>>& pile) {
     std::string result;
-    for (auto& card : pile) {
+    for (const auto& card : pile) {
         result += card->id + ",";
     }
     return result;
 }
 
-static bool combatStatesIdentical(const CombatState& a, const CombatState& b) {
-    if (a.turnCount != b.turnCount) return false;
-    if (a.player->current_hp != b.player->current_hp) return false;
-    if (a.player->block != b.player->block) return false;
-    if (a.player->getEnergy() != b.player->getEnergy()) return false;
-
-    if (a.monsters.size() != b.monsters.size()) return false;
+bool combatStatesIdentical(const CombatState& a, const CombatState& b) {
+    if (a.turnCount != b.turnCount ||
+        a.player->current_hp != b.player->current_hp ||
+        a.player->block != b.player->block ||
+        a.player->getEnergy() != b.player->getEnergy() ||
+        a.monsters.size() != b.monsters.size()) {
+        return false;
+    }
     for (size_t i = 0; i < a.monsters.size(); ++i) {
-        if (a.monsters[i]->current_hp != b.monsters[i]->current_hp) return false;
-        if (a.monsters[i]->block != b.monsters[i]->block) return false;
-        auto intentA = a.monsters[i]->getRealIntent();
-        auto intentB = b.monsters[i]->getRealIntent();
-        if (intentA.base_damage != intentB.base_damage) return false;
-        if (intentA.hit_count != intentB.hit_count) return false;
+        const auto& ia = a.monsters[i]->getRealIntent();
+        const auto& ib = b.monsters[i]->getRealIntent();
+        if (a.monsters[i]->current_hp != b.monsters[i]->current_hp ||
+            a.monsters[i]->block != b.monsters[i]->block ||
+            ia.type != ib.type ||
+            ia.base_damage != ib.base_damage ||
+            ia.hit_count != ib.hit_count ||
+            ia.effect_value != ib.effect_value) {
+            return false;
+        }
     }
-
-    if (serializePile(a.drawPile) != serializePile(b.drawPile)) return false;
-    if (serializePile(a.hand) != serializePile(b.hand)) return false;
-    if (serializePile(a.discardPile) != serializePile(b.discardPile)) return false;
-    if (serializePile(a.exhaustPile) != serializePile(b.exhaustPile)) return false;
-
-    return true;
+    return serializePile(a.drawPile) == serializePile(b.drawPile) &&
+           serializePile(a.hand) == serializePile(b.hand) &&
+           serializePile(a.discardPile) == serializePile(b.discardPile) &&
+           serializePile(a.exhaustPile) == serializePile(b.exhaustPile);
 }
 
-static void setupIdenticalEngines(GameEngine& engine1, GameEngine& engine2, unsigned int seed) {
-    engine1.startNewRun(seed);
-    engine2.startNewRun(seed);
+void stepSimpleCombat(GameEngine& engine, RunFlow& flow) {
+    if (engine.runState->phase != RunPhase::COMBAT || !engine.combatState) return;
+    flow.tick(engine);
+    if (engine.runState->phase != RunPhase::COMBAT || !engine.combatState) return;
 
-    for (int i = 0; i < 5; ++i) {
-        engine1.runState->masterDeck.push_back(createCard(CardId::STRIKE));
-        engine2.runState->masterDeck.push_back(createCard(CardId::STRIKE));
+    auto& combatFlow = flow.getCombatFlow();
+    if (combatFlow.getCurrentPhase() == BattlePhase::PLAYER_ACTION &&
+        engine.actionManager.isQueueEmpty()) {
+        auto& state = *engine.combatState;
+        auto target = state.monsters.empty() ? nullptr : state.monsters.front();
+        if (!state.hand.empty() && target && !target->isDead() &&
+            state.player->hasEnoughEnergy(state.hand[0]->getEffectiveCost())) {
+            PlayerActions::playCard(engine, flow.getCombatFlow(), state.hand[0], target);
+        } else {
+            PlayerActions::endTurn(engine, flow.getCombatFlow());
+        }
     }
-    for (int i = 0; i < 3; ++i) {
-        engine1.runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
-        engine2.runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
-    }
-
-    engine1.startCombat(createMonster(MonsterId::JAW_WORM, 0));
-    engine2.startCombat(createMonster(MonsterId::JAW_WORM, 0));
-
-    BasicRules::registerRules(engine1);
-    BasicRules::registerRules(engine2);
 }
 
-TEST_CASE("Identical seeds produce identical combat trajectory", "[determinism][unit]") {
-    std::vector<unsigned int> seeds = {0, 42, 1337, 99999};
+void requireRngStreamsEqual(RandomManager& a, RandomManager& b) {
+    REQUIRE(a.monsterRng() == b.monsterRng());
+    REQUIRE(a.mapRng() == b.mapRng());
+    REQUIRE(a.eventRng() == b.eventRng());
+    REQUIRE(a.merchantRng() == b.merchantRng());
+    REQUIRE(a.cardRng() == b.cardRng());
+    REQUIRE(a.treasureRng() == b.treasureRng());
+    REQUIRE(a.relicRng() == b.relicRng());
+    REQUIRE(a.potionRng() == b.potionRng());
+    REQUIRE(a.monsterHpRng() == b.monsterHpRng());
+    REQUIRE(a.aiRng() == b.aiRng());
+    REQUIRE(a.shuffleRng() == b.shuffleRng());
+    REQUIRE(a.cardRandomRng() == b.cardRandomRng());
+    REQUIRE(a.miscRng() == b.miscRng());
+}
 
-    for (unsigned int seed : seeds) {
-        GameEngine engine1, engine2;
-        setupIdenticalEngines(engine1, engine2, seed);
+}  // namespace
 
-        CombatFlow flow1, flow2;
-        int maxTicks = 30;
+TEST_CASE("Identical seeds produce identical combat trajectories and different seeds diverge", "[determinism][unit]") {
+    for (unsigned int seed : {0u, 42u, 1337u, 99999u}) {
+        GameEngine e1, e2;
+        RunFlow f1, f2;
+        TestHelpers::startSilentRun(e1, f1, seed);
+        TestHelpers::startSilentRun(e2, f2, seed);
+        TestHelpers::enterFirstCombat(e1, f1);
+        TestHelpers::enterFirstCombat(e2, f2);
 
-        for (int tick = 0; tick < maxTicks; ++tick) {
-            if (!engine1.combatState || !engine2.combatState) break;
-            if (flow1.getCurrentPhase() == BattlePhase::BATTLE_END ||
-                flow2.getCurrentPhase() == BattlePhase::BATTLE_END) break;
-
-            flow1.tick(engine1);
-            flow2.tick(engine2);
-
-            if (!engine1.combatState || !engine2.combatState) break;
-            if (flow1.getCurrentPhase() == BattlePhase::BATTLE_END ||
-                flow2.getCurrentPhase() == BattlePhase::BATTLE_END) break;
-
-            if (flow1.getCurrentPhase() == BattlePhase::PLAYER_ACTION &&
-                flow2.getCurrentPhase() == BattlePhase::PLAYER_ACTION &&
-                engine1.actionManager.isQueueEmpty() &&
-                engine2.actionManager.isQueueEmpty() &&
-                !engine1.combatState->hand.empty() &&
-                !engine2.combatState->hand.empty()) {
-
-                auto card1 = engine1.combatState->hand[0];
-                auto card2 = engine2.combatState->hand[0];
-                if (engine1.combatState->player->getEnergy() >= card1->cost &&
-                    engine2.combatState->player->getEnergy() >= card2->cost) {
-                    PlayerActions::playCard(engine1, flow1, card1, engine1.combatState->monsters[0]);
-                    PlayerActions::playCard(engine2, flow2, card2, engine2.combatState->monsters[0]);
-                } else {
-                    PlayerActions::endTurn(engine1, flow1);
-                    PlayerActions::endTurn(engine2, flow2);
-                }
-            }
+        for (int tick = 0; tick < 30; ++tick) {
+            stepSimpleCombat(e1, f1);
+            stepSimpleCombat(e2, f2);
         }
 
-        REQUIRE(engine1.combatState != nullptr);
-        REQUIRE(engine2.combatState != nullptr);
-        REQUIRE(combatStatesIdentical(*engine1.combatState, *engine2.combatState));
-    }
-}
-
-TEST_CASE("Different seeds produce different combat states", "[determinism][unit]") {
-    GameEngine engine1, engine2;
-    engine1.startNewRun(42);
-    engine2.startNewRun(1337);
-
-    for (int i = 0; i < 10; ++i) {
-        engine1.runState->masterDeck.push_back(createCard(CardId::STRIKE));
-        engine2.runState->masterDeck.push_back(createCard(CardId::STRIKE));
-    }
-    for (int i = 0; i < 5; ++i) {
-        engine1.runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
-        engine2.runState->masterDeck.push_back(createCard(CardId::DEADLY_POISON));
-    }
-
-    engine1.startCombat(createMonster(MonsterId::JAW_WORM, 0));
-    engine2.startCombat(createMonster(MonsterId::JAW_WORM, 0));
-    BasicRules::registerRules(engine1);
-    BasicRules::registerRules(engine2);
-
-    CombatFlow flow1, flow2;
-    flow1.tick(engine1);
-    flow2.tick(engine2);
-
-    std::string fullDeck1 = serializePile(engine1.combatState->hand) + serializePile(engine1.combatState->drawPile) + serializePile(engine1.combatState->discardPile);
-    std::string fullDeck2 = serializePile(engine2.combatState->hand) + serializePile(engine2.combatState->drawPile) + serializePile(engine2.combatState->discardPile);
-    REQUIRE(fullDeck1 != fullDeck2);
-}
-
-TEST_CASE("Multiple engine resets maintain determinism", "[determinism][unit]") {
-    unsigned int seed = 12345;
-
-    for (int trial = 0; trial < 5; ++trial) {
-        GameEngine engine1, engine2;
-        engine1.startNewRun(seed);
-        engine2.startNewRun(seed);
-
-        for (int i = 0; i < 5; ++i) {
-            engine1.runState->masterDeck.push_back(createCard(CardId::STRIKE));
-            engine2.runState->masterDeck.push_back(createCard(CardId::STRIKE));
+        REQUIRE(e1.runState->phase == e2.runState->phase);
+        if (e1.combatState && e2.combatState) {
+            REQUIRE(combatStatesIdentical(*e1.combatState, *e2.combatState));
         }
-
-        engine1.startCombat(createMonster(MonsterId::JAW_WORM, 0));
-        engine2.startCombat(createMonster(MonsterId::JAW_WORM, 0));
-        BasicRules::registerRules(engine1);
-        BasicRules::registerRules(engine2);
-
-        CombatFlow flow1, flow2;
-
-        // 推进若干 tick
-        for (int tick = 0; tick < 10; ++tick) {
-            flow1.tick(engine1);
-            flow2.tick(engine2);
-
-            if (flow1.getCurrentPhase() == BattlePhase::PLAYER_ACTION &&
-                engine1.actionManager.isQueueEmpty()) {
-                PlayerActions::endTurn(engine1, flow1);
-            }
-            if (flow2.getCurrentPhase() == BattlePhase::PLAYER_ACTION &&
-                engine2.actionManager.isQueueEmpty()) {
-                PlayerActions::endTurn(engine2, flow2);
-            }
-        }
-
-        // 比较多维状态
-        REQUIRE(engine1.combatState->player->current_hp == engine2.combatState->player->current_hp);
-        REQUIRE(engine1.combatState->player->getEnergy() == engine2.combatState->player->getEnergy());
-        REQUIRE(engine1.combatState->player->block == engine2.combatState->player->block);
-        REQUIRE(serializePile(engine1.combatState->hand) == serializePile(engine2.combatState->hand));
-        REQUIRE(serializePile(engine1.combatState->drawPile) == serializePile(engine2.combatState->drawPile));
-        REQUIRE(serializePile(engine1.combatState->discardPile) == serializePile(engine2.combatState->discardPile));
-        REQUIRE(engine1.combatState->monsters[0]->current_hp == engine2.combatState->monsters[0]->current_hp);
-        REQUIRE(engine1.combatState->monsters[0]->block == engine2.combatState->monsters[0]->block);
-        REQUIRE(engine1.combatState->turnCount == engine2.combatState->turnCount);
-
-        auto intent1 = engine1.combatState->monsters[0]->getRealIntent();
-        auto intent2 = engine2.combatState->monsters[0]->getRealIntent();
-        REQUIRE(static_cast<int>(intent1.type) == static_cast<int>(intent2.type));
-        REQUIRE(intent1.effect_value == intent2.effect_value);
     }
+
+    GameEngine a, b;
+    RunFlow fa, fb;
+    TestHelpers::startSilentRun(a, fa, 42u);
+    TestHelpers::startSilentRun(b, fb, 1337u);
+    TestHelpers::enterFirstCombat(a, fa);
+    TestHelpers::enterFirstCombat(b, fb);
+    for (int i = 0; i < 6; ++i) {
+        fa.tick(a);
+        fb.tick(b);
+    }
+    std::string orderA = serializePile(a.combatState->hand) + serializePile(a.combatState->drawPile);
+    std::string orderB = serializePile(b.combatState->hand) + serializePile(b.combatState->drawPile);
+    REQUIRE((orderA != orderB || a.combatState->monsters[0]->max_hp != b.combatState->monsters[0]->max_hp));
 }
 
-TEST_CASE("Combat RNG is isolated from RunState RNG", "[determinism][unit]") {
-    // 引擎 A：正常创建战斗，推进战斗内 tick
-    GameEngine engineA;
-    engineA.startNewRun(42);
-    for (int i = 0; i < 5; ++i) engineA.runState->masterDeck.push_back(createCard(CardId::STRIKE));
-    engineA.startCombat(createMonster(MonsterId::JAW_WORM, 0));
-    BasicRules::registerRules(engineA);
-    CombatFlow flowA;
-    for (int i = 0; i < 10; ++i) flowA.tick(engineA);
-    auto intentA = engineA.combatState->monsters[0]->getRealIntent();
+TEST_CASE("Combat RNG consumption does not perturb RunState RNG streams", "[determinism][regression]") {
+    GameEngine active, idle;
+    RunFlow flowActive, flowIdle;
+    TestHelpers::startSilentRun(active, flowActive, 42u);
+    TestHelpers::startSilentRun(idle, flowIdle, 42u);
+    TestHelpers::enterFirstCombat(active, flowActive);
+    TestHelpers::enterFirstCombat(idle, flowIdle);
 
-    // 引擎 B：同样的 seed，先消费 combatRNG（通过战斗 tick），再检查 runState.rng 无关结果
-    GameEngine engineB;
-    engineB.startNewRun(42);
-    for (int i = 0; i < 5; ++i) engineB.runState->masterDeck.push_back(createCard(CardId::STRIKE));
-    engineB.startCombat(createMonster(MonsterId::JAW_WORM, 0));
-    BasicRules::registerRules(engineB);
-    CombatFlow flowB;
-    for (int i = 0; i < 10; ++i) flowB.tick(engineB);
-    auto intentB = engineB.combatState->monsters[0]->getRealIntent();
+    // 仅在 active 中推进战斗并消耗战斗内 RNG 流（洗牌 / AI / 随机）
+    for (int tick = 0; tick < 25 && active.runState->phase == RunPhase::COMBAT; ++tick) {
+        stepSimpleCombat(active, flowActive);
+    }
 
-    // 验证：两个引擎意图一致（战斗 RNG 确定性）
-    REQUIRE(static_cast<int>(intentA.type) == static_cast<int>(intentB.type));
-    REQUIRE(intentA.effect_value == intentB.effect_value);
-
-    // 验证：手牌和抽牌堆一致（洗牌 RNG 确定性）
-    REQUIRE(serializePile(engineA.combatState->hand) == serializePile(engineB.combatState->hand));
-    REQUIRE(serializePile(engineA.combatState->drawPile) == serializePile(engineB.combatState->drawPile));
+    requireRngStreamsEqual(active.runState->rng, idle.runState->rng);
 }

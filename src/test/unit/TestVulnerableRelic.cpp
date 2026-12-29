@@ -6,17 +6,7 @@
 #include "src/relic/AbstractRelic.h"
 #include "src/character/Character.h"
 #include "src/core/Queries.h"
-#include "src/rules/BasicRules.h"
-
-static GameEngine createTestEngine() {
-    GameEngine engine;
-    engine.startNewRun(1337);
-    engine.startCombat(std::make_shared<Monster>("TestMonster", 100));
-    engine.combatState->enableLogging = false;
-    engine.combatState->currentPhase = StatePhase::PLAYING_CARD;
-    BasicRules::registerRules(engine);
-    return engine;
-}
+#include "src/test/TestHelpers.h"
 
 class TestAttackerRelic : public AbstractRelic {
 public:
@@ -51,8 +41,9 @@ TEST_CASE("Relics modify vulnerable multiplier on correct sides", "[vulnerable][
         Case{2, false, 20}
     );
 
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 100), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto player = engine.combatState->player;
     auto monster = engine.combatState->monsters[0];
 
@@ -71,8 +62,9 @@ TEST_CASE("Relics modify vulnerable multiplier on correct sides", "[vulnerable][
 }
 
 TEST_CASE("Vulnerable multiplier relics do not trigger without vulnerable or on wrong side", "[vulnerable][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 100), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto player = engine.combatState->player;
     auto monster = engine.combatState->monsters[0];
     player->addRelic(std::make_shared<TestAttackerRelic>(), engine);
@@ -95,8 +87,9 @@ TEST_CASE("Vulnerable multiplier relics do not trigger without vulnerable or on 
 }
 
 TEST_CASE("Vulnerable stacking and justApplied protection", "[vulnerable][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 100), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto player = engine.combatState->player;
     auto monster = engine.combatState->monsters[0];
 
@@ -110,7 +103,6 @@ TEST_CASE("Vulnerable stacking and justApplied protection", "[vulnerable][unit]"
     }
 
     SECTION("player apply has no protection") {
-        engine.combatState->isPlayerTurn = true;
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             player, monster, createPower(PowerId::VULNERABLE, 2)));
         engine.actionManager.executeUntilBlocked(engine, flow);
@@ -118,7 +110,9 @@ TEST_CASE("Vulnerable stacking and justApplied protection", "[vulnerable][unit]"
     }
 
     SECTION("monster apply during enemy turn is protected") {
-        engine.combatState->isPlayerTurn = false;
+        PlayerActions::endTurn(engine, flow);
+        flow.tick(engine);
+        REQUIRE_FALSE(engine.combatState->isPlayerTurn);
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             monster, player, createPower(PowerId::VULNERABLE, 2)));
         engine.actionManager.executeUntilBlocked(engine, flow);
@@ -127,8 +121,9 @@ TEST_CASE("Vulnerable stacking and justApplied protection", "[vulnerable][unit]"
 }
 
 TEST_CASE("Vulnerable damage interacts with block", "[vulnerable][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 100), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto player = engine.combatState->player;
     auto monster = engine.combatState->monsters[0];
 

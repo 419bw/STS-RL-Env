@@ -1,25 +1,18 @@
 #include <catch_amalgamated.hpp>
-#include "src/engine/GameEngine.h"
-#include "src/flow/CombatFlow.h"
 #include "src/action/Actions.h"
 #include "src/action/PlayerActions.h"
-#include "src/character/Monsters.h"
 #include "src/card/Cards.h"
+#include "src/character/Monsters.h"
 #include "src/power/Powers.h"
-#include "src/rules/BasicRules.h"
+#include "src/test/TestHelpers.h"
 
 namespace {
 
-GameEngine createEasyPoolEngine(std::shared_ptr<Monster> monster, uint64_t seed = 42) {
-    GameEngine engine;
-    engine.startNewRun(seed);
-    engine.startCombat(std::move(monster));
-    engine.combatState->enableLogging = false;
-    engine.combatState->currentPhase = StatePhase::PLAYING_CARD;
-    engine.combatState->isPlayerTurn = true;
-    engine.combatState->player->resetEnergy(5);
-    BasicRules::registerRules(engine);
-    return engine;
+TestHelpers::CombatFixture createEasyPoolEngine(std::shared_ptr<Monster> monster, uint64_t seed = 42) {
+    auto fx = TestHelpers::makeReadyCombat(std::move(monster), static_cast<unsigned int>(seed));
+    fx.engine.actionManager.addAction(std::make_unique<GainEnergyAction>(fx.engine.combatState->player, 2));
+    fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+    return fx;
 }
 
 }  // namespace
@@ -37,9 +30,10 @@ TEST_CASE("Weak and Frail apply exact 0.75 multipliers and respect round decay",
         {false, 8, 6},
     };
 
-    CombatFlow flow;
     for (const auto& tc : cases) {
-        GameEngine engine = createEasyPoolEngine(std::make_shared<Monster>("Dummy", 100));
+        auto fx = createEasyPoolEngine(std::make_shared<Monster>("Dummy", 100));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto p = engine.combatState->player;
         auto m = engine.combatState->monsters[0];
         if (tc.isWeak) {
@@ -58,10 +52,10 @@ TEST_CASE("Weak and Frail apply exact 0.75 multipliers and respect round decay",
 }
 
 TEST_CASE("Ritual skips first round end on monsters but triggers immediately on player", "[power][act1][unit]") {
-    CombatFlow flow;
-
     SECTION("Monster Ritual skips initial ON_ROUND_END then grants Strength") {
-        GameEngine engine = createEasyPoolEngine(createMonster(MonsterId::CULTIST, 0));
+        auto fx = createEasyPoolEngine(createMonster(MonsterId::CULTIST, 0));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto cultist = engine.combatState->monsters[0];
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             cultist, cultist, createPower(PowerId::RITUAL, 3)));
@@ -78,7 +72,9 @@ TEST_CASE("Ritual skips first round end on monsters but triggers immediately on 
     }
 
     SECTION("Player Ritual grants Strength on own turn end") {
-        GameEngine engine = createEasyPoolEngine(std::make_shared<Monster>("Dummy", 100));
+        auto fx = createEasyPoolEngine(std::make_shared<Monster>("Dummy", 100));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto p = engine.combatState->player;
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             p, p, createPower(PowerId::RITUAL, 2)));
@@ -92,10 +88,10 @@ TEST_CASE("Ritual skips first round end on monsters but triggers immediately on 
 }
 
 TEST_CASE("CurlUp triggers once on non-lethal attack and skips lethal hit", "[power][act1][unit]") {
-    CombatFlow flow;
-
     SECTION("Non-lethal attack triggers CurlUp once and removes it") {
-        GameEngine engine = createEasyPoolEngine(std::make_shared<Monster>("Louse", 20));
+        auto fx = createEasyPoolEngine(std::make_shared<Monster>("Louse", 20));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto m = engine.combatState->monsters[0];
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             m, m, createPower(PowerId::CURL_UP, 5)));
@@ -112,7 +108,9 @@ TEST_CASE("CurlUp triggers once on non-lethal attack and skips lethal hit", "[po
     }
 
     SECTION("Lethal attack does not grant CurlUp block") {
-        GameEngine engine = createEasyPoolEngine(std::make_shared<Monster>("Louse", 10));
+        auto fx = createEasyPoolEngine(std::make_shared<Monster>("Louse", 10));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto m = engine.combatState->monsters[0];
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             m, m, createPower(PowerId::CURL_UP, 5)));
@@ -139,9 +137,11 @@ TEST_CASE("CurlUp triggers once on non-lethal attack and skips lethal hit", "[po
         };
 
         for (const auto& tc : cases) {
-            GameEngine engine = createEasyPoolEngine(std::make_shared<Monster>("Louse", tc.initHp));
+            auto fx = createEasyPoolEngine(std::make_shared<Monster>("Louse", tc.initHp));
+            auto& engine = fx.engine;
+            auto& flow = fx.flow;
             auto m = engine.combatState->monsters[0];
-            m->block = tc.initBlock;
+            engine.actionManager.addAction(std::make_unique<GainBlockAction>(m, tc.initBlock));
             engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
                 m, m, createPower(PowerId::CURL_UP, 5)));
             engine.actionManager.addAction(std::make_unique<DamageAction>(
@@ -158,14 +158,11 @@ TEST_CASE("CurlUp triggers once on non-lethal attack and skips lethal hit", "[po
 }
 
 TEST_CASE("Act 1 Easy Pool monsters follow vanilla pre-battle and move contracts", "[monster][act1][unit]") {
-    CombatFlow flow;
-
     SECTION("Cultist casts Incantation on turn 1 and Dark Strike on turn 2") {
-        GameEngine engine = createEasyPoolEngine(createMonster(MonsterId::CULTIST, 0));
+        auto fx = createEasyPoolEngine(createMonster(MonsterId::CULTIST, 0));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto cultist = engine.combatState->monsters[0];
-
-        engine.actionManager.addAction(std::make_unique<RollAllMonsterIntentsAction>());
-        engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(cultist->getRealIntent().type == IntentType::BUFF);
 
         engine.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(cultist));
@@ -177,34 +174,33 @@ TEST_CASE("Act 1 Easy Pool monsters follow vanilla pre-battle and move contracts
 
     SECTION("Louse monsters apply CurlUp via pre-battle hook") {
         for (MonsterId id : {MonsterId::LOUSE_NORMAL, MonsterId::LOUSE_DEFENSIVE}) {
-            GameEngine engine = createEasyPoolEngine(createMonster(id, 0));
-            engine.eventBus.publish(EventType::PHASE_BATTLE_START, engine);
-            engine.actionManager.executeUntilBlocked(engine, flow);
-            REQUIRE(engine.combatState->monsters[0]->getPower(PowerId::CURL_UP) != nullptr);
+            auto fx = createEasyPoolEngine(createMonster(id, 0));
+            REQUIRE(fx.engine.combatState->monsters[0]->getPower(PowerId::CURL_UP) != nullptr);
         }
     }
 
     SECTION("JawWorm Bellow uses DEFEND_BUFF without double-gaining block") {
-        GameEngine engine = createEasyPoolEngine(createMonster(MonsterId::JAW_WORM, 0));
+        auto fx = createEasyPoolEngine(createMonster(MonsterId::JAW_WORM, 0));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto jw = engine.combatState->monsters[0];
-        for (int i = 0; i < 20; ++i) {
+        for (int i = 0; i < 20 && jw->getRealIntent().type != IntentType::DEFEND_BUFF; ++i) {
             jw->rollIntent(engine);
-            if (jw->getRealIntent().type == IntentType::DEFEND_BUFF) break;
         }
         const Intent& intent = jw->getRealIntent();
         REQUIRE(intent.type == IntentType::DEFEND_BUFF);
-        jw->block = 0;
+        engine.actionManager.addAction(std::make_unique<ClearBlockAction>(jw));
         engine.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(jw));
         engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(jw->block == intent.effect_value);
     }
 
     SECTION("AcidSlimeS strictly alternates Tackle and Lick after opening move") {
-        GameEngine engine = createEasyPoolEngine(createMonster(MonsterId::ACID_SLIME_S, 17));
-        auto slime = engine.combatState->monsters[0];
-        Intent first = slime->getBrain()->decide(*engine.combatState, slime.get());
-        Intent second = slime->getBrain()->decide(*engine.combatState, slime.get());
-        Intent third = slime->getBrain()->decide(*engine.combatState, slime.get());
+        auto fx = createEasyPoolEngine(createMonster(MonsterId::ACID_SLIME_S, 17));
+        auto slime = fx.engine.combatState->monsters[0];
+        Intent first = slime->getRealIntent();
+        Intent second = slime->getBrain()->decide(*fx.engine.combatState, slime.get());
+        Intent third = slime->getBrain()->decide(*fx.engine.combatState, slime.get());
 
         REQUIRE(first.type == IntentType::DEBUFF);
         REQUIRE(second.type == IntentType::ATTACK);
@@ -212,11 +208,12 @@ TEST_CASE("Act 1 Easy Pool monsters follow vanilla pre-battle and move contracts
     }
 
     SECTION("Slime-spawned Slimed goes to discard and exhausts when played") {
-        GameEngine engine = createEasyPoolEngine(createMonster(MonsterId::ACID_SLIME_M, 0));
+        auto fx = createEasyPoolEngine(createMonster(MonsterId::ACID_SLIME_M, 0));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto slime = engine.combatState->monsters[0];
-        for (int i = 0; i < 40; ++i) {
+        for (int i = 0; i < 40 && slime->getRealIntent().move_name != "Corrosive Spit"; ++i) {
             slime->rollIntent(engine);
-            if (slime->getRealIntent().move_name == "Corrosive Spit") break;
         }
         REQUIRE(slime->getRealIntent().move_name == "Corrosive Spit");
         engine.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(slime));

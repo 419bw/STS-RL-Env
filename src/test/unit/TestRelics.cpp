@@ -1,11 +1,19 @@
 #include <catch_amalgamated.hpp>
 #include "src/action/CombatActions.h"
 #include "src/action/RunActions.h"
+#include "src/action/TurnActions.h"
 #include "src/core/Queries.h"
 #include "src/engine/GameEngine.h"
 #include "src/flow/RunFlow.h"
 #include "src/relic/AbstractRelic.h"
 #include "src/relic/Relics.h"
+
+#include "src/test/TestHelpers.h"
+
+using TestHelpers::advanceToNextCombat;
+using TestHelpers::enterFirstCombat;
+using TestHelpers::resolveCombatToEnd;
+using TestHelpers::tickCombatToEnd;
 
 namespace {
 
@@ -30,103 +38,6 @@ public:
 private:
     Mode mode_;
 };
-
-void enterFirstCombat(GameEngine& engine, RunFlow& flow) {
-    auto node = flow.getReachableNodes(*engine.runState).front();
-    REQUIRE(flow.enterNode(engine, node.x, node.y));
-    REQUIRE(engine.runState->phase == RunPhase::COMBAT);
-    REQUIRE(engine.combatState != nullptr);
-    engine.combatState->enableLogging = false;
-}
-
-void advanceToNextCombat(GameEngine& engine, RunFlow& flow) {
-    // 跳过非战斗房间，保证第二场战斗走真实 RunFlow 地图流转
-    for (int step = 0; step < 30 && engine.runState->phase != RunPhase::COMBAT; ++step) {
-        auto& run = *engine.runState;
-        switch (run.phase) {
-            case RunPhase::REWARD:
-                REQUIRE(RunActions::leaveReward(engine));
-                break;
-            case RunPhase::REST:
-                REQUIRE(RunActions::restHeal(engine));
-                break;
-            case RunPhase::TREASURE:
-                REQUIRE(RunActions::openChest(engine));
-                break;
-            case RunPhase::SHOP:
-                REQUIRE(RunActions::leaveShop(engine));
-                break;
-            case RunPhase::EVENT: {
-                REQUIRE(run.eventCtx.has_value());
-                int pick = -1;
-                for (size_t i = 0; i < run.eventCtx->options.size(); ++i) {
-                    if (run.eventCtx->options[i].enabled) {
-                        pick = static_cast<int>(i);
-                        break;
-                    }
-                }
-                REQUIRE(pick >= 0);
-                REQUIRE(flow.chooseEventOption(engine, pick));
-                break;
-            }
-            case RunPhase::DECK_SELECT: {
-                REQUIRE(run.deckSelectCtx.has_value());
-                std::vector<int> choices;
-                for (int i = 0; i < run.deckSelectCtx->minSelection; ++i) {
-                    choices.push_back(i);
-                }
-                REQUIRE(RunActions::completeDeckSelect(engine, choices));
-                break;
-            }
-            case RunPhase::MAP: {
-                auto reachable = flow.getReachableNodes(run);
-                REQUIRE_FALSE(reachable.empty());
-                MapCoord chosen = reachable.front();
-                for (const auto& coord : reachable) {
-                    if (run.map[coord.y][coord.x].type == NodeType::MONSTER) {
-                        chosen = coord;
-                        break;
-                    }
-                }
-                REQUIRE(flow.enterNode(engine, chosen.x, chosen.y));
-                break;
-            }
-            default:
-                FAIL("Unexpected phase while advancing to next combat");
-        }
-    }
-    REQUIRE(engine.runState->phase == RunPhase::COMBAT);
-    REQUIRE(engine.combatState != nullptr);
-    engine.combatState->enableLogging = false;
-}
-
-void resolveCombatToEnd(GameEngine& engine, RunFlow& flow) {
-    REQUIRE(engine.runState->phase == RunPhase::COMBAT);
-    REQUIRE(engine.combatState != nullptr);
-
-    for (auto& monster : engine.combatState->monsters) {
-        monster->current_hp = 1;
-        monster->block = 0;
-        monster->clearPowers(engine);
-    }
-
-    auto targets = engine.combatState->monsters;
-    for (auto& m : targets) {
-        engine.actionManager.addAction(std::make_unique<DamageAction>(
-            engine.combatState->player, m, 999, DamageType::THORNS));
-    }
-    for (int i = 0; i < 40 && engine.runState->phase == RunPhase::COMBAT; ++i) {
-        flow.tick(engine);
-    }
-    REQUIRE(engine.runState->phase != RunPhase::COMBAT);
-}
-
-void tickCombatToEnd(GameEngine& engine, RunFlow& flow) {
-    for (int i = 0; i < 40 && engine.runState->phase == RunPhase::COMBAT; ++i) {
-        flow.tick(engine);
-    }
-    REQUIRE(engine.runState->phase != RunPhase::COMBAT);
-}
 
 }  // namespace
 
@@ -225,14 +136,9 @@ TEST_CASE("BurningBlood contract across combat outcomes and healing pipeline", "
         auto player = engine.combatState->player;
         auto targets = engine.combatState->monsters;
         for (auto& m : targets) {
-            m->current_hp = 1;
-            m->block = 0;
-            m->clearPowers(engine);
-            engine.actionManager.addAction(std::make_unique<DamageAction>(
-                player, m, 999, DamageType::THORNS));
+            engine.actionManager.addAction(std::make_unique<LoseHpAction>(m, 999));
         }
-        engine.actionManager.addAction(std::make_unique<DamageAction>(
-            targets.front(), player, 999, DamageType::THORNS));
+        engine.actionManager.addAction(std::make_unique<LoseHpAction>(player, 999));
         tickCombatToEnd(engine, flow);
 
         REQUIRE(engine.runState->phase == RunPhase::RUN_OVER);
@@ -249,11 +155,10 @@ TEST_CASE("BurningBlood contract across combat outcomes and healing pipeline", "
 
         engine.runState->player->current_hp = 50;
         enterFirstCombat(engine, flow);
-        for (auto& m : engine.combatState->monsters) {
-            m->isEscaped = true;
-            m->current_hp = 10;
+        auto targets = engine.combatState->monsters;
+        for (auto& m : targets) {
+            engine.actionManager.addAction(std::make_unique<EscapeAction>(m));
         }
-        engine.combatState->hasKilledMonster = false;
         tickCombatToEnd(engine, flow);
 
         REQUIRE(engine.runState->phase == RunPhase::MAP);

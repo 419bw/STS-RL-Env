@@ -7,17 +7,7 @@
 #include "src/relic/Relics.h"
 #include "src/relic/AbstractRelic.h"
 #include "src/character/Character.h"
-#include "src/rules/BasicRules.h"
-
-static GameEngine createTestEngine() {
-    GameEngine engine;
-    engine.startNewRun(1337);
-    engine.startCombat(std::make_shared<Monster>("TestMonster", 100));
-    engine.combatState->enableLogging = false;
-    engine.combatState->currentPhase = StatePhase::PLAYING_CARD;
-    BasicRules::registerRules(engine);
-    return engine;
-}
+#include "src/test/TestHelpers.h"
 
 class TestStrengthPower : public AbstractPower {
 public:
@@ -100,8 +90,9 @@ TEST_CASE("Damage calculation pipeline stages", "[damage][unit]") {
     );
 
     INFO(tc.name);
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 100), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto player = engine.combatState->player;
     auto monster = engine.combatState->monsters[0];
 
@@ -141,8 +132,9 @@ TEST_CASE("Torii and TungstenRod damage mitigation", "[damage][relic][unit]") {
         Case{true, true, 0, 5, 0, 0}
     );
 
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 100), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto player = engine.combatState->player;
     auto monster = engine.combatState->monsters[0];
 
@@ -161,8 +153,9 @@ TEST_CASE("Torii and TungstenRod damage mitigation", "[damage][relic][unit]") {
 }
 
 TEST_CASE("TungstenRod reduces direct HP loss", "[damage][tungsten][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 100), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto player = engine.combatState->player;
     player->addRelic(createRelic(RelicId::TUNGSTEN_ROD), engine);
     int initialHp = player->current_hp;
@@ -175,8 +168,9 @@ TEST_CASE("TungstenRod reduces direct HP loss", "[damage][tungsten][unit]") {
 }
 
 TEST_CASE("Vulnerable combines with TungstenRod in DamageAction", "[damage][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 100), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto player = engine.combatState->player;
     auto monster = engine.combatState->monsters[0];
     player->addRelic(createRelic(RelicId::TUNGSTEN_ROD), engine);
@@ -199,15 +193,16 @@ TEST_CASE("Block calculation pipeline", "[block][unit]") {
         Case{2, true, 5, 8}
     );
 
-    GameEngine engine = createTestEngine();
-    if (tc.dex != 0) engine.combatState->player->addPower(std::make_shared<TestDexterityPower>(tc.dex));
-    if (tc.relic) engine.combatState->player->addRelic(std::make_shared<TestBlockBuffRelic>(), engine);
-    REQUIRE(engine.combatState->player->calculateFinalBlock(tc.base) == tc.expected);
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 100), 1337);
+    if (tc.dex != 0) fx.engine.combatState->player->addPower(std::make_shared<TestDexterityPower>(tc.dex));
+    if (tc.relic) fx.engine.combatState->player->addRelic(std::make_shared<TestBlockBuffRelic>(), fx.engine);
+    REQUIRE(fx.engine.combatState->player->calculateFinalBlock(tc.base) == tc.expected);
 }
 
 TEST_CASE("ApplyPowerAction removes power and calls onRemove when stacks cancel to zero", "[power][regression]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("TestMonster", 100), 1337);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto player = engine.combatState->player;
     int removeCount = 0;
 

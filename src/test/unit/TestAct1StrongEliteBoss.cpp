@@ -6,23 +6,20 @@
 #include "src/character/Monsters.h"
 #include "src/card/Cards.h"
 #include "src/power/Powers.h"
-#include "src/rules/BasicRules.h"
+#include "src/test/TestHelpers.h"
 
 namespace {
 
-GameEngine createAct1Engine(std::vector<std::shared_ptr<Monster>> monsters,
-                            uint64_t seed = 42,
-                            int initialGold = 100) {
-    GameEngine engine;
-    engine.startNewRun(seed);
-    engine.runState->gold = initialGold;
-    engine.startCombat(std::move(monsters));
-    engine.combatState->enableLogging = false;
-    engine.combatState->currentPhase = StatePhase::PLAYING_CARD;
-    engine.combatState->isPlayerTurn = true;
-    engine.combatState->player->resetEnergy(5);
-    BasicRules::registerRules(engine);
-    return engine;
+TestHelpers::CombatFixture createAct1Engine(std::vector<std::shared_ptr<Monster>> monsters,
+                                              uint64_t seed = 42,
+                                              int initialGold = 100) {
+    auto fx = TestHelpers::makeReadyCombat(std::move(monsters), static_cast<unsigned int>(seed));
+    if (initialGold > 0) {
+        RunActions::gainGold(fx.engine, initialGold);
+    }
+    fx.engine.actionManager.addAction(std::make_unique<GainEnergyAction>(fx.engine.combatState->player, 2));
+    fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+    return fx;
 }
 
 class FixedThornsPower final : public AbstractPower {
@@ -50,15 +47,15 @@ public:
 }  // namespace
 
 TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][regression]") {
-    CombatFlow flow;
-
     SECTION("SlaverBlue Rake scales Weak by ascension") {
         const struct { int asc; int expectedWeak; } cases[] = {
             {0, 1},
             {17, 2},
         };
         for (const auto& tc : cases) {
-            GameEngine engine = createAct1Engine({createMonster(MonsterId::SLAVER_BLUE, tc.asc)});
+            auto fx = createAct1Engine({createMonster(MonsterId::SLAVER_BLUE, tc.asc)});
+            auto& engine = fx.engine;
+            auto& flow = fx.flow;
             auto slaver = engine.combatState->monsters[0];
             for (int i = 0; i < 30; ++i) {
                 slaver->rollIntent(engine);
@@ -72,36 +69,34 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
     }
 
     SECTION("FungiBeast SporeCloud applies Vulnerable only while another monster lives") {
-        GameEngine solo = createAct1Engine({createMonster(MonsterId::FUNGI_BEAST, 0)});
+        auto soloFx = createAct1Engine({createMonster(MonsterId::FUNGI_BEAST, 0)});
+        auto& solo = soloFx.engine;
         auto soloFungi = solo.combatState->monsters[0];
-        solo.eventBus.publish(EventType::PHASE_BATTLE_START, solo);
-        solo.actionManager.executeUntilBlocked(solo, flow);
         solo.actionManager.addAction(std::make_unique<DamageAction>(
             solo.combatState->player, soloFungi, soloFungi->max_hp, DamageType::ATTACK));
-        solo.actionManager.executeUntilBlocked(solo, flow);
+        solo.actionManager.executeUntilBlocked(solo, soloFx.flow);
         REQUIRE(solo.combatState->player->getPower(PowerId::VULNERABLE) == nullptr);
 
-        GameEngine pair = createAct1Engine({
+        auto pairFx = createAct1Engine({
             createMonster(MonsterId::FUNGI_BEAST, 0),
             createMonster(MonsterId::GREMLIN_THIEF, 0),
         });
+        auto& pair = pairFx.engine;
         auto fungi = pair.combatState->monsters[0];
-        pair.eventBus.publish(EventType::PHASE_BATTLE_START, pair);
-        pair.actionManager.executeUntilBlocked(pair, flow);
         pair.actionManager.addAction(std::make_unique<DamageAction>(
             pair.combatState->player, fungi, fungi->max_hp, DamageType::ATTACK));
-        pair.actionManager.executeUntilBlocked(pair, flow);
+        pair.actionManager.executeUntilBlocked(pair, pairFx.flow);
         REQUIRE(pair.combatState->player->getPower(PowerId::VULNERABLE)->getAmount() == 2);
     }
 
     SECTION("GremlinWarrior Angry triggers on unblocked attack only") {
-        GameEngine engine = createAct1Engine({createMonster(MonsterId::GREMLIN_WARRIOR, 0)});
+        auto fx = createAct1Engine({createMonster(MonsterId::GREMLIN_WARRIOR, 0)});
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto gw = engine.combatState->monsters[0];
-        engine.eventBus.publish(EventType::PHASE_BATTLE_START, engine);
-        engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(gw->getPower(PowerId::ANGRY)->getAmount() == 1);
 
-        gw->block = 10;
+        engine.actionManager.addAction(std::make_unique<GainBlockAction>(gw, 10));
         engine.actionManager.addAction(std::make_unique<DamageAction>(
             engine.combatState->player, gw, 6, DamageType::ATTACK));
         engine.actionManager.executeUntilBlocked(engine, flow);
@@ -114,28 +109,29 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
     }
 
     SECTION("GremlinFat adds Frail at asc17 and GremlinTsundere protects ally then bashes alone") {
-        GameEngine fatEng = createAct1Engine({createMonster(MonsterId::GREMLIN_FAT, 17)});
+        auto fatFx = createAct1Engine({createMonster(MonsterId::GREMLIN_FAT, 17)});
+        auto& fatEng = fatFx.engine;
         auto fat = fatEng.combatState->monsters[0];
-        fat->rollIntent(fatEng);
         fatEng.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(fat));
-        fatEng.actionManager.executeUntilBlocked(fatEng, flow);
+        fatEng.actionManager.executeUntilBlocked(fatEng, fatFx.flow);
         REQUIRE(fatEng.combatState->player->getPower(PowerId::WEAK)->getAmount() == 1);
         REQUIRE(fatEng.combatState->player->getPower(PowerId::FRAIL)->getAmount() == 1);
 
-        GameEngine tsunEng = createAct1Engine({
+        auto tsunFx = createAct1Engine({
             createMonster(MonsterId::GREMLIN_TSUNDERE, 0),
             createMonster(MonsterId::GREMLIN_THIEF, 0),
         });
+        auto& tsunEng = tsunFx.engine;
         auto tsun = tsunEng.combatState->monsters[0];
         auto thief = tsunEng.combatState->monsters[1];
-        tsun->rollIntent(tsunEng);
         REQUIRE(tsun->getRealIntent().move_name == "Protect");
         tsunEng.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(tsun));
-        tsunEng.actionManager.executeUntilBlocked(tsunEng, flow);
+        tsunEng.actionManager.executeUntilBlocked(tsunEng, tsunFx.flow);
         REQUIRE(thief->block > 0);
         REQUIRE(tsun->block == 0);
 
-        thief->current_hp = 0;
+        tsunEng.actionManager.addAction(std::make_unique<LoseHpAction>(thief, 999));
+        tsunEng.actionManager.executeUntilBlocked(tsunEng, tsunFx.flow);
         tsun->rollIntent(tsunEng);
         REQUIRE(tsun->getRealIntent().move_name == "Shield Bash");
     }
@@ -146,12 +142,16 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
             {17, "Ultimate Blast"},
         };
         for (const auto& tc : cases) {
-            GameEngine engine = createAct1Engine({createMonster(MonsterId::GREMLIN_WIZARD, tc.asc)});
+            auto fx = createAct1Engine({createMonster(MonsterId::GREMLIN_WIZARD, tc.asc)});
+            auto& engine = fx.engine;
+            auto& flow = fx.flow;
             auto wiz = engine.combatState->monsters[0];
             const char* expected[] = {"Charging", "Charging", "Ultimate Blast", tc.t4Move};
-            for (const char* name : expected) {
-                wiz->rollIntent(engine);
-                REQUIRE(wiz->getRealIntent().move_name == name);
+            for (size_t i = 0; i < 4; ++i) {
+                if (i > 0) {
+                    wiz->rollIntent(engine);
+                }
+                REQUIRE(wiz->getRealIntent().move_name == expected[i]);
                 engine.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(wiz));
                 engine.actionManager.executeUntilBlocked(engine, flow);
             }
@@ -159,10 +159,11 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
     }
 
     SECTION("SlaverRed Entangle blocks only Attacks until turn end and does not stack") {
-        GameEngine engine = createAct1Engine({createMonster(MonsterId::SLAVER_RED, 0)});
+        auto fx = createAct1Engine({createMonster(MonsterId::SLAVER_RED, 0)});
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto slaver = engine.combatState->monsters[0];
         auto p = engine.combatState->player;
-        slaver->rollIntent(engine);
         REQUIRE(slaver->getRealIntent().move_name == "Stab");
 
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
@@ -190,7 +191,9 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
             {MonsterId::SPIKE_SLIME_L, MonsterId::SPIKE_SLIME_M},
         };
         for (const auto& tc : cases) {
-            GameEngine engine = createAct1Engine({createMonster(tc.parentId, 0)});
+            auto fx = createAct1Engine({createMonster(tc.parentId, 0)});
+            auto& engine = fx.engine;
+            auto& flow = fx.flow;
             auto parent = engine.combatState->monsters[0];
             int deaths = 0;
             engine.eventBus.subscribe(EventType::ON_MONSTER_DEATH, [&](GameEngine&, void*) {
@@ -198,8 +201,6 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
                 return true;
             });
 
-            engine.eventBus.publish(EventType::PHASE_BATTLE_START, engine);
-            engine.actionManager.executeUntilBlocked(engine, flow);
             REQUIRE(parent->getPower(PowerId::SPLIT) != nullptr);
 
             int halfHp = parent->max_hp / 2;
@@ -235,41 +236,39 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
 
     SECTION("Looter steals gold, refunds on kill, skips steal if Thorns kills, and ends battle on escape") {
         // Kill after steal refunds gold
-        GameEngine killEng = createAct1Engine({createMonster(MonsterId::LOOTER, 0)});
+        auto killFx = createAct1Engine({createMonster(MonsterId::LOOTER, 0)});
+        auto& killEng = killFx.engine;
         auto kLooter = killEng.combatState->monsters[0];
-        killEng.eventBus.publish(EventType::PHASE_BATTLE_START, killEng);
-        killEng.actionManager.executeUntilBlocked(killEng, flow);
         killEng.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(kLooter));
-        killEng.actionManager.executeUntilBlocked(killEng, flow);
+        killEng.actionManager.executeUntilBlocked(killEng, killFx.flow);
         REQUIRE(killEng.runState->gold == 85);
         killEng.actionManager.addAction(std::make_unique<DamageAction>(
             killEng.combatState->player, kLooter, kLooter->max_hp, DamageType::ATTACK));
-        killEng.actionManager.executeUntilBlocked(killEng, flow);
+        killEng.actionManager.executeUntilBlocked(killEng, killFx.flow);
         REQUIRE(killEng.runState->gold == 100);
 
         // Thorns lethal on Mug swing prevents stealing gold
-        GameEngine thornsEng = createAct1Engine({createMonster(MonsterId::LOOTER, 0)});
+        auto thornsFx = createAct1Engine({createMonster(MonsterId::LOOTER, 0)});
+        auto& thornsEng = thornsFx.engine;
         auto tLooter = thornsEng.combatState->monsters[0];
-        tLooter->current_hp = 5;
-        thornsEng.eventBus.publish(EventType::PHASE_BATTLE_START, thornsEng);
+        thornsEng.actionManager.addAction(std::make_unique<LoseHpAction>(tLooter, tLooter->current_hp - 5));
         thornsEng.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             thornsEng.combatState->player, thornsEng.combatState->player, std::make_shared<FixedThornsPower>(10)));
-        thornsEng.actionManager.executeUntilBlocked(thornsEng, flow);
+        thornsEng.actionManager.executeUntilBlocked(thornsEng, thornsFx.flow);
         thornsEng.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(tLooter));
-        thornsEng.actionManager.executeUntilBlocked(thornsEng, flow);
+        thornsEng.actionManager.executeUntilBlocked(thornsEng, thornsFx.flow);
         REQUIRE(tLooter->isDead());
         REQUIRE(thornsEng.runState->gold == 100);
 
         // Escape naturally via real turn flow (Mug -> Mug -> [Lunge] -> Smoke Bomb -> Escape)
-        GameEngine escEng = createAct1Engine({createMonster(MonsterId::LOOTER, 0)});
+        auto escFx = createAct1Engine({createMonster(MonsterId::LOOTER, 0)});
+        auto& escEng = escFx.engine;
         auto eLooter = escEng.combatState->monsters[0];
         int deaths = 0;
         escEng.eventBus.subscribe(EventType::ON_MONSTER_DEATH, [&](GameEngine&, void*) {
             ++deaths;
             return true;
         });
-        escEng.eventBus.publish(EventType::PHASE_BATTLE_START, escEng);
-        escEng.actionManager.executeUntilBlocked(escEng, flow);
 
         int expectedGold = 100;
         bool sawSmokeBomb = false;
@@ -281,13 +280,13 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
                 sawSmokeBomb = true;
             }
             escEng.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(eLooter));
-            escEng.actionManager.executeUntilBlocked(escEng, flow);
+            escEng.actionManager.executeUntilBlocked(escEng, escFx.flow);
             if (move == "Smoke Bomb") {
                 REQUIRE(eLooter->block == 6);
             }
             if (!escEng.combatState->isMonsterDead) {
                 escEng.actionManager.addAction(std::make_unique<RollAllMonsterIntentsAction>());
-                escEng.actionManager.executeUntilBlocked(escEng, flow);
+                escEng.actionManager.executeUntilBlocked(escEng, escFx.flow);
             }
         }
         REQUIRE(sawSmokeBomb);
@@ -309,27 +308,25 @@ TEST_CASE("Act 1 Strong Pool core monster contracts", "[monster][act1][strong][r
 
         auto attacker = createMonster(MonsterId::GREMLIN_THIEF, 0);
         auto spy = std::make_shared<TurnStartHpSpy>();
-        GameEngine engine = createAct1Engine({attacker, spy});
+        auto fx = createAct1Engine({attacker, spy});
+        auto& engine = fx.engine;
         auto p = engine.combatState->player;
         int initHp = p->current_hp;
 
-        attacker->rollIntent(engine);
         int expectedDmg = attacker->getRealIntent().base_damage;
         engine.eventBus.publish(EventType::PHASE_MONSTER_TURN, engine);
-        engine.actionManager.executeUntilBlocked(engine, flow);
+        engine.actionManager.executeUntilBlocked(engine, fx.flow);
 
         REQUIRE(spy->observedPlayerHp == initHp - expectedDmg);
     }
 }
 
 TEST_CASE("Act 1 Elites follow vanilla move cycles and power contracts", "[monster][act1][elite][regression]") {
-    CombatFlow flow;
-
     SECTION("GremlinNob Enrage counts Skill cards including Havoc and follows asc18 pattern") {
-        GameEngine engine = createAct1Engine({createMonster(MonsterId::GREMLIN_NOB, 18)});
+        auto fx = createAct1Engine({createMonster(MonsterId::GREMLIN_NOB, 18)});
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto nob = engine.combatState->monsters[0];
-        engine.eventBus.publish(EventType::PHASE_BATTLE_START, engine);
-        engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(nob->getRealIntent().move_name == "Bellow");
 
         engine.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(nob));
@@ -356,15 +353,15 @@ TEST_CASE("Act 1 Elites follow vanilla move cycles and power contracts", "[monst
     }
 
     SECTION("Sentry alternates Bolt/Beam by slot parity and Artifact blocks only debuffs") {
-        GameEngine engine = createAct1Engine({
+        auto fx = createAct1Engine({
             createMonster(MonsterId::SENTRY, 0),
             createMonster(MonsterId::SENTRY, 0),
         });
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto s0 = engine.combatState->monsters[0];
         auto s1 = engine.combatState->monsters[1];
         auto p = engine.combatState->player;
-        engine.eventBus.publish(EventType::PHASE_BATTLE_START, engine);
-        engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(s0->getRealIntent().move_name == "Bolt");
         REQUIRE(s1->getRealIntent().move_name == "Beam");
 
@@ -392,11 +389,11 @@ TEST_CASE("Act 1 Elites follow vanilla move cycles and power contracts", "[monst
     }
 
     SECTION("Lagavulin wakes on HP loss into STUN, self-wakes in 3 turns, and stacks negative stats") {
-        GameEngine wakeEng = createAct1Engine({createMonster(MonsterId::LAGAVULIN, 0)});
+        auto wakeFx = createAct1Engine({createMonster(MonsterId::LAGAVULIN, 0)});
+        auto& wakeEng = wakeFx.engine;
+        auto& flow = wakeFx.flow;
         auto laga = wakeEng.combatState->monsters[0];
         auto p = wakeEng.combatState->player;
-        wakeEng.eventBus.publish(EventType::PHASE_BATTLE_START, wakeEng);
-        wakeEng.actionManager.executeUntilBlocked(wakeEng, flow);
         REQUIRE(laga->block == 8);
         REQUIRE(laga->getPower(PowerId::METALLICIZE)->getAmount() == 8);
         REQUIRE(laga->getRealIntent().move_name == "Sleep");
@@ -436,14 +433,13 @@ TEST_CASE("Act 1 Elites follow vanilla move cycles and power contracts", "[monst
         REQUIRE(p->getPower(PowerId::AGILITY)->getAmount() == -2);
         REQUIRE(p->getPower(PowerId::AGILITY)->type == PowerType::DEBUFF);
 
-        GameEngine sleepEng = createAct1Engine({createMonster(MonsterId::LAGAVULIN, 0)});
+        auto sleepFx = createAct1Engine({createMonster(MonsterId::LAGAVULIN, 0)});
+        auto& sleepEng = sleepFx.engine;
         auto sLaga = sleepEng.combatState->monsters[0];
-        sleepEng.eventBus.publish(EventType::PHASE_BATTLE_START, sleepEng);
-        sleepEng.actionManager.executeUntilBlocked(sleepEng, flow);
         for (int i = 0; i < 3; ++i) {
             sleepEng.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(sLaga));
             sleepEng.actionManager.addAction(std::make_unique<RollAllMonsterIntentsAction>());
-            sleepEng.actionManager.executeUntilBlocked(sleepEng, flow);
+            sleepEng.actionManager.executeUntilBlocked(sleepEng, sleepFx.flow);
         }
         REQUIRE(sLaga->getPower(PowerId::METALLICIZE) == nullptr);
         REQUIRE(sLaga->getRealIntent().move_name == "Attack");
@@ -451,13 +447,11 @@ TEST_CASE("Act 1 Elites follow vanilla move cycles and power contracts", "[monst
 }
 
 TEST_CASE("Act 1 Bosses follow vanilla phases, splits, and card interactions", "[monster][act1][boss][regression]") {
-    CombatFlow flow;
-
     SECTION("SlimeBoss cycles Goop Spray -> Preparing -> Slam and splits recursively") {
-        GameEngine engine = createAct1Engine({createMonster(MonsterId::SLIME_BOSS, 0)});
+        auto fx = createAct1Engine({createMonster(MonsterId::SLIME_BOSS, 0)});
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto boss = engine.combatState->monsters[0];
-        engine.eventBus.publish(EventType::PHASE_BATTLE_START, engine);
-        engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(boss->getRealIntent().move_name == "Goop Spray");
 
         engine.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(boss));
@@ -494,18 +488,19 @@ TEST_CASE("Act 1 Bosses follow vanilla phases, splits, and card interactions", "
     }
 
     SECTION("Hexaghost locks Divider on Activate, loops 7 steps, and upgrades only draw/discard Burns") {
-        GameEngine engine = createAct1Engine({createMonster(MonsterId::HEXAGHOST, 0)});
+        auto fx = createAct1Engine({createMonster(MonsterId::HEXAGHOST, 0)});
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto hg = engine.combatState->monsters[0];
         auto p = engine.combatState->player;
-        p->current_hp = 72;
-
-        engine.eventBus.publish(EventType::PHASE_BATTLE_START, engine);
+        engine.actionManager.addAction(std::make_unique<LoseHpAction>(p, p->current_hp - 72));
         engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(hg->getRealIntent().move_name == "Activate");
 
         engine.actionManager.addAction(std::make_unique<MonsterTakeTurnAction>(hg));
         engine.actionManager.executeUntilBlocked(engine, flow);
-        p->current_hp = 20; // Changing HP after Activate must not alter Divider
+        // Changing HP after Activate must not alter Divider
+        engine.actionManager.addAction(std::make_unique<LoseHpAction>(p, p->current_hp - 20));
         engine.actionManager.addAction(std::make_unique<RollAllMonsterIntentsAction>());
         engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(hg->getRealIntent().move_name == "Divider");
@@ -545,11 +540,11 @@ TEST_CASE("Act 1 Bosses follow vanilla phases, splits, and card interactions", "
     }
 
     SECTION("TheGuardian cycles forms, triggers ModeShift on multi-hit, and hits once per Attack card") {
-        GameEngine engine = createAct1Engine({createMonster(MonsterId::THE_GUARDIAN, 0)});
+        auto fx = createAct1Engine({createMonster(MonsterId::THE_GUARDIAN, 0)});
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto g = engine.combatState->monsters[0];
         auto p = engine.combatState->player;
-        engine.eventBus.publish(EventType::PHASE_BATTLE_START, engine);
-        engine.actionManager.executeUntilBlocked(engine, flow);
         REQUIRE(g->getRealIntent().move_name == "Charging Up");
 
         const char* cycle[] = {"Fierce Bash", "Vent Steam", "Whirlwind", "Charging Up"};
@@ -564,7 +559,7 @@ TEST_CASE("Act 1 Bosses follow vanilla phases, splits, and card interactions", "
         REQUIRE(p->getPower(PowerId::VULNERABLE)->getAmount() == 2);
         p->clearPowers(engine);
 
-        g->block = 0;
+        engine.actionManager.addAction(std::make_unique<ClearBlockAction>(g));
         engine.actionManager.addAction(std::make_unique<DamageAction>(p, g, 15, DamageType::ATTACK));
         engine.actionManager.addAction(std::make_unique<DamageAction>(p, g, 15, DamageType::ATTACK));
         engine.actionManager.addAction(std::make_unique<RollAllMonsterIntentsAction>());

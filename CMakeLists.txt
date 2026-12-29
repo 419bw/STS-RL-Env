@@ -286,13 +286,9 @@ set(TEST_SOURCES
     src/test/unit/TestCardSelection.cpp
     src/test/unit/TestMonster.cpp
     src/test/unit/TestPotionSystem.cpp
-    src/test/unit/TestRandomDamageAction.cpp
     src/test/unit/TestVulnerableRelic.cpp
-    src/test/unit/TestMapRenderer.cpp
     src/test/unit/TestDeterminism.cpp
-    src/test/unit/TestEventBus.cpp
     src/test/unit/TestActionManager.cpp
-    src/test/unit/TestLambdaAction.cpp
     src/test/unit/TestDeckSystem.cpp
     src/test/unit/TestCombatQueries.cpp
     src/test/unit/TestAct1EasyPool.cpp

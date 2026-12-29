@@ -7,20 +7,15 @@
 #include "src/power/Powers.h"
 #include "src/relic/AbstractRelic.h"
 #include "src/core/Queries.h"
-#include "src/rules/BasicRules.h"
+#include "src/test/TestHelpers.h"
 
 namespace {
 
-GameEngine createQueryTestEngine(int monsterHp = 200) {
-    GameEngine engine;
-    engine.startNewRun(42);
-    engine.startCombat(std::make_shared<Monster>("Target", monsterHp));
-    engine.combatState->enableLogging = false;
-    engine.combatState->currentPhase = StatePhase::PLAYING_CARD;
-    engine.combatState->isPlayerTurn = true;
-    engine.combatState->player->resetEnergy(5);
-    BasicRules::registerRules(engine);
-    return engine;
+TestHelpers::CombatFixture createQueryTestEngine(int monsterHp = 200) {
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", monsterHp), 42);
+    fx.engine.actionManager.addAction(std::make_unique<GainEnergyAction>(fx.engine.combatState->player, 2));
+    fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+    return fx;
 }
 
 class BlockPlayPower final : public AbstractPower {
@@ -72,10 +67,10 @@ public:
 }  // namespace
 
 TEST_CASE("PlayCard honors CanPlayCardQuery and CardCostQuery without mutating base cost", "[query][unit]") {
-    CombatFlow flow;
-
     SECTION("CanPlayCardQuery blocks play and leaves hand/energy untouched") {
-        GameEngine engine = createQueryTestEngine();
+        auto fx = createQueryTestEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto strike = createCard(CardId::STRIKE);
         engine.combatState->hand.push_back(strike);
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
@@ -89,7 +84,9 @@ TEST_CASE("PlayCard honors CanPlayCardQuery and CardCostQuery without mutating b
     }
 
     SECTION("CardCostQuery overrides spent energy without modifying card base cost") {
-        GameEngine engine = createQueryTestEngine();
+        auto fx = createQueryTestEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         engine.combatState->player->addRelic(std::make_shared<DiscountRelic>(-1), engine);
         auto bash = createCard(CardId::BASH);
         int baseCost = bash->cost;
@@ -102,7 +99,9 @@ TEST_CASE("PlayCard honors CanPlayCardQuery and CardCostQuery without mutating b
     }
 
     SECTION("costForTurn takes precedence over base cost") {
-        GameEngine engine = createQueryTestEngine();
+        auto fx = createQueryTestEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto bash = createCard(CardId::BASH);
         bash->costForTurn = 0;
         engine.combatState->hand.push_back(bash);
@@ -113,7 +112,9 @@ TEST_CASE("PlayCard honors CanPlayCardQuery and CardCostQuery without mutating b
     }
 
     SECTION("unplayable status card cannot be played") {
-        GameEngine engine = createQueryTestEngine();
+        auto fx = createQueryTestEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto wound = createCard(CardId::WOUND);
         engine.combatState->hand.push_back(wound);
 
@@ -123,10 +124,10 @@ TEST_CASE("PlayCard honors CanPlayCardQuery and CardCostQuery without mutating b
 }
 
 TEST_CASE("CanDrawQuery, HealAmountQuery, and PowerApplyQuery gate combat actions", "[query][unit]") {
-    CombatFlow flow;
-
     SECTION("CanDrawQuery suppresses drawing") {
-        GameEngine engine = createQueryTestEngine();
+        auto fx = createQueryTestEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
             engine.combatState->player, engine.combatState->player, std::make_shared<NoDrawPower>()));
@@ -138,7 +139,9 @@ TEST_CASE("CanDrawQuery, HealAmountQuery, and PowerApplyQuery gate combat action
     }
 
     SECTION("HealAmountQuery scales healing and skips dead targets") {
-        GameEngine engine = createQueryTestEngine();
+        auto fx = createQueryTestEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto p = engine.combatState->player;
         p->addRelic(std::make_shared<HealBoostRelic>(1.5f), engine);
         p->current_hp = 50;
@@ -154,7 +157,9 @@ TEST_CASE("CanDrawQuery, HealAmountQuery, and PowerApplyQuery gate combat action
     }
 
     SECTION("PowerApplyQuery negates debuff and decrements/removes charge via queue") {
-        GameEngine engine = createQueryTestEngine();
+        auto fx = createQueryTestEngine();
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
         auto target = engine.combatState->monsters[0];
         auto artifact = std::make_shared<TestArtifactPower>(2);
         engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(target, target, artifact));
@@ -174,8 +179,9 @@ TEST_CASE("CanDrawQuery, HealAmountQuery, and PowerApplyQuery gate combat action
 }
 
 TEST_CASE("MakeTempCardAction overflows full hand to discard without discard event", "[action][unit]") {
-    GameEngine engine = createQueryTestEngine();
-    CombatFlow flow;
+    auto fx = createQueryTestEngine();
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     int discardEvents = 0;
     engine.eventBus.subscribe(EventType::ON_CARD_DISCARDED, [&](GameEngine&, void*) {
         ++discardEvents;
@@ -195,8 +201,9 @@ TEST_CASE("MakeTempCardAction overflows full hand to discard without discard eve
 }
 
 TEST_CASE("Block and power events fire only on meaningful state transitions", "[event][unit]") {
-    GameEngine engine = createQueryTestEngine();
-    CombatFlow flow;
+    auto fx = createQueryTestEngine();
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
     auto target = engine.combatState->monsters[0];
 
     int gained = 0;

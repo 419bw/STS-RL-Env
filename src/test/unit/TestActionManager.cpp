@@ -1,100 +1,142 @@
 #include <catch_amalgamated.hpp>
-#include "src/engine/GameEngine.h"
-#include "src/flow/CombatFlow.h"
-#include "src/action/Actions.h"
+#include <vector>
+#include "src/action/CardPlayActions.h"
+#include "src/action/CombatActions.h"
 #include "src/action/LambdaAction.h"
-#include "src/character/Character.h"
-#include "src/rules/BasicRules.h"
+#include "src/card/Cards.h"
+#include "src/event/EventBus.h"
+#include "src/test/TestHelpers.h"
 
-static GameEngine createTestEngine() {
+TEST_CASE("ActionManager queue ordering, priority, and blocking contracts", "[actionmanager][unit]") {
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 100));
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
+    auto player = engine.combatState->player;
+    std::vector<int> order;
+
+    SECTION("FIFO ordering and addActionToFront priority") {
+        engine.actionManager.addAction(LambdaAction::make(
+            player, [&order](GameEngine&, Character*) { order.push_back(2); }));
+        engine.actionManager.addActionToFront(LambdaAction::make(
+            player, [&order](GameEngine&, Character*) { order.push_back(1); }));
+        engine.actionManager.addAction(LambdaAction::make(
+            player, [&order](GameEngine&, Character*) { order.push_back(3); }));
+
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(order == std::vector<int>{1, 2, 3});
+        REQUIRE(engine.actionManager.isQueueEmpty());
+    }
+
+    SECTION("Blocking action pauses remaining queue until selection completes") {
+        engine.combatState->hand.push_back(createCard(CardId::STRIKE));
+        engine.actionManager.addAction(LambdaAction::make(
+            player, [&order](GameEngine&, Character*) { order.push_back(1); }));
+        engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
+            PileType::HAND, SelectionPurpose::DISCARD_FROM_HAND, 1, 1));
+        engine.actionManager.addAction(LambdaAction::make(
+            player, [&order](GameEngine&, Character*) { order.push_back(2); }));
+
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(order == std::vector<int>{1});
+        REQUIRE(engine.combatState->currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
+
+        PlayerActions::chooseCard(engine, flow, 0);
+        REQUIRE(order == std::vector<int>{1, 2});
+        REQUIRE(engine.combatState->currentPhase == StatePhase::PLAYING_CARD);
+    }
+}
+
+TEST_CASE("LambdaAction skips execution when source expires or dies", "[lambdaaction][unit]") {
+    auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 100));
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
+    int runs = 0;
+
+    SECTION("alive source executes") {
+        engine.actionManager.addAction(LambdaAction::make(
+            engine.combatState->player, [&runs](GameEngine&, Character*) { ++runs; }));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(runs == 1);
+    }
+
+    SECTION("expired weak_ptr skips") {
+        engine.actionManager.addAction(LambdaAction::make(
+            std::weak_ptr<Character>(), [&runs](GameEngine&, Character*) { ++runs; }));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(runs == 0);
+    }
+
+    SECTION("dead source skips") {
+        auto dead = std::make_shared<Player>("Dead", 0);
+        engine.actionManager.addAction(LambdaAction::make(
+            dead, [&runs](GameEngine&, Character*) { ++runs; }));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(runs == 0);
+    }
+}
+
+TEST_CASE("EventBus auto-removes false-returning listeners and clear drops all", "[eventbus][unit]") {
+    EventBus bus;
     GameEngine engine;
-    engine.startNewRun(42);
-    engine.startCombat(std::make_shared<Monster>("TestMonster", 100));
-    engine.combatState->enableLogging = false;
-    engine.combatState->currentPhase = StatePhase::PLAYING_CARD;
-    BasicRules::registerRules(engine);
-    return engine;
+    int selfRemovingCalls = 0;
+    int persistentCalls = 0;
+
+    bus.subscribe(EventType::PHASE_ROUND_START, [&selfRemovingCalls](GameEngine&, void*) {
+        return ++selfRemovingCalls < 2;
+    });
+    bus.subscribe(EventType::PHASE_ROUND_START, [&persistentCalls](GameEngine&, void*) {
+        ++persistentCalls;
+        return true;
+    });
+
+    bus.publish(EventType::PHASE_ROUND_START, engine);
+    bus.publish(EventType::PHASE_ROUND_START, engine);
+    bus.publish(EventType::PHASE_ROUND_START, engine);
+    REQUIRE(selfRemovingCalls == 2);
+    REQUIRE(persistentCalls == 3);
+
+    bus.clear();
+    bus.publish(EventType::PHASE_ROUND_START, engine);
+    REQUIRE(persistentCalls == 3);
 }
 
-TEST_CASE("ActionManager executes actions in FIFO order", "[actionmanager][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-    std::vector<int> order;
+TEST_CASE("RandomDamageAction hits valid targets and skips invalid states", "[randomdamage][unit]") {
+    SECTION("single alive target takes full damage") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Lone", 100));
+        auto monster = fx.engine.combatState->monsters[0];
+        fx.engine.actionManager.addAction(std::make_unique<RandomDamageAction>(
+            fx.engine.combatState->player, 10, DamageType::ATTACK));
+        fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+        REQUIRE(monster->current_hp == 90);
+    }
 
-    auto player = engine.combatState->player;
-    engine.actionManager.addAction(
-        LambdaAction::make(std::weak_ptr<Character>(player),
-            [&order](GameEngine&, Character*) { order.push_back(1); }));
-    engine.actionManager.addAction(
-        LambdaAction::make(std::weak_ptr<Character>(player),
-            [&order](GameEngine&, Character*) { order.push_back(2); }));
-    engine.actionManager.addAction(
-        LambdaAction::make(std::weak_ptr<Character>(player),
-            [&order](GameEngine&, Character*) { order.push_back(3); }));
-
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(order == std::vector<int>{1, 2, 3});
-}
-
-TEST_CASE("ActionManager respects blocking action", "[actionmanager][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-    std::vector<int> order;
-
-    auto player = engine.combatState->player;
-    engine.actionManager.addAction(LambdaAction::make(
-        std::weak_ptr<Character>(player),
-        [&order](GameEngine& eng, Character*) {
-            order.push_back(1);
-            eng.combatState->currentPhase = StatePhase::WAITING_FOR_CARD_SELECTION;
-        }));
-    engine.actionManager.addAction(LambdaAction::make(
-        std::weak_ptr<Character>(player),
-        [&order](GameEngine&, Character*) { order.push_back(2); }));
-
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(order == std::vector<int>{1});
-}
-
-TEST_CASE("ActionManager addActionToFront has priority", "[actionmanager][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-    std::vector<int> order;
-
-    auto player = engine.combatState->player;
-    engine.actionManager.addAction(LambdaAction::make(
-        std::weak_ptr<Character>(player),
-        [&order](GameEngine&, Character*) { order.push_back(2); }));
-
-    engine.actionManager.addActionToFront(LambdaAction::make(
-        std::weak_ptr<Character>(player),
-        [&order](GameEngine&, Character*) { order.push_back(1); }));
-
-    engine.actionManager.addAction(LambdaAction::make(
-        std::weak_ptr<Character>(player),
-        [&order](GameEngine&, Character*) { order.push_back(3); }));
-
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(order == std::vector<int>{1, 2, 3});
-}
-
-TEST_CASE("ActionManager queue empties after execution", "[actionmanager][unit]") {
-    GameEngine engine = createTestEngine();
-    CombatFlow flow;
-
-    REQUIRE(engine.actionManager.isQueueEmpty());
-
-    auto player = engine.combatState->player;
-    engine.actionManager.addAction(LambdaAction::make(
-        std::weak_ptr<Character>(player),
-        [](GameEngine&, Character*) {}));
-
-    REQUIRE(!engine.actionManager.isQueueEmpty());
-
-    engine.actionManager.executeUntilBlocked(engine, flow);
-
-    REQUIRE(engine.actionManager.isQueueEmpty());
+    SECTION("empty list, all dead targets, and dead source are no-ops") {
+        struct Case { bool clearMonsters; bool killTargets; bool killSource; };
+        const Case cases[] = {
+            {true, false, false},
+            {false, true, false},
+            {false, false, true},
+        };
+        for (const auto& tc : cases) {
+            auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Target", 100));
+            auto source = fx.engine.combatState->player;
+            if (tc.clearMonsters) {
+                fx.engine.combatState->monsters.clear();
+            } else if (tc.killTargets) {
+                fx.engine.actionManager.addAction(
+                    std::make_unique<LoseHpAction>(fx.engine.combatState->monsters[0], 999));
+                fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+            }
+            if (tc.killSource) {
+                fx.engine.actionManager.addAction(std::make_unique<LoseHpAction>(source, 999));
+                fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow);
+            }
+            fx.engine.actionManager.addAction(std::make_unique<RandomDamageAction>(
+                source, 10, DamageType::ATTACK));
+            REQUIRE_NOTHROW(fx.engine.actionManager.executeUntilBlocked(fx.engine, fx.flow));
+            if (!tc.clearMonsters && !tc.killTargets) {
+                REQUIRE(fx.engine.combatState->monsters[0]->current_hp == 100);
+            }
+        }
+    }
 }

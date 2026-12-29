@@ -11,15 +11,9 @@
 #include "src/action/PlayerActions.h"
 #include "src/rules/BasicRules.h"
 #include "src/generated/DataSchema.gen.h"
+#include "src/test/TestHelpers.h"
 
-static void runToPhase(GameEngine& engine, CombatFlow& flow, BattlePhase target, int maxTicks = 50) {
-    for (int i = 0; i < maxTicks && flow.getCurrentPhase() != target; ++i) {
-        if (flow.getCurrentPhase() == BattlePhase::PLAYER_ACTION) {
-            PlayerActions::endTurn(engine, flow);
-        }
-        flow.tick(engine);
-    }
-}
+using TestHelpers::advanceCombatToPhase;
 
 TEST_CASE("CombatFlow visits all phases and ends on player death via endTurn", "[combatflow][integration]") {
     GameEngine engine;
@@ -120,7 +114,7 @@ TEST_CASE("ON_MONSTER_DEATH fires once before clearPowers", "[combatflow][regres
     BasicRules::registerRules(engine);
 
     CombatFlow flow;
-    runToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+    advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
 
     int deathEvents = 0;
     size_t powerCountDuringDeath = 0;
@@ -155,7 +149,7 @@ TEST_CASE("Turn start decays block for both sides and recharges player energy", 
     BasicRules::registerRules(engine);
 
     CombatFlow flow;
-    runToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+    advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
 
     engine.combatState->player->spendEnergy(2);
     engine.actionManager.addAction(std::make_unique<GainBlockAction>(engine.combatState->player, 9));
@@ -165,15 +159,15 @@ TEST_CASE("Turn start decays block for both sides and recharges player energy", 
     REQUIRE(engine.combatState->player->block == 9);
 
     PlayerActions::endTurn(engine, flow);
-    runToPhase(engine, flow, BattlePhase::MONSTER_TURN_END);
+    advanceCombatToPhase(engine, flow, BattlePhase::MONSTER_TURN_END);
     REQUIRE(monster->block == 7);
 
-    runToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+    advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
     REQUIRE(engine.combatState->player->getEnergy() == engine.combatState->player->getMaxEnergy());
     REQUIRE(engine.combatState->player->block == 0);
 
     PlayerActions::endTurn(engine, flow);
-    runToPhase(engine, flow, BattlePhase::MONSTER_TURN);
+    advanceCombatToPhase(engine, flow, BattlePhase::MONSTER_TURN);
     REQUIRE(monster->block == 0);
 }
 
@@ -185,7 +179,7 @@ TEST_CASE("PlayerActions::endTurn ignores calls outside idle PLAYER_ACTION", "[c
     BasicRules::registerRules(engine);
 
     CombatFlow flow;
-    runToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+    advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
 
     engine.actionManager.addAction(std::make_unique<GainBlockAction>(engine.combatState->player, 1));
     PlayerActions::endTurn(engine, flow);
@@ -210,7 +204,7 @@ TEST_CASE("PlayerActions::playCard rejects invalid target with zero side effects
     BasicRules::registerRules(engine);
 
     CombatFlow flow;
-    runToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+    advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
 
     auto strike = createCard(CardId::STRIKE);
     engine.combatState->hand.push_back(strike);
@@ -272,7 +266,7 @@ TEST_CASE("createCard factory, upgrade, clone, and CombatState cleanup", "[data]
     BasicRules::registerRules(engine);
 
     CombatFlow flow;
-    runToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+    advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
     engine.combatState->hand.push_back(bashCopy);
     REQUIRE(PlayerActions::playCard(engine, flow, bashCopy, monster) == true);
     REQUIRE(monster->getPower(PowerId::VULNERABLE) != nullptr);
