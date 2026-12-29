@@ -1,191 +1,123 @@
-# STS_CPP 编译指南
+# STS-RL-Env 编译指南
+
+构建入口与源文件清单以 [CMakeLists.txt](CMakeLists.txt) 为准，本文不再手工维护源文件列表。
+
+## 前置检查：数据生成一致性
+
+在配置或提交前确认 `src/generated/` 与 `data/*.json` 同步：
+
+```bash
+python3 tools/gen_data.py --check   # Windows 可用 python
+```
+
+若提示过期，先执行 `python3 tools/gen_data.py` 重新生成。CMake 检测到 Python3 时也会自动挂载 `check_data`（默认随构建执行）与 `gen_data` 目标。
 
 ## CMake 编译（推荐）
 
-### 1. 配置项目
+### Linux / GCC
+
+```bash
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+```
+
+运行演示：
+
+```bash
+./build/bin/STS_Game
+```
+
+### Windows / MinGW
 
 ```powershell
 cmake -B cmake_build -S . -G "MinGW Makefiles"
-```
-
-### 2. 编译
-
-```powershell
 cmake --build cmake_build
+ctest --test-dir cmake_build --output-on-failure
 ```
 
-### 3. 运行
+运行演示：
 
 ```powershell
 .\cmake_build\bin\STS_Game.exe
 ```
 
----
+> 使用 MSVC / Visual Studio 时省略 `-G "MinGW Makefiles"` 即可。
 
-## g++ 手动编译
+## Debug 与 Sanitizer（ASan / UBSan）
 
-### 1. 编译所有源文件
+在 Linux（GCC / Clang）下排查内存越界、悬垂引用、未定义行为时使用：
 
-```powershell
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\main.cpp" -o "j:\学习\项目\STS_CPP\build\main.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\action\Actions.cpp" -o "j:\学习\项目\STS_CPP\build\Actions.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\action\PlayerActions.cpp" -o "j:\学习\项目\STS_CPP\build\PlayerActions.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\action\LambdaAction.cpp" -o "j:\学习\项目\STS_CPP\build\LambdaAction.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\action\ActionManager.cpp" -o "j:\学习\项目\STS_CPP\build\ActionManager.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\character\Character.cpp" -o "j:\学习\项目\STS_CPP\build\Character.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\character\Monster.cpp" -o "j:\学习\项目\STS_CPP\build\Monster.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\character\monster\JawWorm.cpp" -o "j:\学习\项目\STS_CPP\build\JawWorm.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\card\Cards.cpp" -o "j:\学习\项目\STS_CPP\build\Cards.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\relic\Relics.cpp" -o "j:\学习\项目\STS_CPP\build\Relics.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\relic\AbstractRelic.cpp" -o "j:\学习\项目\STS_CPP\build\AbstractRelic.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\gamestate\GameState.cpp" -o "j:\学习\项目\STS_CPP\build\GameState.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\engine\GameEngine.cpp" -o "j:\学习\项目\STS_CPP\build\GameEngine.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\state\RunState.cpp" -o "j:\学习\项目\STS_CPP\build\RunState.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\state\CombatState.cpp" -o "j:\学习\项目\STS_CPP\build\CombatState.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\system\DeckSystem.cpp" -o "j:\学习\项目\STS_CPP\build\DeckSystem.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\flow\CombatFlow.cpp" -o "j:\学习\项目\STS_CPP\build\CombatFlow.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\rules\BasicRules.cpp" -o "j:\学习\项目\STS_CPP\build\BasicRules.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\power\Powers.cpp" -o "j:\学习\项目\STS_CPP\build\Powers.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\potion\Potions.cpp" -o "j:\学习\项目\STS_CPP\build\Potions.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\intent\Intent.cpp" -o "j:\学习\项目\STS_CPP\build\Intent.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\intent\IntentBrain.cpp" -o "j:\学习\项目\STS_CPP\build\IntentBrain.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\intent\FixedBrain.cpp" -o "j:\学习\项目\STS_CPP\build\FixedBrain.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\intent\RandomBrain.cpp" -o "j:\学习\项目\STS_CPP\build\RandomBrain.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\intent\AdaptiveBrain.cpp" -o "j:\学习\项目\STS_CPP\build\AdaptiveBrain.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\intent\brains\JawWormBrain.cpp" -o "j:\学习\项目\STS_CPP\build\JawWormBrain.o"
+```bash
+cmake -B build_asan -S . \
+  -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -g"
+cmake --build build_asan -j
+ctest --test-dir build_asan --output-on-failure
 ```
 
-### 地图模块（独立测试，不依赖战斗引擎）
+运行完毕后如不需保留调试产物，直接删除 `build_asan/` 即可。
 
-```powershell
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\map\GameMap.cpp" -o "j:\学习\项目\STS_CPP\build\GameMap.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\map\MapRenderer.cpp" -o "j:\学习\项目\STS_CPP\build\MapRenderer.o"
-g++ -std=c++17 -I "j:\学习\项目\STS_CPP" -c "j:\学习\项目\STS_CPP\src\test\TestMapRenderer.cpp" -o "j:\学习\项目\STS_CPP\build\TestMapRenderer.o"
-```
+## RL 训练环境编译（可选）
 
-### 2. 链接生成可执行文件
+### 1. 安装 Python 依赖
 
-```powershell
-g++ -std=c++17 "j:\学习\项目\STS_CPP\build\main.o" "j:\学习\项目\STS_CPP\build\Actions.o" "j:\学习\项目\STS_CPP\build\PlayerActions.o" "j:\学习\项目\STS_CPP\build\LambdaAction.o" "j:\学习\项目\STS_CPP\build\ActionManager.o" "j:\学习\项目\STS_CPP\build\Character.o" "j:\学习\项目\STS_CPP\build\Monster.o" "j:\学习\项目\STS_CPP\build\JawWorm.o" "j:\学习\项目\STS_CPP\build\Intent.o" "j:\学习\项目\STS_CPP\build\IntentBrain.o" "j:\学习\项目\STS_CPP\build\FixedBrain.o" "j:\学习\项目\STS_CPP\build\RandomBrain.o" "j:\学习\项目\STS_CPP\build\AdaptiveBrain.o" "j:\学习\项目\STS_CPP\build\JawWormBrain.o" "j:\学习\项目\STS_CPP\build\Cards.o" "j:\学习\项目\STS_CPP\build\Relics.o" "j:\学习\项目\STS_CPP\build\AbstractRelic.o" "j:\学习\项目\STS_CPP\build\GameState.o" "j:\学习\项目\STS_CPP\build\GameEngine.o" "j:\学习\项目\STS_CPP\build\RunState.o" "j:\学习\项目\STS_CPP\build\CombatState.o" "j:\学习\项目\STS_CPP\build\DeckSystem.o" "j:\学习\项目\STS_CPP\build\CombatFlow.o" "j:\学习\项目\STS_CPP\build\BasicRules.o" "j:\学习\项目\STS_CPP\build\Powers.o" "j:\学习\项目\STS_CPP\build\Potions.o" -o "j:\学习\项目\STS_CPP\build\STS_Game.exe"
-```
-
-#### 地图渲染测试（独立可执行文件）
-
-```powershell
-g++ -std=c++17 "j:\学习\项目\STS_CPP\build\TestMapRenderer.o" "j:\学习\项目\STS_CPP\build\GameMap.o" "j:\学习\项目\STS_CPP\build\MapRenderer.o" -o "j:\学习\项目\STS_CPP\build\TestMapRenderer.exe"
-```
-
-### 3. 运行验证
-
-```powershell
-"j:\学习\项目\STS_CPP\build\STS_Game.exe"
-```
-
-## 常见错误
-
-### fatal error: src/core/Character.h: No such file or directory
-- 错误路径：应使用 `src/character/Character.h`
-
-### fatal error: src/core/GameState.h: No such file or directory
-- 错误路径：应使用 `src/gamestate/GameState.h`
-
-### undefined reference to `ResetBrainAction::ResetBrainAction(Monster*)'
-- 原因： Actions.h 中声明了 ResetBrainAction 但未实现
-- 解决：使用 `ResetAllBrainsAction`（无参数版本）
-
-### private within this context (make_unique)
-- 原因：构造函数为 private，std::make_unique 无法访问
-- 解决：使用 `std::unique_ptr<T>(new T(...))` 代替
-
-## RL 训练环境编译
-
-### 前置依赖
-
-```powershell
+```bash
 pip install pybind11 stable-baselines3 sb3-contrib gymnasium numpy
 ```
 
-### 1. 配置项目（启用 RL 环境）
+### 2. 配置并编译
 
-```powershell
-cmake -B cmake_build_rl -S . -G "MinGW Makefiles" -DBUILD_RL_ENV=ON
+Linux / GCC：
+
+```bash
+cmake -B build_rl -S . -DBUILD_RL_ENV=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
+cmake --build build_rl -j
 ```
 
-如果 MinGW 找不到 pybind11，需要指定 Python 路径：
+Windows / MinGW：
 
 ```powershell
 cmake -B cmake_build_rl -S . -G "MinGW Makefiles" -DBUILD_RL_ENV=ON -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
-```
-
-如果使用 MSVC（Visual Studio）：
-
-```powershell
-cmake -B cmake_build_rl -S . -DBUILD_RL_ENV=ON -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
-```
-
-### 2. 编译
-
-```powershell
 cmake --build cmake_build_rl
 ```
 
-编译产物为 `cmake_build_rl/sts_env.cp3XX-win_amd64.pyd`。
+MSVC：
 
-### 2.1 部署 MinGW 运行时 DLL（仅 MinGW 编译需要）
+```powershell
+cmake -B cmake_build_rl -S . -DBUILD_RL_ENV=ON -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
+cmake --build cmake_build_rl
+```
 
-MinGW 编译的 .pyd 依赖运行时 DLL，需复制到同一目录：
+编译产物为 `sts_env*.so`（Linux）或 `sts_env*.pyd`（Windows）。
+
+### 3. MinGW 运行时 DLL（仅 Windows MinGW）
+
+MinGW 生成的 `.pyd` 依赖运行时 DLL，若导入报 `DLL load failed`，将以下 DLL 复制到 `.pyd` 同目录（路径按本机 MinGW 安装目录调整）：
 
 ```powershell
 Copy-Item "G:\mingw64\bin\libgcc_s_seh-1.dll","G:\mingw64\bin\libwinpthread-1.dll","G:\mingw64\bin\libstdc++-6.dll" -Destination "cmake_build_rl\"
 ```
 
-> MSVC 编译无需此步骤。
+### 4. 验证导入与训练
 
-### 3. 验证
-
-```powershell
-python -c "import sys; sys.path.insert(0, 'cmake_build_rl'); import sts_env; env = sts_env.STSEnv(0); print('reset obs size:', len(env.reset())); print('action space:', env.action_space_size())"
+```bash
+python3 -c "import sys; sys.path.insert(0, 'build_rl'); import sts_env; env = sts_env.STSEnv(0); print('obs:', len(env.reset()), 'actions:', env.action_space_size())"
 ```
 
-### 4. 训练
-
-```powershell
+```bash
 cd python
-python train_jawworm.py
+python3 train_jawworm.py
 ```
 
-### RL 编译常见错误
+> 注意：`python/train_jawworm.py` 默认搜索的扩展目录可能与 `build_rl` / `cmake_build_rl` 不同，按实际输出目录调整 `sys.path` 或拷贝扩展模块。
 
-#### Could not find pybind11
-- 原因：pybind11 未安装或 CMake 找不到
-- 解决：`pip install pybind11` 并用 `-Dpybind11_DIR=` 指定路径
+## 常见构建问题
 
-#### fatal error LNK1104: cannot open file 'python3xx.lib'
-- 原因：MSVC 编译时找不到 Python 库
-- 解决：确保 Python 安装时勾选了 "Download debug binaries"，或使用 MinGW
-
-#### ImportError: DLL load failed
-- 原因：编译的 .pyd 不在 Python 搜索路径中
-- 解决：将 .pyd 所在目录加入 `sys.path`，或复制到 Python site-packages
-
-## 源文件清单
-
-| 模块 | 源文件 |
-|------|--------|
-| engine | GameEngine.cpp |
-| state | RunState.cpp, CombatState.cpp |
-| action | ActionManager.cpp, Actions.cpp, PlayerActions.cpp, LambdaAction.cpp |
-| system | DeckSystem.cpp |
-| main | main.cpp |
-| character | Character.cpp, Monster.cpp, JawWorm.cpp |
-| intent | Intent.cpp, IntentBrain.cpp, FixedBrain.cpp, RandomBrain.cpp, AdaptiveBrain.cpp, JawWormBrain.cpp |
-| card | Cards.cpp |
-| relic | Relics.cpp, AbstractRelic.cpp |
-| gamestate | GameState.cpp |
-| flow | CombatFlow.cpp |
-| rules | BasicRules.cpp |
-| power | Powers.cpp |
-| potion | Potions.cpp |
-| map | MapGenerator.cpp, MapRenderer.cpp |
-| rl | STSEnv.cpp, pybind_module.cpp |
-| test | TestMapRenderer.cpp |
+| 现象 | 原因与处理 |
+| --- | --- |
+| `Generated files out of date` | `data/*.json` 改动后未重生；运行 `python3 tools/gen_data.py`（或构建 `gen_data` 目标） |
+| 新增测试未运行 | `CMakeLists.txt` 中 `TEST_SOURCES` 为显式列表，需手动添加新 `.cpp` 后重新构建 |
+| `Could not find pybind11` | 安装 `pybind11` 并通过 `-Dpybind11_DIR=...` 指定 CMake 目录 |
+| MSVC `LNK1104: cannot open file 'python3xx.lib'` | 使用 Release 配置，或确认 Python 安装了开发库 / 改用 MinGW |
+| `ImportError: DLL load failed` | 检查 `.pyd` 所在目录是否在 `sys.path` 且 MinGW 运行时 DLL 已就位 |
