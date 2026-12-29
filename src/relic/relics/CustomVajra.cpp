@@ -19,8 +19,8 @@ public:
                     return false;
                 }
 
-                AbstractCard* playedCard = static_cast<AbstractCard*>(context);
-                if (playedCard->type == CardType::ATTACK) {
+                auto* ctx = static_cast<CardPlayedContext*>(context);
+                if (ctx->card->type == CardType::ATTACK) {
                     STS_LOG(*eng.combatState, "[" << self->name << "] 触发！这是一张攻击牌，产生额外效果。\n");
                 }
                 return true;

@@ -15,8 +15,8 @@ public:
             [weakSelf](GameEngine& eng, void* context) -> bool {
                 auto self = weakSelf.lock();
                 if (!self) return false;
-                auto* card = static_cast<AbstractCard*>(context);
-                if (card->type == CardType::ATTACK) {
+                auto* ctx = static_cast<CardPlayedContext*>(context);
+                if (ctx->card->type == CardType::ATTACK) {
                     eng.actionManager.addAction(std::make_unique<GainBlockAction>(
                         self->getOwner(), self->getAmount()));
                 }

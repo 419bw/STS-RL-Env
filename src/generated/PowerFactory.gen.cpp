@@ -39,6 +39,7 @@ std::shared_ptr<AbstractPower> makePower_BRUTALITY(int amount);
 std::shared_ptr<AbstractPower> makePower_BERSERK(int amount);
 std::shared_ptr<AbstractPower> makePower_RUPTURE(int amount);
 std::shared_ptr<AbstractPower> makePower_CORRUPTION(int amount);
+std::shared_ptr<AbstractPower> makePower_DOUBLE_TAP(int amount);
 
 std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
     switch (id) {
@@ -80,6 +81,7 @@ std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
         case PowerId::BERSERK: return makePower_BERSERK(amount);
         case PowerId::RUPTURE: return makePower_RUPTURE(amount);
         case PowerId::CORRUPTION: return makePower_CORRUPTION(amount);
+        case PowerId::DOUBLE_TAP: return makePower_DOUBLE_TAP(amount);
         default: return nullptr;
     }
 }

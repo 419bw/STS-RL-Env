@@ -1,0 +1,11 @@
+{
+  "num_id": 87,
+  "id": "EXHUME",
+  "name": "发掘",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "SKILL",
+  "target": "NONE",
+  "base": { "cost": 1, "flags": ["EXHAUST"] },
+  "upgraded": { "cost": 0 }
+}

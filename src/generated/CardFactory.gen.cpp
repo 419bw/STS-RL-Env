@@ -86,6 +86,9 @@ std::shared_ptr<AbstractCard> makeCard_SEARING_BLOW();
 std::shared_ptr<AbstractCard> makeCard_BLOOD_FOR_BLOOD();
 std::shared_ptr<AbstractCard> makeCard_RUPTURE();
 std::shared_ptr<AbstractCard> makeCard_CORRUPTION();
+std::shared_ptr<AbstractCard> makeCard_DOUBLE_TAP();
+std::shared_ptr<AbstractCard> makeCard_EXHUME();
+std::shared_ptr<AbstractCard> makeCard_DUAL_WIELD();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -174,6 +177,9 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::BLOOD_FOR_BLOOD: return makeCard_BLOOD_FOR_BLOOD();
         case CardId::RUPTURE: return makeCard_RUPTURE();
         case CardId::CORRUPTION: return makeCard_CORRUPTION();
+        case CardId::DOUBLE_TAP: return makeCard_DOUBLE_TAP();
+        case CardId::EXHUME: return makeCard_EXHUME();
+        case CardId::DUAL_WIELD: return makeCard_DUAL_WIELD();
         default: return nullptr;
     }
 }

@@ -3,19 +3,15 @@
 #include "AbstractAction.h"
 #include "src/core/ForwardDeclarations.h"
 #include "src/core/Types.h"
+#include <functional>
 #include <memory>
 
-enum class CardAfterPlay {
-    NORMAL,   // 能力牌消失 / 消耗牌进消耗堆 / 其余进弃牌堆
-    EXHAUST,  // 强制进消耗堆（能力牌生效后仍消失，不触发消耗）
-    PURGE     // 仅从 limbo 移除销毁（不进弃/消耗堆，不发 ON_CARD_EXHAUSTED）
-};
-
 struct CardPlayOptions {
-    bool freeToPlay      = false; // Havoc / 双发 / 混沌药水：不扣费（X 费仍读取当前能量）
-    bool recheckLegality = false; // 手牌入口已同步校验为 false；自动打/重放为 true
-    int  resolvedCost    = 0;     // 仅 freeToPlay == false 时生效，由调用方完成 CardCostQuery 后传入
-    CardAfterPlay afterPlay = CardAfterPlay::NORMAL;
+    bool freeToPlay          = false; // Havoc / 双发 / 混沌药水：不扣费（X 费仍读取当前能量）
+    bool recheckLegality     = false; // 手牌入口已同步校验为 false；自动打/重放为 true
+    bool preserveEnergyOnUse = false; // 双发重放 X 费牌时保留原 energyOnUse，避免被已扣光的能量覆盖
+    int  resolvedCost        = 0;     // 仅 freeToPlay == false 时生效，由调用方完成 CardCostQuery 后传入
+    CardAfterPlay afterPlay  = CardAfterPlay::NORMAL;
 };
 
 bool canPlayCard(GameEngine& engine,
@@ -49,18 +45,25 @@ public:
     bool update(GameEngine& engine) override;
 };
 
+using CardFilter = std::function<bool(const std::shared_ptr<AbstractCard>&)>;
+
 class RequestCardSelectionAction : public AbstractAction {
     PileType sourcePileType;
     SelectionPurpose purpose;
     int minSelection;
     int maxSelection;
+    CardFilter filter;
+    int param;
 public:
     RequestCardSelectionAction(
         PileType pileType,
         SelectionPurpose p,
         int minAmt = 1,
-        int maxAmt = 1
-    ) : sourcePileType(pileType), purpose(p), minSelection(minAmt), maxSelection(maxAmt) {}
+        int maxAmt = 1,
+        CardFilter cardFilter = nullptr,
+        int actionParam = 0
+    ) : sourcePileType(pileType), purpose(p), minSelection(minAmt), maxSelection(maxAmt),
+        filter(std::move(cardFilter)), param(actionParam) {}
 
     bool update(GameEngine& engine) override;
 };

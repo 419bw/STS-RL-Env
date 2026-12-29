@@ -170,6 +170,10 @@ void PlayerActions::chooseCards(GameEngine& engine, CombatFlow& flow, const std:
             case SelectionPurpose::PUT_ON_TOP_OF_DRAW:
                 engine.actionManager.addActionToFront(std::make_unique<MoveCardToTopOfDrawAction>(selectedCard));
                 break;
+            case SelectionPurpose::DUPLICATE_TO_HAND:
+                engine.actionManager.addActionToFront(std::make_unique<MakeTempCardAction>(
+                    selectedCard->clone(), PileType::HAND, ctx.param));
+                break;
         }
     }
 

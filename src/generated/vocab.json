@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x742F1E3075164032",
+  "schema_hash": "0x02939028AB14B3AA",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -85,7 +85,10 @@
     "SEARING_BLOW": 82,
     "BLOOD_FOR_BLOOD": 83,
     "RUPTURE": 84,
-    "CORRUPTION": 85
+    "CORRUPTION": 85,
+    "DOUBLE_TAP": 86,
+    "EXHUME": 87,
+    "DUAL_WIELD": 88
   },
   "powers": {
     "VULNERABLE": 1,
@@ -125,7 +128,8 @@
     "BRUTALITY": 35,
     "BERSERK": 36,
     "RUPTURE": 37,
-    "CORRUPTION": 38
+    "CORRUPTION": 38,
+    "DOUBLE_TAP": 39
   },
   "relics": {
     "CUSTOM_VAJRA": 1,

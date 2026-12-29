@@ -58,7 +58,7 @@ bool PlayCardAction::update(GameEngine& engine) {
 
     auto& combat = *engine.combatState;
     int effectiveCost = options.freeToPlay ? card->getEffectiveCost() : options.resolvedCost;
-    if (effectiveCost == -1) {
+    if (effectiveCost == -1 && !options.preserveEnergyOnUse) {
         // 必须在 spendEnergy(-1) 之前捕获当前能量，同时覆盖历史残留值
         card->energyOnUse = combat.player->getEnergy();
     }
@@ -66,11 +66,14 @@ bool PlayCardAction::update(GameEngine& engine) {
         combat.player->spendEnergy(effectiveCost);
     }
 
+    int rawEnergyOnUse = card->energyOnUse;
+
     // 整体插到队头并保持内部 FIFO 顺序，防止外层善后或后续排队动作抢先执行
     engine.actionManager.runAsFrontBatch([&]() {
         engine.eventBus.publish(EventType::ON_CARD_PLAYING, engine, card.get());
         card->use(engine, target);
-        engine.eventBus.publish(EventType::ON_CARD_PLAYED, engine, card.get());
+        CardPlayedContext playedCtx{card.get(), target, options.afterPlay, rawEnergyOnUse};
+        engine.eventBus.publish(EventType::ON_CARD_PLAYED, engine, &playedCtx);
         engine.actionManager.addAction(
             std::make_unique<UseCardAction>(card, options.afterPlay));
     });
@@ -187,10 +190,9 @@ bool RequestCardSelectionAction::update(GameEngine& engine) {
     }
 
     std::vector<std::shared_ptr<AbstractCard>> candidates;
-    // 若出现第二种选牌过滤需求，改为传入可选 CardFilter 回调而非继续叠加 purpose 分支
-    if (purpose == SelectionPurpose::UPGRADE_IN_HAND) {
+    if (filter) {
         for (const auto& c : *pile) {
-            if (c->canUpgrade()) {
+            if (filter(c)) {
                 candidates.push_back(c);
             }
         }
@@ -208,6 +210,7 @@ bool RequestCardSelectionAction::update(GameEngine& engine) {
     ctx.purpose = purpose;
     ctx.minSelection = std::min(this->minSelection, static_cast<int>(candidates.size()));
     ctx.maxSelection = std::min(this->maxSelection, static_cast<int>(candidates.size()));
+    ctx.param = param;
     engine.combatState->selectionCtx = ctx;
 
     if (ctx.minSelection == ctx.maxSelection) {

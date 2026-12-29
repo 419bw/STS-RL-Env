@@ -175,6 +175,19 @@ struct DamageContext {
         : target(tgt), info(src, t, a) {}
 };
 
+enum class CardAfterPlay {
+    NORMAL,   // 能力牌消失 / 消耗牌进消耗堆 / 其余进弃牌堆
+    EXHAUST,  // 强制进消耗堆（能力牌生效后仍消失，不触发消耗）
+    PURGE     // 仅从 limbo 移除销毁（不进弃/消耗堆，不发 ON_CARD_EXHAUSTED）
+};
+
+struct CardPlayedContext {
+    class AbstractCard* card;
+    std::shared_ptr<Character> target;
+    CardAfterPlay afterPlay;
+    int rawEnergyOnUse;  // 捕获于 ON_CARD_PLAYING 之前，防止重放叠加 X 药等修改
+};
+
 struct PowerContext {
     Character* source;
     Character* target;
@@ -210,7 +223,8 @@ enum class SelectionPurpose {
     MOVE_TO_HAND,           // 选一张放入手牌 (如: 全息影像、寻求)
     DISCARD_FROM_HAND,      // 从手牌选一张丢弃 (如: 绝境求生)
     UPGRADE_IN_HAND,        // 选一张手牌升级 (如: 武装)
-    PUT_ON_TOP_OF_DRAW      // 选一张放到抽牌堆顶 (如: 头槌、战吼)
+    PUT_ON_TOP_OF_DRAW,     // 选一张放到抽牌堆顶 (如: 头槌、战吼)
+    DUPLICATE_TO_HAND       // 选一张复制进手牌 (如: 双持)
 };
 
 // ==========================================
@@ -242,4 +256,5 @@ struct CardSelectionContext {
     SelectionPurpose purpose;                                  // 选完之后用来干嘛
     int minSelection = 1;                                      // 最少选几张
     int maxSelection = 1;                                      // 最多选几张
+    int param = 0;                                             // 附带参数（如双持复制份数）
 };

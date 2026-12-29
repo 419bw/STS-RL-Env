@@ -18,7 +18,8 @@ public:
             }
         } else {
             engine.actionManager.addAction(std::make_unique<RequestCardSelectionAction>(
-                PileType::HAND, SelectionPurpose::UPGRADE_IN_HAND, 1, 1));
+                PileType::HAND, SelectionPurpose::UPGRADE_IN_HAND, 1, 1,
+                [](const auto& c) { return c->canUpgrade(); }));
         }
     }
 };

@@ -18,8 +18,8 @@ public:
                 if (!self) return false;
                 auto owner = self->getOwner();
                 if (owner->isDead()) return false;
-                auto* card = static_cast<AbstractCard*>(context);
-                if (card && card->type == CardType::ATTACK) {
+                auto* ctx = static_cast<CardPlayedContext*>(context);
+                if (ctx->card && ctx->card->type == CardType::ATTACK) {
                     eng.actionManager.addAction(std::make_unique<DamageAction>(
                         owner, eng.combatState->player, self->getAmount(), DamageType::THORNS));
                 }

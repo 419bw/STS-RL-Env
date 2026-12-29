@@ -1,0 +1,11 @@
+{
+  "num_id": 88,
+  "id": "DUAL_WIELD",
+  "name": "双持",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "NONE",
+  "base": { "cost": 1, "magic": 1 },
+  "upgraded": { "magic": 2 }
+}
