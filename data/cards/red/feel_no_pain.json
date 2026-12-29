@@ -1,0 +1,11 @@
+{
+  "num_id": 47,
+  "id": "FEEL_NO_PAIN",
+  "name": "无惧疼痛",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 1, "magic": 3 },
+  "upgraded": { "magic": 4 }
+}

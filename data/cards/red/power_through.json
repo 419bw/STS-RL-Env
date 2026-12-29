@@ -1,0 +1,11 @@
+{
+  "num_id": 56,
+  "id": "POWER_THROUGH",
+  "name": "硬撑",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 1, "block": 15, "magic": 2 },
+  "upgraded": { "block": 20 }
+}

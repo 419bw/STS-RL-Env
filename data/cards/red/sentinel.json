@@ -1,0 +1,11 @@
+{
+  "num_id": 48,
+  "id": "SENTINEL",
+  "name": "哨卫",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 1, "block": 5, "magic": 2 },
+  "upgraded": { "block": 8, "magic": 3 }
+}

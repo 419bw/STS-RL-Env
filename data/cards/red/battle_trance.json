@@ -1,0 +1,11 @@
+{
+  "num_id": 55,
+  "id": "BATTLE_TRANCE",
+  "name": "战斗专注",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "NONE",
+  "base": { "cost": 0, "magic": 3 },
+  "upgraded": { "magic": 4 }
+}

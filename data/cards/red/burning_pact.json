@@ -1,0 +1,11 @@
+{
+  "num_id": 49,
+  "id": "BURNING_PACT",
+  "name": "燃烧契约",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "NONE",
+  "base": { "cost": 1, "magic": 2 },
+  "upgraded": { "magic": 3 }
+}

@@ -1,0 +1,11 @@
+{
+  "num_id": 52,
+  "id": "SEVER_SOUL",
+  "name": "断魂斩",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 2, "damage": 16 },
+  "upgraded": { "damage": 22 }
+}

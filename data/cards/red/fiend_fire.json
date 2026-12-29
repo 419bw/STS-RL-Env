@@ -1,0 +1,11 @@
+{
+  "num_id": 50,
+  "id": "FIEND_FIRE",
+  "name": "恶魔之焰",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 2, "damage": 7, "flags": ["EXHAUST"] },
+  "upgraded": { "damage": 10 }
+}

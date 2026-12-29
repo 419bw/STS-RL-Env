@@ -1,0 +1,11 @@
+{
+  "num_id": 46,
+  "id": "DARK_EMBRACE",
+  "name": "黑暗之拥",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 2, "magic": 1 },
+  "upgraded": { "cost": 1 }
+}

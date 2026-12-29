@@ -1,0 +1,11 @@
+{
+  "num_id": 53,
+  "id": "EVOLVE",
+  "name": "进化",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 1, "magic": 1 },
+  "upgraded": { "magic": 2 }
+}

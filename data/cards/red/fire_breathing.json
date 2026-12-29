@@ -1,0 +1,11 @@
+{
+  "num_id": 54,
+  "id": "FIRE_BREATHING",
+  "name": "火焰吐息",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 1, "magic": 6 },
+  "upgraded": { "magic": 10 }
+}

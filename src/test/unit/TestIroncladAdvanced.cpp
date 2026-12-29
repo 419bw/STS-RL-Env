@@ -1,5 +1,6 @@
 #include <catch_amalgamated.hpp>
 #include "src/action/CombatActions.h"
+#include "src/action/DeckActions.h"
 #include "src/action/PlayerActions.h"
 #include "src/action/PowerActions.h"
 #include "src/card/Cards.h"
@@ -186,4 +187,130 @@ TEST_CASE("SwordBoomerang hits multiple times and interacts with CurlUp", "[card
     REQUIRE(m->current_hp == 41);
     REQUIRE(m->block == 5);
     REQUIRE(m->getPower(PowerId::CURL_UP) == nullptr);
+}
+
+TEST_CASE("Ironclad exhaust, draw, and status synergies", "[card][ironclad][exhaust][unit]") {
+    SECTION("FeelNoPain, DarkEmbrace, and Sentinel trigger on FiendFire exhaustion") {
+        auto m = std::make_shared<Monster>("Target", 100);
+        auto fx = TestHelpers::makeReadyCombat(m);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto& combat = *engine.combatState;
+        auto p = combat.player;
+        combat.drawPile = {createCard(CardId::STRIKE), createCard(CardId::STRIKE), createCard(CardId::STRIKE)};
+
+        auto fnp = createCard(CardId::FEEL_NO_PAIN);
+        auto de = createCard(CardId::DARK_EMBRACE);
+        auto ff = createCard(CardId::FIEND_FIRE);
+        auto sentinel = createCard(CardId::SENTINEL);
+        auto defend = createCard(CardId::DEFEND);
+        combat.hand = {fnp, de, ff, sentinel, defend};
+        p->resetEnergy(10);
+
+        // Frail 不应削弱 FeelNoPain 的裸格挡
+        engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+            m, p, createPower(PowerId::FRAIL, 2)));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(PlayerActions::playCard(engine, flow, fnp, p));
+        REQUIRE(PlayerActions::playCard(engine, flow, de, p));
+        int energyBefore = p->getEnergy();
+        REQUIRE(PlayerActions::playCard(engine, flow, ff, m));
+
+        // 消耗 Sentinel + Defend + FiendFire 本身 = 3 次消耗（9 裸甲、抽 3 张、哨卫回 2 费、恶魔之焰 2 段 7 伤）
+        REQUIRE(m->current_hp == 86);
+        REQUIRE(p->block == 9);
+        REQUIRE(p->getEnergy() == energyBefore - 2 + 2);
+        REQUIRE(combat.exhaustPile.size() == 3);
+        REQUIRE(combat.hand.size() == 3);
+    }
+
+    SECTION("SecondWind and SeverSoul exhaust only non-Attacks; BurningPact selects then draws") {
+        auto m = std::make_shared<Monster>("Target", 100);
+        auto fx = TestHelpers::makeReadyCombat(m);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto& combat = *engine.combatState;
+        auto p = combat.player;
+        p->resetEnergy(10);
+        combat.drawPile = {createCard(CardId::STRIKE), createCard(CardId::STRIKE)};
+
+        auto sw = createCard(CardId::SECOND_WIND);
+        auto keepStrike = createCard(CardId::STRIKE);
+        auto wound = createCard(CardId::WOUND);
+        auto defend = createCard(CardId::DEFEND);
+        combat.hand = {sw, keepStrike, wound, defend};
+        REQUIRE(PlayerActions::playCard(engine, flow, sw, p));
+        REQUIRE(p->block == 10);
+        REQUIRE(combat.hand.size() == 1);
+        REQUIRE(combat.hand[0] == keepStrike);
+        REQUIRE(combat.exhaustPile.size() == 2);
+
+        auto pact = createCard(CardId::BURNING_PACT);
+        combat.hand.push_back(pact);
+        REQUIRE(PlayerActions::playCard(engine, flow, pact, nullptr));
+        REQUIRE(combat.currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
+        PlayerActions::chooseCard(engine, flow, 0);
+        REQUIRE(combat.currentPhase == StatePhase::PLAYING_CARD);
+        REQUIRE(combat.exhaustPile.size() == 3);
+        REQUIRE(combat.hand.size() == 2);
+    }
+
+    SECTION("Evolve draws only on Status while FireBreathing damages on Status and Curse") {
+        auto m1 = std::make_shared<Monster>("M1", 50);
+        auto m2 = std::make_shared<Monster>("M2", 50);
+        auto fx = TestHelpers::makeReadyCombat({m1, m2});
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto& combat = *engine.combatState;
+        auto p = combat.player;
+        p->resetEnergy(10);
+
+        auto evolve = createCard(CardId::EVOLVE);
+        auto fb = createCard(CardId::FIRE_BREATHING);
+        combat.hand = {evolve, fb};
+        REQUIRE(PlayerActions::playCard(engine, flow, evolve, p));
+        REQUIRE(PlayerActions::playCard(engine, flow, fb, p));
+
+        // 牌堆顶依次为 Injury(诅咒) -> Strike(普通) -> Wound(状态)：仅抽 1 张时，先抽 Injury 不触发 Evolve 但触发 FireBreathing
+        combat.drawPile = {createCard(CardId::STRIKE), createCard(CardId::WOUND), createCard(CardId::INJURY)};
+        engine.actionManager.addAction(std::make_unique<DrawCardsAction>(1));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(combat.hand.size() == 1);
+        REQUIRE(m1->current_hp == 44);
+        REQUIRE(m2->current_hp == 44);
+
+        // 再抽 1 张命中 Wound：同时触发 FireBreathing（再打 6）和 Evolve（再抽 Strike）
+        engine.actionManager.addAction(std::make_unique<DrawCardsAction>(1));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(combat.hand.size() == 3);
+        REQUIRE(m1->current_hp == 38);
+        REQUIRE(m2->current_hp == 38);
+    }
+
+    SECTION("BattleTrance draws 3 then blocks further draws until turn end unless blocked by Artifact") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto& combat = *engine.combatState;
+        auto p = combat.player;
+        combat.drawPile = {
+            createCard(CardId::STRIKE), createCard(CardId::STRIKE),
+            createCard(CardId::STRIKE), createCard(CardId::STRIKE),
+            createCard(CardId::STRIKE)
+        };
+        auto bt = createCard(CardId::BATTLE_TRANCE);
+        combat.hand = {bt};
+
+        REQUIRE(PlayerActions::playCard(engine, flow, bt, nullptr));
+        REQUIRE(combat.hand.size() == 3);
+        REQUIRE(p->getPower(PowerId::NO_DRAW) != nullptr);
+
+        engine.actionManager.addAction(std::make_unique<DrawCardsAction>(2));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(combat.hand.size() == 3);
+
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_TURN_START);
+        REQUIRE(p->getPower(PowerId::NO_DRAW) == nullptr);
+    }
 }

@@ -46,6 +46,18 @@ std::shared_ptr<AbstractCard> makeCard_INFLAME();
 std::shared_ptr<AbstractCard> makeCard_UPPERCUT();
 std::shared_ptr<AbstractCard> makeCard_CARNAGE();
 std::shared_ptr<AbstractCard> makeCard_PARASITE();
+std::shared_ptr<AbstractCard> makeCard_DARK_EMBRACE();
+std::shared_ptr<AbstractCard> makeCard_FEEL_NO_PAIN();
+std::shared_ptr<AbstractCard> makeCard_SENTINEL();
+std::shared_ptr<AbstractCard> makeCard_BURNING_PACT();
+std::shared_ptr<AbstractCard> makeCard_FIEND_FIRE();
+std::shared_ptr<AbstractCard> makeCard_SECOND_WIND();
+std::shared_ptr<AbstractCard> makeCard_SEVER_SOUL();
+std::shared_ptr<AbstractCard> makeCard_EVOLVE();
+std::shared_ptr<AbstractCard> makeCard_FIRE_BREATHING();
+std::shared_ptr<AbstractCard> makeCard_BATTLE_TRANCE();
+std::shared_ptr<AbstractCard> makeCard_POWER_THROUGH();
+std::shared_ptr<AbstractCard> makeCard_RECKLESS_CHARGE();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -94,6 +106,18 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::UPPERCUT: return makeCard_UPPERCUT();
         case CardId::CARNAGE: return makeCard_CARNAGE();
         case CardId::PARASITE: return makeCard_PARASITE();
+        case CardId::DARK_EMBRACE: return makeCard_DARK_EMBRACE();
+        case CardId::FEEL_NO_PAIN: return makeCard_FEEL_NO_PAIN();
+        case CardId::SENTINEL: return makeCard_SENTINEL();
+        case CardId::BURNING_PACT: return makeCard_BURNING_PACT();
+        case CardId::FIEND_FIRE: return makeCard_FIEND_FIRE();
+        case CardId::SECOND_WIND: return makeCard_SECOND_WIND();
+        case CardId::SEVER_SOUL: return makeCard_SEVER_SOUL();
+        case CardId::EVOLVE: return makeCard_EVOLVE();
+        case CardId::FIRE_BREATHING: return makeCard_FIRE_BREATHING();
+        case CardId::BATTLE_TRANCE: return makeCard_BATTLE_TRANCE();
+        case CardId::POWER_THROUGH: return makeCard_POWER_THROUGH();
+        case CardId::RECKLESS_CHARGE: return makeCard_RECKLESS_CHARGE();
         default: return nullptr;
     }
 }

@@ -74,6 +74,8 @@ public:
     virtual void use(GameEngine& engine, std::shared_ptr<Character> target) = 0;
     // 回合末仍在手牌中的自触发效果，先于虚无消耗与金字塔弃牌判定执行
     virtual void onEndOfTurnInHand(GameEngine&, const std::shared_ptr<AbstractCard>&) {}
+    // 被消耗时触发（如哨卫回费）
+    virtual void onExhaust(GameEngine&, const std::shared_ptr<AbstractCard>&) {}
     // 从主卡组移除或变化时触发（如寄生扣最大生命）
     virtual void onRemoveFromMasterDeck(GameEngine&) {}
     virtual std::shared_ptr<AbstractCard> clone() const = 0;

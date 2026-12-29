@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x929754510EC1D46C",
+  "schema_hash": "0x475E366A2DD28392",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -45,7 +45,19 @@
     "INFLAME": 42,
     "UPPERCUT": 43,
     "CARNAGE": 44,
-    "PARASITE": 45
+    "PARASITE": 45,
+    "DARK_EMBRACE": 46,
+    "FEEL_NO_PAIN": 47,
+    "SENTINEL": 48,
+    "BURNING_PACT": 49,
+    "FIEND_FIRE": 50,
+    "SECOND_WIND": 51,
+    "SEVER_SOUL": 52,
+    "EVOLVE": 53,
+    "FIRE_BREATHING": 54,
+    "BATTLE_TRANCE": 55,
+    "POWER_THROUGH": 56,
+    "RECKLESS_CHARGE": 57
   },
   "powers": {
     "VULNERABLE": 1,
@@ -71,7 +83,12 @@
     "LOSE_AGILITY": 21,
     "THORNS": 22,
     "PLATED_ARMOR": 23,
-    "REGEN": 24
+    "REGEN": 24,
+    "DARK_EMBRACE": 25,
+    "FEEL_NO_PAIN": 26,
+    "EVOLVE": 27,
+    "FIRE_BREATHING": 28,
+    "NO_DRAW": 29
   },
   "relics": {
     "CUSTOM_VAJRA": 1,

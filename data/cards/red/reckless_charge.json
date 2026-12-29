@@ -1,0 +1,11 @@
+{
+  "num_id": 57,
+  "id": "RECKLESS_CHARGE",
+  "name": "无谋冲锋",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 0, "damage": 7 },
+  "upgraded": { "damage": 10 }
+}

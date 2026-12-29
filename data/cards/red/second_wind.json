@@ -1,0 +1,11 @@
+{
+  "num_id": 51,
+  "id": "SECOND_WIND",
+  "name": "重振旗鼓",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 1, "block": 5 },
+  "upgraded": { "block": 7 }
+}

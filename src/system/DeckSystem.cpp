@@ -117,6 +117,7 @@ void DeckSystem::moveToExhaust(GameEngine& engine, std::shared_ptr<AbstractCard>
 
     combat.exhaustPile.push_back(card);
     engine.eventBus.publish(EventType::ON_CARD_EXHAUSTED, engine, card.get());
+    card->onExhaust(engine, card);
     STS_LOG(combat, "[DeckSystem] " << card->id << " 进入消耗堆\n");
 }
 

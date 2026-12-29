@@ -22,6 +22,7 @@ void finishUnplayedCard(GameEngine& engine,
     } else if (card->isExhaust || afterPlay == CardAfterPlay::EXHAUST) {
         engine.combatState->exhaustPile.push_back(card);
         engine.eventBus.publish(EventType::ON_CARD_EXHAUSTED, engine, card.get());
+        card->onExhaust(engine, card);
         STS_LOG(*engine.combatState, "-> " << card->id << " 未打出，已消耗。\n");
     } else {
         engine.combatState->discardPile.push_back(card);
@@ -140,6 +141,7 @@ bool UseCardAction::update(GameEngine& engine) {
     } else if (targetCard->isExhaust || afterPlay == CardAfterPlay::EXHAUST) {
         engine.combatState->exhaustPile.push_back(targetCard);
         engine.eventBus.publish(EventType::ON_CARD_EXHAUSTED, engine, targetCard.get());
+        targetCard->onExhaust(engine, targetCard);
         STS_LOG(*engine.combatState, "-> " << targetCard->id << " 已消耗。\n");
     } else {
         engine.combatState->discardPile.push_back(targetCard);
