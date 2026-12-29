@@ -1,4 +1,5 @@
 #include "src/flow/RunFlow.h"
+#include "src/action/RunActions.h"
 #include "src/card/Cards.h"
 #include "src/core/RandomManager.h"
 #include "src/engine/GameEngine.h"
@@ -46,12 +47,7 @@ void RunFlow::startNewRun(GameEngine& engine,
     run.eventMonsterChance = kEconomyConfig.eventMonsterChanceInit;
     run.eventShopChance = kEconomyConfig.eventShopChanceInit;
     run.eventTreasureChance = kEconomyConfig.eventTreasureChanceInit;
-    run.rewardCtx.reset();
-    run.pendingEventReward.reset();
-    run.treasureCtx.reset();
-    run.shopCtx.reset();
-    run.eventCtx.reset();
-    run.deckSelectCtx.reset();
+    RunActions::clearTransientContexts(run);
     run.currentMapX = -1;
     run.currentMapY = -1;
 
@@ -236,9 +232,11 @@ void RunFlow::finalizeCombat(GameEngine& engine) {
     combatFlow_.setPhase(BattlePhase::BATTLE_START);
 
     if (playerDead) {
+        RunActions::clearTransientContexts(run);
         run.phase = RunPhase::RUN_OVER;
         run.isVictory = false;
     } else if (wasBoss) {
+        RunActions::clearTransientContexts(run);
         run.phase = RunPhase::RUN_OVER;
         run.isVictory = true;
     } else if (earnedReward) {

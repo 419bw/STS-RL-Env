@@ -92,12 +92,22 @@ int RunActions::healOutOfCombat(GameEngine& engine, int amount) {
     return engine.runState->player->heal(amount);
 }
 
+void RunActions::clearTransientContexts(RunState& run) {
+    run.rewardCtx.reset();
+    run.pendingEventReward.reset();
+    run.treasureCtx.reset();
+    run.shopCtx.reset();
+    run.eventCtx.reset();
+    run.deckSelectCtx.reset();
+}
+
 int RunActions::loseHpOutOfCombat(GameEngine& engine, int amount) {
     if (amount <= 0) return 0;
     auto& run = *engine.runState;
     int actual = run.player->loseHp(amount);
     if (run.player->current_hp <= 0) {
         // 未来接入蜥蜴尾巴/瓶中精灵时，在此先判复活再置 RUN_OVER
+        clearTransientContexts(run);
         run.phase = RunPhase::RUN_OVER;
         run.isVictory = false;
     }
@@ -253,12 +263,14 @@ bool RunActions::buyShopCardRemoval(GameEngine& engine) {
     }
     auto& run = *engine.runState;
     auto& shop = *run.shopCtx;
-    if (!shop.cardRemovalAvailable || run.masterDeck.empty() || !spendGold(engine, shop.cardRemovalPrice)) {
+    if (!shop.cardRemovalAvailable || run.gold < shop.cardRemovalPrice ||
+        !openDeckSelect(engine, DeckSelectPurpose::REMOVE, RunPhase::SHOP, 1, 1)) {
         return false;
     }
+    spendGold(engine, shop.cardRemovalPrice);
     shop.cardRemovalAvailable = false;
     run.cardRemovalCost += kEconomyConfig.cardRemovalStep;
-    return openDeckSelect(engine, DeckSelectPurpose::REMOVE, RunPhase::SHOP, 1, 1);
+    return true;
 }
 
 bool RunActions::leaveShop(GameEngine& engine) {

@@ -113,6 +113,7 @@ std::unique_ptr<CombatState> CombatState::createFromRun(
     RandomManager rng) {
 
     auto combat = std::make_unique<CombatState>(std::move(rng));
+    combat->enableLogging = runState.enableLogging;
 
     // 1. 玩家引用（不拷贝！）
     combat->player = runState.player;

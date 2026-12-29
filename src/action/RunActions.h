@@ -32,6 +32,7 @@ public:
     static void increaseMaxHp(GameEngine& engine, int amount);
     static void decreaseMaxHp(GameEngine& engine, int amount);
     static bool grantRelic(GameEngine& engine, std::shared_ptr<AbstractRelic> relic);
+    static void clearTransientContexts(RunState& run);
 
     // --- REWARD 阶段操作 ---
     static bool claimGold(GameEngine& engine);
