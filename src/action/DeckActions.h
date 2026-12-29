@@ -66,6 +66,21 @@ public:
     bool update(GameEngine& engine) override;
 };
 
+// 开战初洗牌并把固有牌（后续含瓶装遗物）置顶
+class PrepareOpeningDeckAction : public AbstractAction {
+public:
+    PrepareOpeningDeckAction() = default;
+    bool update(GameEngine& engine) override;
+};
+
+// 玩家回合开始抽牌：首回合固有牌超过 baseAmount 时全部上手（上限 10）
+class DrawTurnStartAction : public AbstractAction {
+    int baseAmount;
+public:
+    explicit DrawTurnStartAction(int a) : baseAmount(a) {}
+    bool update(GameEngine& engine) override;
+};
+
 // 回合末手牌结算（自触发 -> 虚无消耗），必须在 DiscardHandAction 之前执行
 class EndOfTurnHandAction : public AbstractAction {
 public:

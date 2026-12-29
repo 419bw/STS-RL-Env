@@ -2,6 +2,7 @@
 #include "src/card/AbstractCard.h"
 #include "src/engine/GameEngine.h"
 #include "src/system/DeckSystem.h"
+#include <algorithm>
 
 bool UpgradeCardAction::update(GameEngine&) {
     // 未来接入 SearingBlow 等可重复升级牌时改为 targetCard->canUpgrade() 判定
@@ -52,6 +53,21 @@ bool DrawCardsAction::update(GameEngine& engine) {
 
 bool ShuffleDiscardIntoDrawAction::update(GameEngine& engine) {
     DeckSystem::shuffleDiscardIntoDraw(engine);
+    return true;
+}
+
+bool PrepareOpeningDeckAction::update(GameEngine& engine) {
+    DeckSystem::shuffleDiscardIntoDraw(engine);
+    DeckSystem::moveInnateToTop(engine);
+    return true;
+}
+
+bool DrawTurnStartAction::update(GameEngine& engine) {
+    int drawCount = baseAmount;
+    if (engine.combatState->turnCount == 1) {
+        drawCount = std::max(drawCount, std::min(10, DeckSystem::countInnateInDraw(engine)));
+    }
+    DeckSystem::drawCards(engine, drawCount);
     return true;
 }
 
