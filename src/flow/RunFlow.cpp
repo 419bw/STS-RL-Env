@@ -208,13 +208,16 @@ bool RunFlow::chooseEventOption(GameEngine& engine, int optionIndex) {
         return false;
     }
     auto& run = *engine.runState;
-    EventOutcome outcome = EventSystem::chooseOption(engine, optionIndex);
-    if (outcome.startCombatEncounter.has_value()) {
-        run.pendingEventReward = outcome.eventReward;
-        startEncounterCombat(engine, *outcome.startCombatEncounter);
+    auto outcome = EventSystem::chooseOption(engine, optionIndex);
+    if (!outcome.has_value()) {
+        return false;
+    }
+    if (outcome->startCombatEncounter.has_value()) {
+        run.pendingEventReward = outcome->eventReward;
+        startEncounterCombat(engine, *outcome->startCombatEncounter);
         return true;
     }
-    run.phase = outcome.nextPhase;
+    run.phase = outcome->nextPhase;
     return true;
 }
 

@@ -21,13 +21,14 @@ EventId drawNextEvent(RunState& run);
 void enterEvent(GameEngine& engine, EventId id);
 
 // 执行事件选项（分发给对应单体事件实现）
-EventOutcome chooseOption(GameEngine& engine, int optionIndex);
+std::optional<EventOutcome> chooseOption(GameEngine& engine, int optionIndex);
 
 // 从 DECK_SELECT 返回 RunPhase::EVENT 时收尾
 EventOutcome onDeckSelectReturned(GameEngine& engine);
 
 // 单体事件共用的小工具函数
 bool isUnfavorableEvents(const RunState& run);
+// 局外同步扣血判死：返回 false 时调用方必须立即早退返回 RUN_OVER，避免死后继续执行后续效果
 bool loseHpAndSurvived(GameEngine& engine, int amount);
 EventOutcome finishEvent(RunState& run);
 EventOutcome startDeckSelect(GameEngine& engine, DeckSelectPurpose purpose);

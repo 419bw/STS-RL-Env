@@ -88,13 +88,13 @@ void enterEvent(GameEngine& engine, EventId id) {
     run.eventCtx = std::move(ctx);
 }
 
-EventOutcome chooseOption(GameEngine& engine, int optionIndex) {
+std::optional<EventOutcome> chooseOption(GameEngine& engine, int optionIndex) {
     auto& run = *engine.runState;
-    if (!run.eventCtx) return {RunPhase::MAP, std::nullopt, std::nullopt};
+    if (!run.eventCtx) return std::nullopt;
     auto& ctx = *run.eventCtx;
     if (optionIndex < 0 || static_cast<size_t>(optionIndex) >= ctx.options.size() ||
         !ctx.options[static_cast<size_t>(optionIndex)].enabled) {
-        return {RunPhase::EVENT, std::nullopt, std::nullopt};
+        return std::nullopt;
     }
     auto ev = createEvent(ctx.eventId);
     if (!ev) return finishEvent(run);

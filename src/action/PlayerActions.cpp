@@ -258,12 +258,12 @@ bool PlayerActions::usePotion(GameEngine& engine, CombatFlow& flow, std::shared_
 
     STS_LOG(state, "[玩家动作] 使用药水: " << potion->id << "\n");
 
+    // 先移除药水再触发回调/效果，避免订阅者或药水修改 potions 导致迭代器悬垂（potion 由按值 shared_ptr 保活）
+    engine.runState->potions.erase(it);
+
     engine.eventBus.publish(EventType::ON_POTION_USED, engine, potion.get());
 
     potion->use(engine, target);
-
-    // 全局删除药水
-    engine.runState->potions.erase(it);
 
     engine.actionManager.executeUntilBlocked(engine, flow);
 

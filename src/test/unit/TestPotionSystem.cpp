@@ -64,3 +64,27 @@ TEST_CASE("UsePotion StrengthPotion grants 2 strength and consumes potion", "[po
     REQUIRE(std::find(engine.runState->potions.begin(), engine.runState->potions.end(), potion)
             == engine.runState->potions.end());
 }
+
+TEST_CASE("UsePotion removes potion before ON_POTION_USED so mutating potions vector is safe", "[potion][unit]") {
+    CombatFlow flow;
+    GameEngine engine = createReadyEngine(flow);
+    auto used = createPotion(PotionId::STRENGTH_POTION);
+    engine.runState->potions.push_back(used);
+
+    bool callbackRan = false;
+    engine.eventBus.subscribe(EventType::ON_POTION_USED, [&](GameEngine& e, void*) {
+        callbackRan = true;
+        // 触发时当前药水应已移除，且追加新元素引发扩容不会影响后续流程
+        REQUIRE(e.runState->potions.empty());
+        for (int i = 0; i < 8; ++i) {
+            e.runState->potions.push_back(createPotion(PotionId::BLOCK_POTION));
+        }
+        return false;
+    });
+
+    REQUIRE(PlayerActions::usePotion(engine, flow, used, engine.combatState->player) == true);
+    REQUIRE(callbackRan);
+    REQUIRE(engine.runState->potions.size() == 8);
+    REQUIRE(std::find(engine.runState->potions.begin(), engine.runState->potions.end(), used)
+            == engine.runState->potions.end());
+}

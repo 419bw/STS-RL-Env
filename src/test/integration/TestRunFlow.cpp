@@ -681,4 +681,36 @@ TEST_CASE("EventSystem routing, unknown-room ramp, and all registered event cont
         }
         REQUIRE(curseSlots == 4);
     }
+
+    SECTION("LivingWall empty deck adds Leave fallback and chooseEventOption rejects invalid or disabled options") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 440, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+
+        EventSystem::enterEvent(engine, EventId::LIVING_WALL);
+        run.phase = RunPhase::EVENT;
+        REQUIRE(run.eventCtx->options.size() == 3);
+
+        run.masterDeck.clear();
+        EventSystem::enterEvent(engine, EventId::LIVING_WALL);
+        run.phase = RunPhase::EVENT;
+        REQUIRE(run.eventCtx->options.size() == 4);
+        REQUIRE_FALSE(run.eventCtx->options[0].enabled);
+        REQUIRE_FALSE(run.eventCtx->options[1].enabled);
+        REQUIRE_FALSE(run.eventCtx->options[2].enabled);
+        REQUIRE(run.eventCtx->options[3].enabled);
+        REQUIRE_FALSE(flow.chooseEventOption(engine, 0));
+        REQUIRE(flow.chooseEventOption(engine, 3));
+        REQUIRE(run.phase == RunPhase::MAP);
+
+        run.gold = 0;
+        EventSystem::enterEvent(engine, EventId::THE_CLERIC);
+        run.phase = RunPhase::EVENT;
+        REQUIRE_FALSE(run.eventCtx->options[0].enabled);
+        REQUIRE_FALSE(flow.chooseEventOption(engine, 0));
+        REQUIRE_FALSE(flow.chooseEventOption(engine, -1));
+        REQUIRE_FALSE(flow.chooseEventOption(engine, 99));
+        REQUIRE(run.phase == RunPhase::EVENT);
+    }
 }
