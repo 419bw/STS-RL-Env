@@ -36,6 +36,10 @@ public:
 
     static void moveToTopOfDraw(GameEngine& engine, std::shared_ptr<AbstractCard> card);
 
+    static void moveInnateToTop(GameEngine& engine);
+
+    static int countInnateInDraw(const GameEngine& engine);
+
     static void addCardToPile(GameEngine& engine, std::shared_ptr<AbstractCard> card, PileType pile);
 
     static void eraseFromLimbo(GameEngine& engine, std::shared_ptr<AbstractCard> card);

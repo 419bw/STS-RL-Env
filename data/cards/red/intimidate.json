@@ -1,0 +1,11 @@
+{
+  "num_id": 66,
+  "id": "INTIMIDATE",
+  "name": "威吓",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "ALL_ENEMY",
+  "base": { "cost": 0, "magic": 1, "flags": ["EXHAUST"] },
+  "upgraded": { "magic": 2 }
+}

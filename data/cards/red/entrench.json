@@ -1,0 +1,11 @@
+{
+  "num_id": 59,
+  "id": "ENTRENCH",
+  "name": "巩固",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 2 },
+  "upgraded": { "cost": 1 }
+}

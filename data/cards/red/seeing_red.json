@@ -1,0 +1,11 @@
+{
+  "num_id": 70,
+  "id": "SEEING_RED",
+  "name": "狂怒见红",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "NONE",
+  "base": { "cost": 1, "magic": 2, "flags": ["EXHAUST"] },
+  "upgraded": { "cost": 0 }
+}

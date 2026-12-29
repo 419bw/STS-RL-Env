@@ -1,0 +1,11 @@
+{
+  "num_id": 68,
+  "id": "HEMOKINESIS",
+  "name": "御血术",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1, "damage": 15, "magic": 2 },
+  "upgraded": { "damage": 20 }
+}

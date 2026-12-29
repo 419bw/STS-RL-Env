@@ -1,0 +1,11 @@
+{
+  "num_id": 65,
+  "id": "DISARM",
+  "name": "缴械",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "ENEMY",
+  "base": { "cost": 1, "magic": 2, "flags": ["EXHAUST"] },
+  "upgraded": { "magic": 3 }
+}

@@ -1,0 +1,11 @@
+{
+  "num_id": 69,
+  "id": "BLOODLETTING",
+  "name": "放血",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "magic": 2 },
+  "upgraded": { "magic": 3 }
+}

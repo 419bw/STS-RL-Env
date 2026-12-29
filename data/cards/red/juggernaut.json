@@ -1,0 +1,11 @@
+{
+  "num_id": 61,
+  "id": "JUGGERNAUT",
+  "name": "势不可挡",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 2, "magic": 5 },
+  "upgraded": { "magic": 7 }
+}

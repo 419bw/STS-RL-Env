@@ -1,0 +1,11 @@
+{
+  "num_id": 63,
+  "id": "GHOSTLY_ARMOR",
+  "name": "幽灵铠甲",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 1, "block": 10, "flags": ["ETHEREAL"] },
+  "upgraded": { "block": 13 }
+}

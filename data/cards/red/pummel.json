@@ -1,0 +1,11 @@
+{
+  "num_id": 71,
+  "id": "PUMMEL",
+  "name": "连续拳",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1, "damage": 2, "magic": 4, "flags": ["EXHAUST"] },
+  "upgraded": { "magic": 5 }
+}

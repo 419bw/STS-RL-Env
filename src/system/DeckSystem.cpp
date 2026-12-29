@@ -148,6 +148,19 @@ void DeckSystem::moveToTopOfDraw(GameEngine& engine, std::shared_ptr<AbstractCar
     combat.drawPile.push_back(card);
 }
 
+void DeckSystem::moveInnateToTop(GameEngine& engine) {
+    auto& draw = engine.combatState->drawPile;
+    // 未来接入瓶装遗物（BottledFlame / Lightning / Tornado）时，在此一并判定置顶并计入 countInnateInDraw
+    std::stable_partition(draw.begin(), draw.end(),
+        [](const std::shared_ptr<AbstractCard>& c) { return !c->isInnate; });
+}
+
+int DeckSystem::countInnateInDraw(const GameEngine& engine) {
+    const auto& draw = engine.combatState->drawPile;
+    return static_cast<int>(std::count_if(draw.begin(), draw.end(),
+        [](const std::shared_ptr<AbstractCard>& c) { return c->isInnate; }));
+}
+
 void DeckSystem::addCardToPile(GameEngine& engine, std::shared_ptr<AbstractCard> card, PileType pile) {
     auto& combat = *engine.combatState;
     switch (pile) {

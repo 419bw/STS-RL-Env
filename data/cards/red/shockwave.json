@@ -1,0 +1,11 @@
+{
+  "num_id": 67,
+  "id": "SHOCKWAVE",
+  "name": "震荡波",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "ALL_ENEMY",
+  "base": { "cost": 2, "magic": 3, "flags": ["EXHAUST"] },
+  "upgraded": { "magic": 5 }
+}

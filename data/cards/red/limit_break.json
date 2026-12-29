@@ -1,0 +1,11 @@
+{
+  "num_id": 64,
+  "id": "LIMIT_BREAK",
+  "name": "突破极限",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 1, "flags": ["EXHAUST"] },
+  "upgraded": { "flags": [] }
+}

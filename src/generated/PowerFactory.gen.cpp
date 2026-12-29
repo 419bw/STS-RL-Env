@@ -30,6 +30,13 @@ std::shared_ptr<AbstractPower> makePower_FEEL_NO_PAIN(int amount);
 std::shared_ptr<AbstractPower> makePower_EVOLVE(int amount);
 std::shared_ptr<AbstractPower> makePower_FIRE_BREATHING(int amount);
 std::shared_ptr<AbstractPower> makePower_NO_DRAW(int amount);
+std::shared_ptr<AbstractPower> makePower_BARRICADE(int amount);
+std::shared_ptr<AbstractPower> makePower_JUGGERNAUT(int amount);
+std::shared_ptr<AbstractPower> makePower_FLAME_BARRIER(int amount);
+std::shared_ptr<AbstractPower> makePower_RAGE(int amount);
+std::shared_ptr<AbstractPower> makePower_COMBUST(int amount);
+std::shared_ptr<AbstractPower> makePower_BRUTALITY(int amount);
+std::shared_ptr<AbstractPower> makePower_BERSERK(int amount);
 
 std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
     switch (id) {
@@ -62,6 +69,13 @@ std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
         case PowerId::EVOLVE: return makePower_EVOLVE(amount);
         case PowerId::FIRE_BREATHING: return makePower_FIRE_BREATHING(amount);
         case PowerId::NO_DRAW: return makePower_NO_DRAW(amount);
+        case PowerId::BARRICADE: return makePower_BARRICADE(amount);
+        case PowerId::JUGGERNAUT: return makePower_JUGGERNAUT(amount);
+        case PowerId::FLAME_BARRIER: return makePower_FLAME_BARRIER(amount);
+        case PowerId::RAGE: return makePower_RAGE(amount);
+        case PowerId::COMBUST: return makePower_COMBUST(amount);
+        case PowerId::BRUTALITY: return makePower_BRUTALITY(amount);
+        case PowerId::BERSERK: return makePower_BERSERK(amount);
         default: return nullptr;
     }
 }

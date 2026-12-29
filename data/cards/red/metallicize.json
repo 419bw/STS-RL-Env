@@ -1,0 +1,11 @@
+{
+  "num_id": 60,
+  "id": "METALLICIZE",
+  "name": "金属化",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 1, "magic": 3 },
+  "upgraded": { "magic": 4 }
+}

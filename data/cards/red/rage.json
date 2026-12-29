@@ -1,0 +1,11 @@
+{
+  "num_id": 73,
+  "id": "RAGE",
+  "name": "狂怒",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "magic": 3 },
+  "upgraded": { "magic": 5 }
+}

@@ -1,0 +1,11 @@
+{
+  "num_id": 62,
+  "id": "FLAME_BARRIER",
+  "name": "火焰屏障",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 2, "block": 12, "magic": 4 },
+  "upgraded": { "block": 16, "magic": 6 }
+}

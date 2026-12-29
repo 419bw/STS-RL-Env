@@ -1,0 +1,11 @@
+{
+  "num_id": 74,
+  "id": "COMBUST",
+  "name": "自燃",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 1, "magic": 5 },
+  "upgraded": { "magic": 7 }
+}

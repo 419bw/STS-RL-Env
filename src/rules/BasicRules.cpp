@@ -1,6 +1,8 @@
 #include "BasicRules.h"
 #include "src/engine/GameEngine.h"
 #include "src/action/Actions.h"
+#include "src/action/LambdaAction.h"
+#include "src/system/DeckSystem.h"
 #include "src/utils/Logger.h"
 #include <iostream>
 
@@ -34,20 +36,29 @@ void BasicRules::registerRules(GameEngine& engine) {
             }
             STS_LOG(*eng.combatState, "    [BasicRules] 战斗开始 -> 洗牌 + 刷新怪物意图\n");
             eng.actionManager.addAction(std::make_unique<ShuffleDiscardIntoDrawAction>());
+            // 固有牌置于抽牌堆顶，且第 1 回合超过 5 张时全部起手（上限 10 张由 drawCards 兜底）
+            eng.actionManager.addAction(LambdaAction::make(
+                eng.combatState->player, [](GameEngine& e, Character*) {
+                    DeckSystem::moveInnateToTop(e);
+                }));
             // 刷新所有怪物意图（为下回合准备）
             eng.actionManager.addAction(std::make_unique<RollAllMonsterIntentsAction>());
             return true;
         });
 
-    // 规则 2：玩家回合开始时 - 格挡衰减 -> 恢复能量 -> 抽 5 张牌
+    // 规则 2：玩家回合开始时 - 格挡衰减 -> 恢复能量 -> 抽 5 张牌（首回合兼容 >5 张固有）
     engine.eventBus.subscribe(EventType::PHASE_PLAYER_TURN_START,
         [](GameEngine& eng, void*) -> bool {
             if (!eng.combatState) return true;
             auto player = eng.combatState->player;
-            STS_LOG(*eng.combatState, "    [BasicRules] 玩家回合开始 -> 格挡衰减 + 恢复能量 + 抽 5 张牌\n");
+            int drawCount = 5;
+            if (eng.combatState->turnCount == 1) {
+                drawCount = std::max(drawCount, std::min(10, DeckSystem::countInnateInDraw(eng)));
+            }
+            STS_LOG(*eng.combatState, "    [BasicRules] 玩家回合开始 -> 格挡衰减 + 恢复能量 + 抽 " << drawCount << " 张牌\n");
             eng.actionManager.addAction(std::make_unique<ClearBlockAction>(player));
             eng.actionManager.addAction(std::make_unique<RechargeEnergyAction>(player));
-            eng.actionManager.addAction(std::make_unique<DrawCardsAction>(5));
+            eng.actionManager.addAction(std::make_unique<DrawCardsAction>(drawCount));
             return true;
         });
 

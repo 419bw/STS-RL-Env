@@ -1,0 +1,11 @@
+{
+  "num_id": 58,
+  "id": "BARRICADE",
+  "name": "壁垒",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 3 },
+  "upgraded": { "cost": 2 }
+}

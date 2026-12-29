@@ -1,0 +1,11 @@
+{
+  "num_id": 75,
+  "id": "BRUTALITY",
+  "name": "残暴",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 0, "magic": 1 },
+  "upgraded": { "flags": ["INNATE"] }
+}

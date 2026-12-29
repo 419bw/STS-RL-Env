@@ -58,6 +58,25 @@ std::shared_ptr<AbstractCard> makeCard_FIRE_BREATHING();
 std::shared_ptr<AbstractCard> makeCard_BATTLE_TRANCE();
 std::shared_ptr<AbstractCard> makeCard_POWER_THROUGH();
 std::shared_ptr<AbstractCard> makeCard_RECKLESS_CHARGE();
+std::shared_ptr<AbstractCard> makeCard_BARRICADE();
+std::shared_ptr<AbstractCard> makeCard_ENTRENCH();
+std::shared_ptr<AbstractCard> makeCard_METALLICIZE();
+std::shared_ptr<AbstractCard> makeCard_JUGGERNAUT();
+std::shared_ptr<AbstractCard> makeCard_FLAME_BARRIER();
+std::shared_ptr<AbstractCard> makeCard_GHOSTLY_ARMOR();
+std::shared_ptr<AbstractCard> makeCard_LIMIT_BREAK();
+std::shared_ptr<AbstractCard> makeCard_DISARM();
+std::shared_ptr<AbstractCard> makeCard_INTIMIDATE();
+std::shared_ptr<AbstractCard> makeCard_SHOCKWAVE();
+std::shared_ptr<AbstractCard> makeCard_HEMOKINESIS();
+std::shared_ptr<AbstractCard> makeCard_BLOODLETTING();
+std::shared_ptr<AbstractCard> makeCard_SEEING_RED();
+std::shared_ptr<AbstractCard> makeCard_PUMMEL();
+std::shared_ptr<AbstractCard> makeCard_DROPKICK();
+std::shared_ptr<AbstractCard> makeCard_RAGE();
+std::shared_ptr<AbstractCard> makeCard_COMBUST();
+std::shared_ptr<AbstractCard> makeCard_BRUTALITY();
+std::shared_ptr<AbstractCard> makeCard_BERSERK();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -118,6 +137,25 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::BATTLE_TRANCE: return makeCard_BATTLE_TRANCE();
         case CardId::POWER_THROUGH: return makeCard_POWER_THROUGH();
         case CardId::RECKLESS_CHARGE: return makeCard_RECKLESS_CHARGE();
+        case CardId::BARRICADE: return makeCard_BARRICADE();
+        case CardId::ENTRENCH: return makeCard_ENTRENCH();
+        case CardId::METALLICIZE: return makeCard_METALLICIZE();
+        case CardId::JUGGERNAUT: return makeCard_JUGGERNAUT();
+        case CardId::FLAME_BARRIER: return makeCard_FLAME_BARRIER();
+        case CardId::GHOSTLY_ARMOR: return makeCard_GHOSTLY_ARMOR();
+        case CardId::LIMIT_BREAK: return makeCard_LIMIT_BREAK();
+        case CardId::DISARM: return makeCard_DISARM();
+        case CardId::INTIMIDATE: return makeCard_INTIMIDATE();
+        case CardId::SHOCKWAVE: return makeCard_SHOCKWAVE();
+        case CardId::HEMOKINESIS: return makeCard_HEMOKINESIS();
+        case CardId::BLOODLETTING: return makeCard_BLOODLETTING();
+        case CardId::SEEING_RED: return makeCard_SEEING_RED();
+        case CardId::PUMMEL: return makeCard_PUMMEL();
+        case CardId::DROPKICK: return makeCard_DROPKICK();
+        case CardId::RAGE: return makeCard_RAGE();
+        case CardId::COMBUST: return makeCard_COMBUST();
+        case CardId::BRUTALITY: return makeCard_BRUTALITY();
+        case CardId::BERSERK: return makeCard_BERSERK();
         default: return nullptr;
     }
 }

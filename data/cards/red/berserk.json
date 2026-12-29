@@ -1,0 +1,11 @@
+{
+  "num_id": 76,
+  "id": "BERSERK",
+  "name": "狂暴",
+  "color": "RED",
+  "rarity": "RARE",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 0, "magic": 2 },
+  "upgraded": { "magic": 1 }
+}

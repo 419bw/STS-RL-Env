@@ -1,0 +1,11 @@
+{
+  "num_id": 72,
+  "id": "DROPKICK",
+  "name": "飞踢",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 1, "damage": 5 },
+  "upgraded": { "damage": 8 }
+}

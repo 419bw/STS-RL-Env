@@ -37,7 +37,14 @@ enum class PowerId : uint16_t {
     EVOLVE = 27,
     FIRE_BREATHING = 28,
     NO_DRAW = 29,
-    COUNT = 30,
+    BARRICADE = 30,
+    JUGGERNAUT = 31,
+    FLAME_BARRIER = 32,
+    RAGE = 33,
+    COMBUST = 34,
+    BRUTALITY = 35,
+    BERSERK = 36,
+    COUNT = 37,
 };
 
 struct PowerDef {
@@ -47,7 +54,7 @@ struct PowerDef {
     PowerType type = PowerType::BUFF;
 };
 
-inline constexpr size_t kMaxPowerNumId = 29;
+inline constexpr size_t kMaxPowerNumId = 36;
 inline constexpr PowerDef kPowerDefs[kMaxPowerNumId + 1] = {
     {false, PowerId::NONE, "", PowerType::BUFF},
     {true, PowerId::VULNERABLE, "易伤", PowerType::DEBUFF},
@@ -79,6 +86,13 @@ inline constexpr PowerDef kPowerDefs[kMaxPowerNumId + 1] = {
     {true, PowerId::EVOLVE, "进化", PowerType::BUFF},
     {true, PowerId::FIRE_BREATHING, "火焰吐息", PowerType::BUFF},
     {true, PowerId::NO_DRAW, "无法抽牌", PowerType::DEBUFF},
+    {true, PowerId::BARRICADE, "壁垒", PowerType::BUFF},
+    {true, PowerId::JUGGERNAUT, "势不可挡", PowerType::BUFF},
+    {true, PowerId::FLAME_BARRIER, "火焰屏障", PowerType::BUFF},
+    {true, PowerId::RAGE, "狂怒", PowerType::BUFF},
+    {true, PowerId::COMBUST, "自燃", PowerType::BUFF},
+    {true, PowerId::BRUTALITY, "残暴", PowerType::BUFF},
+    {true, PowerId::BERSERK, "狂暴", PowerType::BUFF},
 };
 
 inline const PowerDef& getPowerDef(PowerId id) {
