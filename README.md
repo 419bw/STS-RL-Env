@@ -20,7 +20,7 @@
 │   ├── system/                # DeckSystem / EncounterSystem / RewardSystem（含遗留 ActionSystem.h）
 │   ├── card/ power/ relic/ potion/ character/ intent/ map/ core/ event/ rules/ engine/ rl/
 │   ├── gamestate/             # 遗留 GameState（待彻底清理）
-│   └── test/                  # Catch2 测试（15 unit + 2 integration，63 TEST_CASE，共用 TestHelpers.h）
+│   └── test/                  # Catch2 测试（15 unit + 3 integration，68 TEST_CASE，共用 TestHelpers.h）
 ├── python/                    # Gymnasium 包装与 MaskablePPO 训练脚本（当前仍为 JawWorm 单战场景）
 └── docs/
     ├── ARCHITECTURE.md        # 双状态机边界、写入口约定、数据驱动管线与铁律
@@ -59,7 +59,7 @@ ctest --test-dir cmake_build --output-on-failure
 默认构建产物：
 
 - `STS_Game`：多怪物自动战斗演示程序（[src/main.cpp](src/main.cpp)）
-- `STS_Tests`：Catch2 测试套件（`17` 个测试文件 / `63` 个 `TEST_CASE` / `117` 个 `SECTION` / `4403` 条运行期断言，已通过验证）
+- `STS_Tests`：Catch2 测试套件（`18` 个测试文件 / `68` 个 `TEST_CASE` / `119` 个 `SECTION` / `4506` 条运行期断言，已通过验证）
 
 > 启用可选 RL 模块（`-DBUILD_RL_ENV=ON`）、ASan/UBSan 调试及常见问题见 [BUILD_GUIDE.md](BUILD_GUIDE.md)。
 

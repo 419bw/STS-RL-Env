@@ -299,6 +299,7 @@ set(TEST_SOURCES
     src/test/unit/TestRelics.cpp
     src/test/integration/TestCombatFlow.cpp
     src/test/integration/TestRunFlow.cpp
+    src/test/integration/TestEvents.cpp
 )
 
 add_executable(STS_Tests ${TEST_SOURCES})
