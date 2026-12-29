@@ -22,8 +22,9 @@ bool ApplyPowerAction::update(GameEngine& engine) {
         bool isNewPower = target->addPower(power);
 
         if (isNewPower) {
-            bool isMonsterSource = (source != engine.combatState->player);
-            if (!engine.combatState->isPlayerTurn && isMonsterSource) {
+            if (!engine.combatState->isPlayerTurn &&
+                target == engine.combatState->player &&
+                power->type == PowerType::DEBUFF) {
                 power->setJustApplied(true);
                 ENGINE_TRACE("保护罩激活: " << power->name << " 刚挂上，本轮次不掉层");
             } else {
