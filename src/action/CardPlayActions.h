@@ -5,11 +5,22 @@
 #include "src/core/Types.h"
 #include <memory>
 
-struct CardPlayOptions {
-    bool freeToPlay   = false; // Havoc / 双发 / 混沌药水：不扣费（X 费仍读取当前能量）
-    bool forceExhaust = false; // Havoc：结算完强制消耗（能力牌除外）
-    int  resolvedCost = 0;     // 仅 freeToPlay == false 时生效，由调用方完成 CardCostQuery 后传入
+enum class CardAfterPlay {
+    NORMAL,   // 能力牌消失 / 消耗牌进消耗堆 / 其余进弃牌堆
+    EXHAUST,  // 强制进消耗堆（能力牌生效后仍消失，不触发消耗）
+    PURGE     // 仅从 limbo 移除销毁（不进弃/消耗堆，不发 ON_CARD_EXHAUSTED）
 };
+
+struct CardPlayOptions {
+    bool freeToPlay      = false; // Havoc / 双发 / 混沌药水：不扣费（X 费仍读取当前能量）
+    bool recheckLegality = false; // 手牌入口已同步校验为 false；自动打/重放为 true
+    int  resolvedCost    = 0;     // 仅 freeToPlay == false 时生效，由调用方完成 CardCostQuery 后传入
+    CardAfterPlay afterPlay = CardAfterPlay::NORMAL;
+};
+
+bool canPlayCard(GameEngine& engine,
+                 const std::shared_ptr<AbstractCard>& card,
+                 const std::shared_ptr<Character>& target);
 
 class PlayCardAction : public AbstractAction {
     std::shared_ptr<AbstractCard> card;
@@ -31,10 +42,10 @@ public:
 
 class UseCardAction : public AbstractAction {
     std::shared_ptr<AbstractCard> targetCard;
-    bool forceExhaust;
+    CardAfterPlay afterPlay;
 public:
-    UseCardAction(std::shared_ptr<AbstractCard> card, bool forceExhaustCard = false)
-        : targetCard(std::move(card)), forceExhaust(forceExhaustCard) {}
+    UseCardAction(std::shared_ptr<AbstractCard> card, CardAfterPlay mode = CardAfterPlay::NORMAL)
+        : targetCard(std::move(card)), afterPlay(mode) {}
     bool update(GameEngine& engine) override;
 };
 

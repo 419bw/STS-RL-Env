@@ -1,6 +1,7 @@
 #include "CardPlayActions.h"
 #include "src/card/AbstractCard.h"
 #include "src/character/Character.h"
+#include "src/core/Queries.h"
 #include "src/engine/GameEngine.h"
 #include "src/event/EventBus.h"
 #include "src/system/DeckSystem.h"
@@ -9,6 +10,38 @@
 #include <random>
 #include <vector>
 
+namespace {
+
+// 未真正打出时的收尾：跳过 UseCardAction 的能力牌消失分支，避免被 Normality / Velvet Choker 等拦截的能力牌凭空蒸发
+void finishUnplayedCard(GameEngine& engine,
+                        const std::shared_ptr<AbstractCard>& card,
+                        CardAfterPlay afterPlay) {
+    DeckSystem::eraseFromLimbo(engine, card);
+    if (afterPlay == CardAfterPlay::PURGE) {
+        STS_LOG(*engine.combatState, "-> " << card->id << " 未打出，已销毁。\n");
+    } else if (card->isExhaust || afterPlay == CardAfterPlay::EXHAUST) {
+        engine.combatState->exhaustPile.push_back(card);
+        engine.eventBus.publish(EventType::ON_CARD_EXHAUSTED, engine, card.get());
+        STS_LOG(*engine.combatState, "-> " << card->id << " 未打出，已消耗。\n");
+    } else {
+        engine.combatState->discardPile.push_back(card);
+        STS_LOG(*engine.combatState, "-> " << card->id << " 未打出，已进弃牌堆。\n");
+    }
+}
+
+}  // namespace
+
+bool canPlayCard(GameEngine& engine,
+                 const std::shared_ptr<AbstractCard>& card,
+                 const std::shared_ptr<Character>& target) {
+    if (!card->canUse(engine, target)) {
+        return false;
+    }
+    CanPlayCardQuery query{engine.combatState->player.get(), card.get(), target.get(), true};
+    engine.combatState->player->processQuery(query);
+    return query.canPlay;
+}
+
 PlayCardAction::PlayCardAction(std::shared_ptr<AbstractCard> c,
                                std::shared_ptr<Character> tgt,
                                CardPlayOptions opts)
@@ -16,6 +49,11 @@ PlayCardAction::PlayCardAction(std::shared_ptr<AbstractCard> c,
 
 bool PlayCardAction::update(GameEngine& engine) {
     if (!card) return true;
+
+    if (options.recheckLegality && !canPlayCard(engine, card, target)) {
+        finishUnplayedCard(engine, card, options.afterPlay);
+        return true;
+    }
 
     auto& combat = *engine.combatState;
     int effectiveCost = options.freeToPlay ? card->getEffectiveCost() : options.resolvedCost;
@@ -33,7 +71,7 @@ bool PlayCardAction::update(GameEngine& engine) {
         card->use(engine, target);
         engine.eventBus.publish(EventType::ON_CARD_PLAYED, engine, card.get());
         engine.actionManager.addAction(
-            std::make_unique<UseCardAction>(card, options.forceExhaust));
+            std::make_unique<UseCardAction>(card, options.afterPlay));
     });
     return true;
 }
@@ -51,8 +89,8 @@ bool PlayTopCardAction::update(GameEngine& engine) {
     combat.drawPile.pop_back();
     combat.limbo.push_back(card);
 
+    CardAfterPlay afterPlay = exhaust ? CardAfterPlay::EXHAUST : CardAfterPlay::NORMAL;
     std::shared_ptr<Character> target = nullptr;
-    bool canResolve = true;
     switch (card->targetType) {
         case CardTarget::ENEMY: {
             std::vector<std::shared_ptr<Monster>> alive;
@@ -60,11 +98,11 @@ bool PlayTopCardAction::update(GameEngine& engine) {
                 if (!m->isDead()) alive.push_back(m);
             }
             if (alive.empty()) {
-                canResolve = false;
-            } else {
-                std::uniform_int_distribution<size_t> dist(0, alive.size() - 1);
-                target = alive[dist(combat.combatRng.cardRandomRng)];
+                finishUnplayedCard(engine, card, afterPlay);
+                return true;
             }
+            std::uniform_int_distribution<size_t> dist(0, alive.size() - 1);
+            target = alive[dist(combat.combatRng.cardRandomRng)];
             break;
         }
         case CardTarget::SELF:
@@ -75,16 +113,15 @@ bool PlayTopCardAction::update(GameEngine& engine) {
             break;
     }
 
-    if (canResolve && !card->isUnplayable) {
-        CardPlayOptions opts;
-        opts.freeToPlay = true;
-        opts.forceExhaust = exhaust;
-        engine.actionManager.addActionToFront(
-            std::make_unique<PlayCardAction>(card, target, opts));
-    } else {
-        engine.actionManager.addActionToFront(
-            std::make_unique<UseCardAction>(card, exhaust));
-    }
+    // 刻意沿用单队列 addActionToFront 而非原版的 actions + cardQueue 双队列：
+    // 保证 limbo 中只停留当前结算牌，避免多牌滞留引发升级/洗牌遗漏及能力牌蒸发等原版 Bug，
+    // 也让 Havoc 等连环翻牌符合直觉顺序（目标在上一张结算完后现选，无需 randomTarget 延迟标记）。
+    CardPlayOptions opts;
+    opts.freeToPlay = true;
+    opts.recheckLegality = true;
+    opts.afterPlay = afterPlay;
+    engine.actionManager.addActionToFront(
+        std::make_unique<PlayCardAction>(card, target, opts));
     return true;
 }
 
@@ -95,10 +132,12 @@ bool UseCardAction::update(GameEngine& engine) {
 
     DeckSystem::eraseFromLimbo(engine, targetCard);
 
-    // 能力牌优先消失，即使 forceExhaust == true 也不消耗
-    if (targetCard->type == CardType::POWER) {
+    if (afterPlay == CardAfterPlay::PURGE) {
+        STS_LOG(*engine.combatState, "-> " << targetCard->id << " 已销毁。\n");
+    } else if (targetCard->type == CardType::POWER) {
+        // 能力牌生效后优先消失，即使 afterPlay == EXHAUST 也不消耗
         STS_LOG(*engine.combatState, "-> " << targetCard->id << " (能力牌) 已生效。\n");
-    } else if (targetCard->isExhaust || forceExhaust) {
+    } else if (targetCard->isExhaust || afterPlay == CardAfterPlay::EXHAUST) {
         engine.combatState->exhaustPile.push_back(targetCard);
         engine.eventBus.publish(EventType::ON_CARD_EXHAUSTED, engine, targetCard.get());
         STS_LOG(*engine.combatState, "-> " << targetCard->id << " 已消耗。\n");

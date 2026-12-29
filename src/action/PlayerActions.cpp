@@ -64,13 +64,7 @@ bool PlayerActions::playCard(GameEngine& engine, CombatFlow& flow,
             return false;
     }
 
-    if (!card->canUse(engine, target)) {
-        return false;
-    }
-
-    CanPlayCardQuery canPlayQuery{state.player.get(), card.get(), target.get(), true};
-    state.player->processQuery(canPlayQuery);
-    if (!canPlayQuery.canPlay) {
+    if (!canPlayCard(engine, card, target)) {
         return false;
     }
 
@@ -91,8 +85,9 @@ bool PlayerActions::playCard(GameEngine& engine, CombatFlow& flow,
 
     CardPlayOptions opts;
     opts.freeToPlay = false;
-    opts.forceExhaust = false;
+    opts.recheckLegality = false;
     opts.resolvedCost = effectiveCost;
+    opts.afterPlay = CardAfterPlay::NORMAL;
     engine.actionManager.addAction(std::make_unique<PlayCardAction>(card, target, opts));
     engine.actionManager.executeUntilBlocked(engine, flow);
 

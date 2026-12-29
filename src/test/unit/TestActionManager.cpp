@@ -3,8 +3,11 @@
 #include "src/action/CardPlayActions.h"
 #include "src/action/CombatActions.h"
 #include "src/action/LambdaAction.h"
+#include "src/action/PowerActions.h"
 #include "src/card/Cards.h"
+#include "src/core/Queries.h"
 #include "src/event/EventBus.h"
+#include "src/power/Powers.h"
 #include "src/test/TestHelpers.h"
 
 TEST_CASE("ActionManager queue ordering, priority, and blocking contracts", "[actionmanager][unit]") {
@@ -138,5 +141,100 @@ TEST_CASE("RandomDamageAction hits valid targets and skips invalid states", "[ra
                 REQUIRE(fx.engine.combatState->monsters[0]->current_hp == 100);
             }
         }
+    }
+}
+
+namespace {
+struct BlockAllCardsRelic final : AbstractRelic {
+    BlockAllCardsRelic() : AbstractRelic("TestBlockAll") {}
+    void onQuery(CanPlayCardQuery& q) override { q.canPlay = false; }
+};
+}  // namespace
+
+TEST_CASE("PlayCardAction recheckLegality and CardAfterPlay routing", "[cardplay][unit]") {
+    auto monster = std::make_shared<Monster>("Target", 100);
+    auto fx = TestHelpers::makeReadyCombat(monster);
+    auto& engine = fx.engine;
+    auto& flow = fx.flow;
+    auto& combat = *engine.combatState;
+    auto player = combat.player;
+    combat.drawPile.clear();
+    combat.discardPile.clear();
+    combat.exhaustPile.clear();
+    combat.hand.clear();
+
+    SECTION("PlayTopCardAction skips unplayable Clash without triggering play events") {
+        combat.hand.push_back(createCard(CardId::DEFEND));
+        auto clash = createCard(CardId::CLASH);
+        combat.drawPile.push_back(clash);
+        int playingEvents = 0;
+        engine.eventBus.subscribe(EventType::ON_CARD_PLAYING, [&](GameEngine&, void*) {
+            ++playingEvents;
+            return true;
+        });
+
+        engine.actionManager.addAction(std::make_unique<PlayTopCardAction>(false));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(playingEvents == 0);
+        REQUIRE(monster->current_hp == 100);
+        REQUIRE(combat.limbo.empty());
+        REQUIRE(combat.discardPile == std::vector<std::shared_ptr<AbstractCard>>{clash});
+    }
+
+    SECTION("PlayTopCardAction under Entangle sends Strike to discard or exhaust") {
+        engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+            player, player, createPower(PowerId::ENTANGLE, 1)));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        int exhaustEvents = 0;
+        engine.eventBus.subscribe(EventType::ON_CARD_EXHAUSTED, [&](GameEngine&, void*) {
+            ++exhaustEvents;
+            return true;
+        });
+
+        auto strike = createCard(CardId::STRIKE);
+        combat.drawPile.push_back(strike);
+        engine.actionManager.addAction(std::make_unique<PlayTopCardAction>(true));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(monster->current_hp == 100);
+        REQUIRE(exhaustEvents == 1);
+        REQUIRE(combat.limbo.empty());
+        REQUIRE(combat.exhaustPile == std::vector<std::shared_ptr<AbstractCard>>{strike});
+    }
+
+    SECTION("Blocked POWER card does not evaporate when CanPlayCardQuery denies play") {
+        player->addRelic(std::make_shared<BlockAllCardsRelic>(), engine);
+        auto inflame = createCard(CardId::INFLAME);
+        combat.drawPile.push_back(inflame);
+
+        engine.actionManager.addAction(std::make_unique<PlayTopCardAction>(false));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(player->getPower(PowerId::STRENGTH) == nullptr);
+        REQUIRE(combat.limbo.empty());
+        REQUIRE(combat.discardPile == std::vector<std::shared_ptr<AbstractCard>>{inflame});
+    }
+
+    SECTION("CardAfterPlay::PURGE removes card from limbo without discard, exhaust, or event") {
+        auto strike = createCard(CardId::STRIKE);
+        combat.limbo.push_back(strike);
+        int exhaustEvents = 0;
+        engine.eventBus.subscribe(EventType::ON_CARD_EXHAUSTED, [&](GameEngine&, void*) {
+            ++exhaustEvents;
+            return true;
+        });
+
+        CardPlayOptions opts;
+        opts.freeToPlay = true;
+        opts.afterPlay = CardAfterPlay::PURGE;
+        engine.actionManager.addAction(std::make_unique<PlayCardAction>(strike, monster, opts));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(monster->current_hp == 94);
+        REQUIRE(exhaustEvents == 0);
+        REQUIRE(combat.limbo.empty());
+        REQUIRE(combat.discardPile.empty());
+        REQUIRE(combat.exhaustPile.empty());
     }
 }
