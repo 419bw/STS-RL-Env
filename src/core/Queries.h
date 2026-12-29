@@ -74,6 +74,12 @@ struct CardCostQuery {
     int cost;
 };
 
+struct CardExhaustQuery {
+    Player* player;
+    AbstractCard* card;
+    bool exhaust;
+};
+
 struct CanDrawQuery {
     Player* player;
     bool canDraw = true;

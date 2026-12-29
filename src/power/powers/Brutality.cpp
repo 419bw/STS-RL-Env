@@ -16,7 +16,7 @@ public:
                 if (!self) return false;
                 if (context == self->getOwner().get()) {
                     eng.actionManager.addAction(std::make_unique<LoseHpAction>(
-                        self->getOwner(), self->getAmount()));
+                        self->getOwner(), self->getAmount(), self->getOwner()));
                     eng.actionManager.addAction(std::make_unique<DrawCardsAction>(self->getAmount()));
                 }
                 return true;

@@ -138,13 +138,20 @@ bool UseCardAction::update(GameEngine& engine) {
     } else if (targetCard->type == CardType::POWER) {
         // 能力牌生效后优先消失，即使 afterPlay == EXHAUST 也不消耗
         STS_LOG(*engine.combatState, "-> " << targetCard->id << " (能力牌) 已生效。\n");
-    } else if (targetCard->isExhaust || afterPlay == CardAfterPlay::EXHAUST) {
-        engine.combatState->exhaustPile.push_back(targetCard);
-        engine.eventBus.publish(EventType::ON_CARD_EXHAUSTED, engine, targetCard.get());
-        targetCard->onExhaust(engine, targetCard);
-        STS_LOG(*engine.combatState, "-> " << targetCard->id << " 已消耗。\n");
     } else {
-        engine.combatState->discardPile.push_back(targetCard);
+        CardExhaustQuery exhaustQuery{
+            engine.combatState->player.get(),
+            targetCard.get(),
+            targetCard->isExhaust || afterPlay == CardAfterPlay::EXHAUST};
+        engine.combatState->player->processQuery(exhaustQuery);
+        if (exhaustQuery.exhaust) {
+            engine.combatState->exhaustPile.push_back(targetCard);
+            engine.eventBus.publish(EventType::ON_CARD_EXHAUSTED, engine, targetCard.get());
+            targetCard->onExhaust(engine, targetCard);
+            STS_LOG(*engine.combatState, "-> " << targetCard->id << " 已消耗。\n");
+        } else {
+            engine.combatState->discardPile.push_back(targetCard);
+        }
     }
 
     return true;
@@ -183,7 +190,7 @@ bool RequestCardSelectionAction::update(GameEngine& engine) {
     // 若出现第二种选牌过滤需求，改为传入可选 CardFilter 回调而非继续叠加 purpose 分支
     if (purpose == SelectionPurpose::UPGRADE_IN_HAND) {
         for (const auto& c : *pile) {
-            if (!c->upgraded && c->type != CardType::STATUS && c->type != CardType::CURSE) {
+            if (c->canUpgrade()) {
                 candidates.push_back(c);
             }
         }

@@ -93,3 +93,10 @@ public:
     DiscardHandAction() = default;
     bool update(GameEngine& engine) override;
 };
+
+// 回合末统一重置所有牌堆的 costForTurn，保留牌（符文金字塔等）也会按原版语义还原费用
+class ResetTurnCostsAction : public AbstractAction {
+public:
+    ResetTurnCostsAction() = default;
+    bool update(GameEngine& engine) override;
+};

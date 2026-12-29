@@ -63,8 +63,9 @@ public:
 class LoseHpAction : public AbstractAction {
     std::shared_ptr<Character> target;
     int amount;
+    std::shared_ptr<Character> source;
 public:
-    LoseHpAction(std::shared_ptr<Character> t, int a);
+    LoseHpAction(std::shared_ptr<Character> t, int a, std::shared_ptr<Character> src = nullptr);
     bool update(GameEngine& engine) override;
 };
 

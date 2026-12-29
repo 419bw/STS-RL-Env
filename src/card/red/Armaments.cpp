@@ -12,7 +12,7 @@ public:
             combat.player, stats().block));
         if (upgraded) {
             for (const auto& c : combat.hand) {
-                if (!c->upgraded && c->type != CardType::STATUS && c->type != CardType::CURSE) {
+                if (c->canUpgrade()) {
                     engine.actionManager.addAction(std::make_unique<UpgradeCardAction>(c));
                 }
             }

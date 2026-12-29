@@ -80,6 +80,9 @@ bool DamageAction::update(GameEngine& engine) {
 
         // 第三层广播：ON_HP_LOST 仅在实际掉血后发布
         if (receipt.hp_lost > 0) {
+            if (target == engine.combatState->player) {
+                ++engine.combatState->playerHpLossCount;
+            }
             if (outHpLost) *outHpLost += receipt.hp_lost;
             DamageContext ctx(target.get(), source.get(), this->damageType, receipt.hp_lost);
             engine.eventBus.publish(EventType::ON_HP_LOST, engine, &ctx);
@@ -117,17 +120,20 @@ bool RandomDamageAction::update(GameEngine& engine) {
     return true;
 }
 
-LoseHpAction::LoseHpAction(std::shared_ptr<Character> t, int a)
-    : target(t), amount(a) {}
+LoseHpAction::LoseHpAction(std::shared_ptr<Character> t, int a, std::shared_ptr<Character> src)
+    : target(t), amount(a), source(std::move(src)) {}
 
 bool LoseHpAction::update(GameEngine& engine) {
     if (!target->isDead()) {
         int actual_hp_lost = target->loseHp(amount);
 
         if (actual_hp_lost > 0) {
+            if (target == engine.combatState->player) {
+                ++engine.combatState->playerHpLossCount;
+            }
             STS_LOG(*engine.combatState, target->name << " 失去了 " << actual_hp_lost
                       << " 点生命值（无视护甲），剩余血量: " << target->current_hp << "\n");
-            DamageContext ctx(target.get(), nullptr, DamageType::HP_LOSS, actual_hp_lost);
+            DamageContext ctx(target.get(), source.get(), DamageType::HP_LOSS, actual_hp_lost);
             engine.eventBus.publish(EventType::ON_HP_LOST, engine, &ctx);
         }
     }

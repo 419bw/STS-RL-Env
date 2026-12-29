@@ -58,6 +58,7 @@ void BasicRules::registerRules(GameEngine& engine) {
             STS_LOG(*eng.combatState, "    [BasicRules] 玩家回合结束 -> 弃置所有手牌\n");
             eng.actionManager.addAction(std::make_unique<EndOfTurnHandAction>());
             eng.actionManager.addAction(std::make_unique<DiscardHandAction>());
+            eng.actionManager.addAction(std::make_unique<ResetTurnCostsAction>());
             return true;
         });
 

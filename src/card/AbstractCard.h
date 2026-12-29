@@ -63,8 +63,17 @@ public:
         }
     }
 
+    virtual bool canUpgrade() const {
+        return !upgraded && type != CardType::STATUS && type != CardType::CURSE;
+    }
+
     int getEffectiveCost() const {
         return costForTurn != -99 ? costForTurn : cost;
+    }
+
+    // 供需要按战斗状态动态调整基础费用的卡牌覆盖（如以血还血）
+    virtual int resolveBaseCost(const CombatState&) const {
+        return getEffectiveCost();
     }
 
     virtual bool canUse(GameEngine&, const std::shared_ptr<Character>&) const {

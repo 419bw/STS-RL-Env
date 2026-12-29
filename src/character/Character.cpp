@@ -262,6 +262,15 @@ void Character::processQuery(CardCostQuery& query) {
     }
 }
 
+void Character::processQuery(CardExhaustQuery& query) {
+    for (auto& power : powers) {
+        power->onQuery(query);
+    }
+    for (auto& relic : relics) {
+        relic->onQuery(query);
+    }
+}
+
 void Character::processQuery(CanDrawQuery& query) {
     for (auto& power : powers) {
         power->onQuery(query);

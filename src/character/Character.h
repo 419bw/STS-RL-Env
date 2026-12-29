@@ -31,6 +31,7 @@ struct BlockDecayQuery;
 struct EnergyRechargeQuery;
 struct CanPlayCardQuery;
 struct CardCostQuery;
+struct CardExhaustQuery;
 struct CanDrawQuery;
 struct HealAmountQuery;
 struct PowerApplyQuery;
@@ -95,6 +96,7 @@ public:
 
     void processQuery(CanPlayCardQuery& query);
     void processQuery(CardCostQuery& query);
+    void processQuery(CardExhaustQuery& query);
     void processQuery(CanDrawQuery& query);
     void processQuery(HealAmountQuery& query);
     void processQuery(PowerApplyQuery& query);

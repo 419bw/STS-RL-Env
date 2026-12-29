@@ -5,8 +5,7 @@
 #include <algorithm>
 
 bool UpgradeCardAction::update(GameEngine&) {
-    // 未来接入 SearingBlow 等可重复升级牌时改为 targetCard->canUpgrade() 判定
-    if (targetCard && !targetCard->upgraded) {
+    if (targetCard && targetCard->canUpgrade()) {
         targetCard->upgrade();
     }
     return true;
@@ -92,5 +91,10 @@ bool EndOfTurnHandAction::update(GameEngine& engine) {
 
 bool DiscardHandAction::update(GameEngine& engine) {
     DeckSystem::discardHand(engine);
+    return true;
+}
+
+bool ResetTurnCostsAction::update(GameEngine& engine) {
+    DeckSystem::resetTurnCosts(engine);
     return true;
 }

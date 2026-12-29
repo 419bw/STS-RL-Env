@@ -68,7 +68,7 @@ bool PlayerActions::playCard(GameEngine& engine, CombatFlow& flow,
         return false;
     }
 
-    CardCostQuery costQuery{state.player.get(), card.get(), card->getEffectiveCost()};
+    CardCostQuery costQuery{state.player.get(), card.get(), card->resolveBaseCost(state)};
     state.player->processQuery(costQuery);
     int effectiveCost = costQuery.cost;
 

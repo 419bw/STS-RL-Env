@@ -46,6 +46,8 @@ public:
 
     static void discardHand(GameEngine& engine);
 
+    static void resetTurnCosts(GameEngine& engine);
+
 private:
     static void eraseFromAllPiles(GameEngine& engine, std::shared_ptr<AbstractCard> card);
 };

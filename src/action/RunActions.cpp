@@ -11,7 +11,7 @@
 namespace {
 
 bool isCardUpgradeable(const std::shared_ptr<AbstractCard>& card) {
-    return card && !card->upgraded && card->type != CardType::STATUS && card->type != CardType::CURSE;
+    return card && card->canUpgrade();
 }
 
 }  // namespace

@@ -24,6 +24,7 @@ struct BlockDecayQuery;
 struct EnergyRechargeQuery;
 struct CanPlayCardQuery;
 struct CardCostQuery;
+struct CardExhaustQuery;
 struct CanDrawQuery;
 struct HealAmountQuery;
 struct PowerApplyQuery;
@@ -154,6 +155,7 @@ public:
 
     virtual void onQuery(CanPlayCardQuery& query) {}
     virtual void onQuery(CardCostQuery& query) {}
+    virtual void onQuery(CardExhaustQuery& query) {}
     virtual void onQuery(CanDrawQuery& query) {}
     virtual void onQuery(HealAmountQuery& query) {}
     virtual void onQuery(PowerApplyQuery& query) {}

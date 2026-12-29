@@ -82,6 +82,10 @@ std::shared_ptr<AbstractCard> makeCard_RAMPAGE();
 std::shared_ptr<AbstractCard> makeCard_REAPER();
 std::shared_ptr<AbstractCard> makeCard_FEED();
 std::shared_ptr<AbstractCard> makeCard_INFERNAL_BLADE();
+std::shared_ptr<AbstractCard> makeCard_SEARING_BLOW();
+std::shared_ptr<AbstractCard> makeCard_BLOOD_FOR_BLOOD();
+std::shared_ptr<AbstractCard> makeCard_RUPTURE();
+std::shared_ptr<AbstractCard> makeCard_CORRUPTION();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -166,6 +170,10 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::REAPER: return makeCard_REAPER();
         case CardId::FEED: return makeCard_FEED();
         case CardId::INFERNAL_BLADE: return makeCard_INFERNAL_BLADE();
+        case CardId::SEARING_BLOW: return makeCard_SEARING_BLOW();
+        case CardId::BLOOD_FOR_BLOOD: return makeCard_BLOOD_FOR_BLOOD();
+        case CardId::RUPTURE: return makeCard_RUPTURE();
+        case CardId::CORRUPTION: return makeCard_CORRUPTION();
         default: return nullptr;
     }
 }

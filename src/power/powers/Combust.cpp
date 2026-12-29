@@ -22,7 +22,7 @@ public:
                 auto owner = self->getOwner();
                 if (context != owner.get()) return true;
                 auto* combust = static_cast<CombustPower*>(self.get());
-                eng.actionManager.addAction(std::make_unique<LoseHpAction>(owner, combust->hpLoss_));
+                eng.actionManager.addAction(std::make_unique<LoseHpAction>(owner, combust->hpLoss_, owner));
                 for (const auto& m : eng.combatState->monsters) {
                     if (!m->isDead()) {
                         eng.actionManager.addAction(std::make_unique<DamageAction>(

@@ -215,6 +215,19 @@ void DeckSystem::discardHand(GameEngine& engine) {
     STS_LOG(combat, "[DeckSystem] 弃置所有手牌\n");
 }
 
+void DeckSystem::resetTurnCosts(GameEngine& engine) {
+    auto& combat = *engine.combatState;
+    auto clearPile = [](std::vector<std::shared_ptr<AbstractCard>>& pile) {
+        for (auto& card : pile) {
+            card->costForTurn = -99;
+        }
+    };
+    clearPile(combat.drawPile);
+    clearPile(combat.hand);
+    clearPile(combat.discardPile);
+    clearPile(combat.exhaustPile);
+}
+
 // ==========================================
 // eraseFromAllPiles - 从所有牌堆中移除
 //

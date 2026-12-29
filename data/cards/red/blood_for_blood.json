@@ -1,0 +1,11 @@
+{
+  "num_id": 83,
+  "id": "BLOOD_FOR_BLOOD",
+  "name": "以血还血",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 4, "damage": 18 },
+  "upgraded": { "cost": 3, "damage": 22 }
+}

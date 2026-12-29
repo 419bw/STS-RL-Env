@@ -14,7 +14,7 @@ public:
         auto& combat = *engine.combatState;
         int amt = static_cast<int>(combat.hand.size());
         if (amt > 0) {
-            engine.actionManager.addAction(std::make_unique<LoseHpAction>(combat.player, amt));
+            engine.actionManager.addAction(std::make_unique<LoseHpAction>(combat.player, amt, combat.player));
         }
         // 对齐原版 dontTriggerOnUseCard 自动结算：不发 ON_CARD_PLAYED / ON_CARD_DISCARDED
         engine.actionManager.addAction(LambdaAction::make(

@@ -1,0 +1,11 @@
+{
+  "num_id": 84,
+  "id": "RUPTURE",
+  "name": "撕裂",
+  "color": "RED",
+  "rarity": "UNCOMMON",
+  "type": "POWER",
+  "target": "SELF",
+  "base": { "cost": 1, "magic": 1 },
+  "upgraded": { "magic": 2 }
+}

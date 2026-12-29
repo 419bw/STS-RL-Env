@@ -33,6 +33,7 @@ public:
     // 回合计数
     // ==========================================
     int turnCount = 0;
+    int playerHpLossCount = 0;
     bool isPlayerDead = false;
     bool isMonsterDead = false;
     bool hasKilledMonster = false;

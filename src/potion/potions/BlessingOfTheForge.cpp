@@ -9,7 +9,7 @@ public:
 
     void use(GameEngine& engine, std::shared_ptr<Character>) override {
         for (const auto& c : engine.combatState->hand) {
-            if (!c->upgraded && c->type != CardType::STATUS && c->type != CardType::CURSE) {
+            if (c->canUpgrade()) {
                 engine.actionManager.addAction(std::make_unique<UpgradeCardAction>(c));
             }
         }
