@@ -136,21 +136,19 @@ bool LoseHpAction::update(GameEngine& engine) {
 GainBlockAction::GainBlockAction(std::shared_ptr<Character> t, int a)
     : target(t), amount(a) {}
 
+std::unique_ptr<GainBlockAction> GainBlockAction::fromCard(std::shared_ptr<Character> t, int baseBlock) {
+    int finalBlock = t->calculateFinalBlock(baseBlock);
+    return std::make_unique<GainBlockAction>(std::move(t), finalBlock);
+}
+
 bool GainBlockAction::update(GameEngine& engine) {
     if (!target->isDead()) {
-        int final_block = target->calculateFinalBlock(amount);
+        int gained = target->addBlockFinal(amount);
 
-        if (final_block != amount) {
-            ENGINE_TRACE("格挡计算: " << amount << " -> " << final_block
-                         << " (受状态效果影响)");
-        }
-
-        target->addBlockFinal(final_block);
-
-        STS_LOG(*engine.combatState, target->name << " 获得了 " << final_block
+        STS_LOG(*engine.combatState, target->name << " 获得了 " << gained
                   << " 点格挡，当前格挡: " << target->block << "\n");
 
-        if (final_block > 0) {
+        if (gained > 0) {
             engine.eventBus.publish(EventType::ON_BLOCK_GAINED, engine, target.get());
         }
     }

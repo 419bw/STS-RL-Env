@@ -10,7 +10,7 @@ public:
     void use(GameEngine& engine, std::shared_ptr<Character>) override {
         auto& combat = *engine.combatState;
         STS_LOG(combat, "打出了 防御!\n");
-        engine.actionManager.addAction(std::make_unique<GainBlockAction>(
+        engine.actionManager.addAction(GainBlockAction::fromCard(
             combat.player, stats().block));
     }
 };

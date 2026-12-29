@@ -7,7 +7,7 @@ public:
     ImperviousCard() : CloneableCard(CardId::IMPERVIOUS) {}
 
     void use(GameEngine& engine, std::shared_ptr<Character>) override {
-        engine.actionManager.addAction(std::make_unique<GainBlockAction>(
+        engine.actionManager.addAction(GainBlockAction::fromCard(
             engine.combatState->player, stats().block));
     }
 };

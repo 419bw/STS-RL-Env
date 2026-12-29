@@ -44,9 +44,8 @@ TEST_CASE("Weak and Frail apply exact 0.75 multipliers and respect round decay",
         } else {
             engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
                 m, p, createPower(PowerId::FRAIL, 1)));
-            engine.actionManager.addAction(std::make_unique<GainBlockAction>(p, tc.base));
             engine.actionManager.executeUntilBlocked(engine, flow);
-            REQUIRE(p->block == tc.expected);
+            REQUIRE(p->calculateFinalBlock(tc.base) == tc.expected);
         }
     }
 }

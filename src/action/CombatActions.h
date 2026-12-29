@@ -66,11 +66,14 @@ public:
     bool update(GameEngine& engine) override;
 };
 
+// 纯裸格挡（对齐原版 GainBlockAction）：不吃敏捷/脆弱；卡牌格挡统一使用 fromCard()
 class GainBlockAction : public AbstractAction {
     std::shared_ptr<Character> target;
     int amount;
 public:
     GainBlockAction(std::shared_ptr<Character> t, int a);
+    // 在入队时快照 calculateFinalBlock(baseBlock)，对齐原版 applyPowersToBlock()
+    static std::unique_ptr<GainBlockAction> fromCard(std::shared_ptr<Character> t, int baseBlock);
     bool update(GameEngine& engine) override;
 };
 
