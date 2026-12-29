@@ -1,5 +1,4 @@
 #include "src/power/AbstractPower.h"
-#include "src/action/CardPlayActions.h"
 #include "src/action/PowerActions.h"
 #include "src/card/AbstractCard.h"
 #include "src/engine/GameEngine.h"
@@ -21,18 +20,7 @@ public:
                     || self->getAmount() <= 0) {
                     return true;
                 }
-                auto copy = ctx->card->clone();
-                copy->energyOnUse = ctx->rawEnergyOnUse;
-                eng.combatState->limbo.push_back(copy);
-
-                CardPlayOptions opts;
-                opts.freeToPlay = true;
-                opts.recheckLegality = true;
-                opts.preserveEnergyOnUse = true;
-                opts.afterPlay = CardAfterPlay::PURGE;
-                eng.actionManager.addAction(
-                    std::make_unique<PlayCardAction>(copy, ctx->target, opts));
-
+                ++ctx->replayCount;
                 self->setAmount(self->getAmount() - 1);
                 if (self->getAmount() <= 0) {
                     eng.actionManager.addAction(

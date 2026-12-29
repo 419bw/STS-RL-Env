@@ -72,10 +72,23 @@ bool PlayCardAction::update(GameEngine& engine) {
     engine.actionManager.runAsFrontBatch([&]() {
         engine.eventBus.publish(EventType::ON_CARD_PLAYING, engine, card.get());
         card->use(engine, target);
-        CardPlayedContext playedCtx{card.get(), target, options.afterPlay, rawEnergyOnUse};
+        CardPlayedContext playedCtx{card.get(), target, options.afterPlay, rawEnergyOnUse, 0};
         engine.eventBus.publish(EventType::ON_CARD_PLAYED, engine, &playedCtx);
         engine.actionManager.addAction(
             std::make_unique<UseCardAction>(card, options.afterPlay));
+        for (int i = 0; i < playedCtx.replayCount; ++i) {
+            auto copy = card->clone();
+            copy->energyOnUse = rawEnergyOnUse;
+            combat.limbo.push_back(copy);
+
+            CardPlayOptions replayOpts;
+            replayOpts.freeToPlay = true;
+            replayOpts.recheckLegality = true;
+            replayOpts.preserveEnergyOnUse = true;
+            replayOpts.afterPlay = CardAfterPlay::PURGE;
+            engine.actionManager.addAction(
+                std::make_unique<PlayCardAction>(copy, target, replayOpts));
+        }
     });
     return true;
 }

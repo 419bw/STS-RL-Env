@@ -8,7 +8,8 @@ public:
 
     void onQuery(BlockDecayQuery& query) override {
         if (query.target == owner) {
-            query.nextBlock = std::max(0, query.currentBlock - kCalipersParams.blockLoss);
+            // 与 Barricade/Blur 等保留全甲的 Power 取较大值，避免遗物查询后跑覆盖全额保留
+            query.nextBlock = std::max(query.nextBlock, query.currentBlock - kCalipersParams.blockLoss);
         }
     }
 };

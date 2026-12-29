@@ -186,6 +186,7 @@ struct CardPlayedContext {
     std::shared_ptr<Character> target;
     CardAfterPlay afterPlay;
     int rawEnergyOnUse;  // 捕获于 ON_CARD_PLAYING 之前，防止重放叠加 X 药等修改
+    int replayCount;     // 由双发/回响/复制药水等累加，在本牌收尾后统一克隆重放
 };
 
 struct PowerContext {
