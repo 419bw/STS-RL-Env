@@ -1,0 +1,10 @@
+{
+  "num_id": 11,
+  "id": "CHAMPIONS_BELT",
+  "name": "冠军腰带",
+  "rarity": "RARE",
+  "pool": "RED",
+  "params": {
+    "weak": 1
+  }
+}

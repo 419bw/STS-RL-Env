@@ -1,0 +1,10 @@
+{
+  "num_id": 13,
+  "id": "RUNIC_CUBE",
+  "name": "符文立方体",
+  "rarity": "BOSS",
+  "pool": "RED",
+  "params": {
+    "draw": 1
+  }
+}

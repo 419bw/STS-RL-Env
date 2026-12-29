@@ -9,6 +9,24 @@ std::shared_ptr<AbstractRelic> makeRelic_RUNIC_DOME();
 std::shared_ptr<AbstractRelic> makeRelic_GOLDEN_IDOL();
 std::shared_ptr<AbstractRelic> makeRelic_ODD_MUSHROOM();
 std::shared_ptr<AbstractRelic> makeRelic_BURNING_BLOOD();
+std::shared_ptr<AbstractRelic> makeRelic_PAPER_FROG();
+std::shared_ptr<AbstractRelic> makeRelic_CHARONS_ASHES();
+std::shared_ptr<AbstractRelic> makeRelic_CHAMPIONS_BELT();
+std::shared_ptr<AbstractRelic> makeRelic_SELF_FORMING_CLAY();
+std::shared_ptr<AbstractRelic> makeRelic_RUNIC_CUBE();
+std::shared_ptr<AbstractRelic> makeRelic_ICE_CREAM();
+std::shared_ptr<AbstractRelic> makeRelic_CALIPERS();
+std::shared_ptr<AbstractRelic> makeRelic_MARK_OF_THE_BLOOM();
+std::shared_ptr<AbstractRelic> makeRelic_VAJRA();
+std::shared_ptr<AbstractRelic> makeRelic_ODDLY_SMOOTH_STONE();
+std::shared_ptr<AbstractRelic> makeRelic_ANCHOR();
+std::shared_ptr<AbstractRelic> makeRelic_LANTERN();
+std::shared_ptr<AbstractRelic> makeRelic_BAG_OF_MARBLES();
+std::shared_ptr<AbstractRelic> makeRelic_BRONZE_SCALES();
+std::shared_ptr<AbstractRelic> makeRelic_THREAD_AND_NEEDLE();
+std::shared_ptr<AbstractRelic> makeRelic_CLOCKWORK_SOUVENIR();
+std::shared_ptr<AbstractRelic> makeRelic_ORICHALCUM();
+std::shared_ptr<AbstractRelic> makeRelic_BRIMSTONE();
 
 std::shared_ptr<AbstractRelic> createRelic(RelicId id) {
     switch (id) {
@@ -20,6 +38,24 @@ std::shared_ptr<AbstractRelic> createRelic(RelicId id) {
         case RelicId::GOLDEN_IDOL: return makeRelic_GOLDEN_IDOL();
         case RelicId::ODD_MUSHROOM: return makeRelic_ODD_MUSHROOM();
         case RelicId::BURNING_BLOOD: return makeRelic_BURNING_BLOOD();
+        case RelicId::PAPER_FROG: return makeRelic_PAPER_FROG();
+        case RelicId::CHARONS_ASHES: return makeRelic_CHARONS_ASHES();
+        case RelicId::CHAMPIONS_BELT: return makeRelic_CHAMPIONS_BELT();
+        case RelicId::SELF_FORMING_CLAY: return makeRelic_SELF_FORMING_CLAY();
+        case RelicId::RUNIC_CUBE: return makeRelic_RUNIC_CUBE();
+        case RelicId::ICE_CREAM: return makeRelic_ICE_CREAM();
+        case RelicId::CALIPERS: return makeRelic_CALIPERS();
+        case RelicId::MARK_OF_THE_BLOOM: return makeRelic_MARK_OF_THE_BLOOM();
+        case RelicId::VAJRA: return makeRelic_VAJRA();
+        case RelicId::ODDLY_SMOOTH_STONE: return makeRelic_ODDLY_SMOOTH_STONE();
+        case RelicId::ANCHOR: return makeRelic_ANCHOR();
+        case RelicId::LANTERN: return makeRelic_LANTERN();
+        case RelicId::BAG_OF_MARBLES: return makeRelic_BAG_OF_MARBLES();
+        case RelicId::BRONZE_SCALES: return makeRelic_BRONZE_SCALES();
+        case RelicId::THREAD_AND_NEEDLE: return makeRelic_THREAD_AND_NEEDLE();
+        case RelicId::CLOCKWORK_SOUVENIR: return makeRelic_CLOCKWORK_SOUVENIR();
+        case RelicId::ORICHALCUM: return makeRelic_ORICHALCUM();
+        case RelicId::BRIMSTONE: return makeRelic_BRIMSTONE();
         default: return nullptr;
     }
 }

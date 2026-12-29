@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0xF56C471D912833B9",
+  "schema_hash": "0x929754510EC1D46C",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -81,7 +81,25 @@
     "RUNIC_DOME": 5,
     "GOLDEN_IDOL": 6,
     "ODD_MUSHROOM": 7,
-    "BURNING_BLOOD": 8
+    "BURNING_BLOOD": 8,
+    "PAPER_FROG": 9,
+    "CHARONS_ASHES": 10,
+    "CHAMPIONS_BELT": 11,
+    "SELF_FORMING_CLAY": 12,
+    "RUNIC_CUBE": 13,
+    "ICE_CREAM": 14,
+    "CALIPERS": 15,
+    "MARK_OF_THE_BLOOM": 16,
+    "VAJRA": 17,
+    "ODDLY_SMOOTH_STONE": 18,
+    "ANCHOR": 19,
+    "LANTERN": 20,
+    "BAG_OF_MARBLES": 21,
+    "BRONZE_SCALES": 22,
+    "THREAD_AND_NEEDLE": 23,
+    "CLOCKWORK_SOUVENIR": 24,
+    "ORICHALCUM": 25,
+    "BRIMSTONE": 26
   },
   "potions": {
     "STRENGTH_POTION": 1,

@@ -1,14 +1,17 @@
 #include <catch_amalgamated.hpp>
 #include <cmath>
 #include "src/action/CombatActions.h"
+#include "src/action/DeckActions.h"
 #include "src/action/PowerActions.h"
 #include "src/action/RunActions.h"
 #include "src/action/TurnActions.h"
+#include "src/card/Cards.h"
 #include "src/character/Monsters.h"
 #include "src/core/Queries.h"
 #include "src/engine/GameEngine.h"
 #include "src/flow/RunFlow.h"
 #include "src/power/Powers.h"
+#include "src/potion/Potions.h"
 #include "src/relic/AbstractRelic.h"
 #include "src/relic/Relics.h"
 
@@ -267,4 +270,208 @@ TEST_CASE("GoldenIdol boosts claimed combat reward gold by 25 percent", "[relic]
     engine.runState->player->addRelic(createRelic(RelicId::GOLDEN_IDOL), engine);
     REQUIRE(RunActions::claimGold(engine));
     REQUIRE(engine.runState->gold == goldBefore + static_cast<int>(std::round(baseGold * 1.25f)));
+}
+
+TEST_CASE("Ironclad relics handle multipliers, exhaust, debuff chains, and HP loss", "[relic][ironclad][unit]") {
+    SECTION("PaperFrog boosts player->enemy Vulnerable to 1.75x without affecting enemy->player") {
+        auto m = std::make_shared<Monster>("Enemy", 100);
+        auto fx = TestHelpers::makeReadyCombat(m);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto p = engine.combatState->player;
+        p->addRelic(createRelic(RelicId::PAPER_FROG), engine);
+        int initHp = p->current_hp;
+
+        engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+            p, m, createPower(PowerId::VULNERABLE, 2)));
+        engine.actionManager.addAction(std::make_unique<DamageAction>(p, m, 10, DamageType::ATTACK));
+        engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+            m, p, createPower(PowerId::VULNERABLE, 2)));
+        engine.actionManager.addAction(std::make_unique<DamageAction>(m, p, 10, DamageType::ATTACK));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(m->current_hp == 83);
+        REQUIRE(p->current_hp == initHp - 15);
+    }
+
+    SECTION("CharonsAshes damages all living monsters through block on exhaust") {
+        auto m1 = std::make_shared<Monster>("M1", 30);
+        auto m2 = std::make_shared<Monster>("M2", 30);
+        auto m3 = std::make_shared<Monster>("M3", 30);
+        auto fx = TestHelpers::makeReadyCombat({m1, m2, m3});
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        engine.combatState->player->addRelic(createRelic(RelicId::CHARONS_ASHES), engine);
+        auto card = createCard(CardId::STRIKE);
+        engine.combatState->hand.push_back(card);
+
+        engine.actionManager.addAction(std::make_unique<GainBlockAction>(m1, 2));
+        engine.actionManager.addAction(std::make_unique<LoseHpAction>(m3, 99));
+        engine.actionManager.addAction(std::make_unique<SpecificCardExhaustAction>(card));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(m1->block == 0);
+        REQUIRE(m1->current_hp == 29);
+        REQUIRE(m2->current_hp == 27);
+        REQUIRE(m3->isDead());
+    }
+
+    SECTION("ChampionsBelt applies Weak only when Vulnerable is not blocked by Artifact") {
+        auto m1 = std::make_shared<Monster>("NoArt", 50);
+        auto m2 = std::make_shared<Monster>("HasArt", 50);
+        auto fx = TestHelpers::makeReadyCombat({m1, m2});
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto p = engine.combatState->player;
+        p->addRelic(createRelic(RelicId::CHAMPIONS_BELT), engine);
+
+        engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+            m2, m2, createPower(PowerId::ARTIFACT, 1)));
+        engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+            p, m1, createPower(PowerId::VULNERABLE, 1)));
+        engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+            p, m2, createPower(PowerId::VULNERABLE, 1)));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(m1->getPower(PowerId::WEAK)->getAmount() == 1);
+        REQUIRE(m2->getPower(PowerId::VULNERABLE) == nullptr);
+        REQUIRE(m2->getPower(PowerId::WEAK) == nullptr);
+    }
+
+    SECTION("SelfFormingClay stacks next-turn block and RunicCube draws on HP loss") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto p = engine.combatState->player;
+        p->addRelic(createRelic(RelicId::SELF_FORMING_CLAY), engine);
+        p->addRelic(createRelic(RelicId::RUNIC_CUBE), engine);
+        engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
+        engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
+        engine.combatState->drawPile.push_back(createCard(CardId::STRIKE));
+
+        int handBefore = static_cast<int>(engine.combatState->hand.size());
+        engine.actionManager.addAction(std::make_unique<LoseHpAction>(p, 2));
+        engine.actionManager.addAction(std::make_unique<LoseHpAction>(p, 3));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        REQUIRE(static_cast<int>(engine.combatState->hand.size()) == handBefore + 2);
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_TURN_START);
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+        REQUIRE(p->block == 6);
+    }
+
+    SECTION("Brimstone grants +2 Strength to player and +1 to living monsters each turn") {
+        auto m1 = std::make_shared<Monster>("M1", 50);
+        auto fx = TestHelpers::makeReadyCombat(m1);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto p = engine.combatState->player;
+        p->addRelic(createRelic(RelicId::BRIMSTONE), engine);
+
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_TURN_START);
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+        REQUIRE(p->getPower(PowerId::STRENGTH)->getAmount() == 2);
+        REQUIRE(m1->getPower(PowerId::STRENGTH)->getAmount() == 1);
+    }
+}
+
+TEST_CASE("Shared relics preserve turn-1 bonuses, queries, and Orichalcum stacking", "[relic][shared][unit]") {
+    SECTION("Anchor and Lantern survive turn-1 block clear and energy recharge") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 200, 0, CharacterId::IRONCLAD);
+        engine.runState->enableLogging = false;
+        engine.runState->player->addRelic(createRelic(RelicId::ANCHOR), engine);
+        engine.runState->player->addRelic(createRelic(RelicId::LANTERN), engine);
+        engine.runState->player->addRelic(createRelic(RelicId::ICE_CREAM), engine);
+
+        enterFirstCombat(engine, flow);
+        TestHelpers::advanceCombatToPhase(engine, flow.getCombatFlow(), BattlePhase::PLAYER_ACTION);
+        auto p = engine.combatState->player;
+        REQUIRE(p->block == 10);
+        REQUIRE(p->getEnergy() == 4);
+
+        // IceCream 跨回合保留剩余能量（4 + 3 = 7）
+        PlayerActions::endTurn(engine, flow.getCombatFlow());
+        TestHelpers::advanceCombatToPhase(engine, flow.getCombatFlow(), BattlePhase::PLAYER_ACTION);
+        REQUIRE(p->getEnergy() == 7);
+    }
+
+    SECTION("Calipers decays block by 15 instead of clearing to 0") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto p = engine.combatState->player;
+        p->addRelic(createRelic(RelicId::CALIPERS), engine);
+
+        engine.actionManager.addAction(std::make_unique<GainBlockAction>(p, 25));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_TURN_START);
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+        REQUIRE(p->block == 10);
+    }
+
+    SECTION("Orichalcum grants 6 block at 0 block and stacks with Metallicize") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto p = engine.combatState->player;
+        p->addRelic(createRelic(RelicId::ORICHALCUM), engine);
+        engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+            p, p, createPower(PowerId::METALLICIZE, 3)));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        PlayerActions::endTurn(engine, flow);
+        flow.tick(engine);
+        REQUIRE(p->block == 9);
+    }
+
+    SECTION("Non-card block ignores Agility and Frail while Defend applies them") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50));
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto p = engine.combatState->player;
+        p->addRelic(createRelic(RelicId::ORICHALCUM), engine);
+        engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+            p, p, createPower(PowerId::AGILITY, 4)));
+        engine.actionManager.addAction(std::make_unique<ApplyPowerAction>(
+            p, p, createPower(PowerId::FRAIL, 2)));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+
+        // Defend: (5 + 4) * 0.75 = 6.75 -> 6
+        auto defend = createCard(CardId::DEFEND);
+        engine.combatState->hand.push_back(defend);
+        REQUIRE(PlayerActions::playCard(engine, flow, defend, p));
+        REQUIRE(p->block == 6);
+
+        // BlockPotion: 固定 12（不吃敏捷与脆弱）
+        auto pot = createPotion(PotionId::BLOCK_POTION);
+        REQUIRE(RunActions::obtainPotion(engine, pot));
+        REQUIRE(PlayerActions::usePotion(engine, flow, pot, p));
+        REQUIRE(p->block == 18);
+
+        // Orichalcum: 回合末 0 甲固定 6（不吃敏捷与脆弱），且先于 Burn 生效挡住灼伤
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_TURN_START);
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+        REQUIRE(p->block == 0);
+        int hpBeforeBurn = p->current_hp;
+        engine.combatState->hand.push_back(createCard(CardId::BURN));
+        PlayerActions::endTurn(engine, flow);
+        flow.tick(engine);
+        REQUIRE(p->current_hp == hpBeforeBurn);
+        REQUIRE(p->block == 4);
+    }
+
+    SECTION("MarkOfTheBloom blocks BurningBlood post-combat heal") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 201, 0, CharacterId::IRONCLAD);
+        engine.runState->enableLogging = false;
+        engine.runState->player->addRelic(createRelic(RelicId::MARK_OF_THE_BLOOM), engine);
+        engine.runState->player->current_hp = 50;
+
+        enterFirstCombat(engine, flow);
+        resolveCombatToEnd(engine, flow);
+        REQUIRE(engine.runState->player->current_hp == 50);
+    }
 }

@@ -1,0 +1,10 @@
+{
+  "num_id": 22,
+  "id": "BRONZE_SCALES",
+  "name": "青铜鳞片",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "params": {
+    "thorns": 3
+  }
+}

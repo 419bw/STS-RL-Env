@@ -1,0 +1,10 @@
+{
+  "num_id": 10,
+  "id": "CHARONS_ASHES",
+  "name": "卡戎的骨灰",
+  "rarity": "RARE",
+  "pool": "RED",
+  "params": {
+    "damage": 3
+  }
+}

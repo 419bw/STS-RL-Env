@@ -16,7 +16,25 @@ enum class RelicId : uint16_t {
     GOLDEN_IDOL = 6,
     ODD_MUSHROOM = 7,
     BURNING_BLOOD = 8,
-    COUNT = 9,
+    PAPER_FROG = 9,
+    CHARONS_ASHES = 10,
+    CHAMPIONS_BELT = 11,
+    SELF_FORMING_CLAY = 12,
+    RUNIC_CUBE = 13,
+    ICE_CREAM = 14,
+    CALIPERS = 15,
+    MARK_OF_THE_BLOOM = 16,
+    VAJRA = 17,
+    ODDLY_SMOOTH_STONE = 18,
+    ANCHOR = 19,
+    LANTERN = 20,
+    BAG_OF_MARBLES = 21,
+    BRONZE_SCALES = 22,
+    THREAD_AND_NEEDLE = 23,
+    CLOCKWORK_SOUVENIR = 24,
+    ORICHALCUM = 25,
+    BRIMSTONE = 26,
+    COUNT = 27,
 };
 
 struct RelicDef {
@@ -27,7 +45,7 @@ struct RelicDef {
     ContentPool pool = ContentPool::SHARED;
 };
 
-inline constexpr size_t kMaxRelicNumId = 8;
+inline constexpr size_t kMaxRelicNumId = 26;
 inline constexpr RelicDef kRelicDefs[kMaxRelicNumId + 1] = {
     {false, RelicId::NONE, "", RelicRarity::COMMON, ContentPool::SHARED},
     {true, RelicId::CUSTOM_VAJRA, "魔改金刚杵", RelicRarity::COMMON, ContentPool::SHARED},
@@ -38,6 +56,24 @@ inline constexpr RelicDef kRelicDefs[kMaxRelicNumId + 1] = {
     {true, RelicId::GOLDEN_IDOL, "黄金神像", RelicRarity::EVENT, ContentPool::SHARED},
     {true, RelicId::ODD_MUSHROOM, "奇怪的蘑菇", RelicRarity::EVENT, ContentPool::SHARED},
     {true, RelicId::BURNING_BLOOD, "燃烧之血", RelicRarity::STARTER, ContentPool::RED},
+    {true, RelicId::PAPER_FROG, "纸蛙", RelicRarity::UNCOMMON, ContentPool::RED},
+    {true, RelicId::CHARONS_ASHES, "卡戎的骨灰", RelicRarity::RARE, ContentPool::RED},
+    {true, RelicId::CHAMPIONS_BELT, "冠军腰带", RelicRarity::RARE, ContentPool::RED},
+    {true, RelicId::SELF_FORMING_CLAY, "自成型黏土", RelicRarity::UNCOMMON, ContentPool::RED},
+    {true, RelicId::RUNIC_CUBE, "符文立方体", RelicRarity::BOSS, ContentPool::RED},
+    {true, RelicId::ICE_CREAM, "冰淇淋", RelicRarity::RARE, ContentPool::SHARED},
+    {true, RelicId::CALIPERS, "卡尺", RelicRarity::RARE, ContentPool::SHARED},
+    {true, RelicId::MARK_OF_THE_BLOOM, "绽放印记", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::VAJRA, "金刚杵", RelicRarity::COMMON, ContentPool::SHARED},
+    {true, RelicId::ODDLY_SMOOTH_STONE, "意外光滑的石头", RelicRarity::COMMON, ContentPool::SHARED},
+    {true, RelicId::ANCHOR, "船锚", RelicRarity::COMMON, ContentPool::SHARED},
+    {true, RelicId::LANTERN, "灯笼", RelicRarity::COMMON, ContentPool::SHARED},
+    {true, RelicId::BAG_OF_MARBLES, "弹珠袋", RelicRarity::COMMON, ContentPool::SHARED},
+    {true, RelicId::BRONZE_SCALES, "青铜鳞片", RelicRarity::COMMON, ContentPool::SHARED},
+    {true, RelicId::THREAD_AND_NEEDLE, "针线", RelicRarity::RARE, ContentPool::SHARED},
+    {true, RelicId::CLOCKWORK_SOUVENIR, "发条纪念品", RelicRarity::SHOP, ContentPool::SHARED},
+    {true, RelicId::ORICHALCUM, "奥利哈刚", RelicRarity::COMMON, ContentPool::SHARED},
+    {true, RelicId::BRIMSTONE, "硫磺", RelicRarity::SHOP, ContentPool::RED},
 };
 
 inline const RelicDef& getRelicDef(RelicId id) {
@@ -76,3 +112,84 @@ struct BurningBloodParams {
     int healAmount = 6;
 };
 inline constexpr BurningBloodParams kBurningBloodParams{};
+
+struct PaperFrogParams {
+    float vulnerableMultiplier = 1.75f;
+};
+inline constexpr PaperFrogParams kPaperFrogParams{};
+
+struct CharonsAshesParams {
+    int damage = 3;
+};
+inline constexpr CharonsAshesParams kCharonsAshesParams{};
+
+struct ChampionsBeltParams {
+    int weak = 1;
+};
+inline constexpr ChampionsBeltParams kChampionsBeltParams{};
+
+struct SelfFormingClayParams {
+    int block = 3;
+};
+inline constexpr SelfFormingClayParams kSelfFormingClayParams{};
+
+struct RunicCubeParams {
+    int draw = 1;
+};
+inline constexpr RunicCubeParams kRunicCubeParams{};
+
+struct CalipersParams {
+    int blockLoss = 15;
+};
+inline constexpr CalipersParams kCalipersParams{};
+
+struct VajraParams {
+    int strength = 1;
+};
+inline constexpr VajraParams kVajraParams{};
+
+struct OddlySmoothStoneParams {
+    int agility = 1;
+};
+inline constexpr OddlySmoothStoneParams kOddlySmoothStoneParams{};
+
+struct AnchorParams {
+    int block = 10;
+};
+inline constexpr AnchorParams kAnchorParams{};
+
+struct LanternParams {
+    int energy = 1;
+};
+inline constexpr LanternParams kLanternParams{};
+
+struct BagOfMarblesParams {
+    int vulnerable = 1;
+};
+inline constexpr BagOfMarblesParams kBagOfMarblesParams{};
+
+struct BronzeScalesParams {
+    int thorns = 3;
+};
+inline constexpr BronzeScalesParams kBronzeScalesParams{};
+
+struct ThreadAndNeedleParams {
+    int platedArmor = 4;
+};
+inline constexpr ThreadAndNeedleParams kThreadAndNeedleParams{};
+
+struct ClockworkSouvenirParams {
+    int artifact = 1;
+};
+inline constexpr ClockworkSouvenirParams kClockworkSouvenirParams{};
+
+struct OrichalcumParams {
+    int block = 6;
+};
+inline constexpr OrichalcumParams kOrichalcumParams{};
+
+struct BrimstoneParams {
+    int playerStrength = 2;
+    int enemyStrength = 1;
+};
+inline constexpr BrimstoneParams kBrimstoneParams{};

@@ -1,0 +1,10 @@
+{
+  "num_id": 25,
+  "id": "ORICHALCUM",
+  "name": "奥利哈刚",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "params": {
+    "block": 6
+  }
+}

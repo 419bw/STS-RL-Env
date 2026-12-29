@@ -1,0 +1,10 @@
+{
+  "num_id": 24,
+  "id": "CLOCKWORK_SOUVENIR",
+  "name": "发条纪念品",
+  "rarity": "SHOP",
+  "pool": "SHARED",
+  "params": {
+    "artifact": 1
+  }
+}

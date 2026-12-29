@@ -1,0 +1,10 @@
+{
+  "num_id": 21,
+  "id": "BAG_OF_MARBLES",
+  "name": "弹珠袋",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "params": {
+    "vulnerable": 1
+  }
+}

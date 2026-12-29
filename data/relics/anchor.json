@@ -1,0 +1,10 @@
+{
+  "num_id": 19,
+  "id": "ANCHOR",
+  "name": "船锚",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "params": {
+    "block": 10
+  }
+}

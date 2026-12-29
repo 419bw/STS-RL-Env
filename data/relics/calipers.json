@@ -1,0 +1,10 @@
+{
+  "num_id": 15,
+  "id": "CALIPERS",
+  "name": "卡尺",
+  "rarity": "RARE",
+  "pool": "SHARED",
+  "params": {
+    "block_loss": 15
+  }
+}

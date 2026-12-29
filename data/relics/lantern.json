@@ -1,0 +1,10 @@
+{
+  "num_id": 20,
+  "id": "LANTERN",
+  "name": "灯笼",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "params": {
+    "energy": 1
+  }
+}

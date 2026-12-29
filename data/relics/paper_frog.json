@@ -1,0 +1,10 @@
+{
+  "num_id": 9,
+  "id": "PAPER_FROG",
+  "name": "纸蛙",
+  "rarity": "UNCOMMON",
+  "pool": "RED",
+  "params": {
+    "vulnerable_multiplier": 1.75
+  }
+}

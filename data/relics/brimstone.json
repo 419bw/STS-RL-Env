@@ -1,0 +1,11 @@
+{
+  "num_id": 26,
+  "id": "BRIMSTONE",
+  "name": "硫磺",
+  "rarity": "SHOP",
+  "pool": "RED",
+  "params": {
+    "player_strength": 2,
+    "enemy_strength": 1
+  }
+}

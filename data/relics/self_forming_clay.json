@@ -1,0 +1,10 @@
+{
+  "num_id": 12,
+  "id": "SELF_FORMING_CLAY",
+  "name": "自成型黏土",
+  "rarity": "UNCOMMON",
+  "pool": "RED",
+  "params": {
+    "block": 3
+  }
+}

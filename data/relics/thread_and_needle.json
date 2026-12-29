@@ -1,0 +1,10 @@
+{
+  "num_id": 23,
+  "id": "THREAD_AND_NEEDLE",
+  "name": "针线",
+  "rarity": "RARE",
+  "pool": "SHARED",
+  "params": {
+    "plated_armor": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "num_id": 18,
+  "id": "ODDLY_SMOOTH_STONE",
+  "name": "意外光滑的石头",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "params": {
+    "agility": 1
+  }
+}

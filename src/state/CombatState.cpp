@@ -115,8 +115,11 @@ std::unique_ptr<CombatState> CombatState::createFromRun(
     auto combat = std::make_unique<CombatState>(std::move(rng));
     combat->enableLogging = runState.enableLogging;
 
-    // 1. 玩家引用（不拷贝！）
+    // 1. 玩家引用（不拷贝！开战能量归零，交给第 1 回合 RechargeEnergyAction 恢复，避免冰淇淋开战翻倍）
     combat->player = runState.player;
+    if (combat->player) {
+        combat->player->resetEnergy(0);
+    }
 
     // 2. 怪物列表
     combat->monsters = std::move(monsters);
