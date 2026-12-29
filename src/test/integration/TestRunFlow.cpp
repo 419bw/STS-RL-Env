@@ -599,15 +599,27 @@ TEST_CASE("EventSystem routing, unknown-room ramp, and all registered event cont
         REQUIRE(run.rewardCtx->cardChoices.size() == static_cast<size_t>(kEconomyConfig.rewardCardCount));
     }
 
-    SECTION("DeadAdventurer triggers elite event combat with eliteCardReward flag") {
+    SECTION("DeadAdventurer shuffles search rewards and includes elite combat gold") {
         bool triggered = false;
-        for (unsigned int seed = 1; seed < 100 && !triggered; ++seed) {
+        bool sawGoldFirst = false;
+        bool sawRelicFirst = false;
+        bool sawNothingFirst = false;
+        for (unsigned int seed = 1; seed < 200; ++seed) {
             GameEngine engine;
             RunFlow flow;
-            flow.startNewRun(engine, seed, 15, CharacterId::IRONCLAD);
+            flow.startNewRun(engine, seed, 0, CharacterId::IRONCLAD);
             auto& run = *engine.runState;
             EventSystem::enterEvent(engine, EventId::DEAD_ADVENTURER);
             run.phase = RunPhase::EVENT;
+
+            int goldBefore = run.gold;
+            size_t relicsBefore = run.player->getRelicCount();
+            REQUIRE(flow.chooseEventOption(engine, 0));
+            if (run.phase == RunPhase::EVENT) {
+                if (run.gold > goldBefore) sawGoldFirst = true;
+                else if (run.player->getRelicCount() > relicsBefore) sawRelicFirst = true;
+                else sawNothingFirst = true;
+            }
             while (run.phase == RunPhase::EVENT) {
                 REQUIRE(flow.chooseEventOption(engine, 0));
             }
@@ -615,9 +627,17 @@ TEST_CASE("EventSystem routing, unknown-room ramp, and all registered event cont
                 triggered = true;
                 REQUIRE(run.pendingEventReward.has_value());
                 REQUIRE(run.pendingEventReward->eliteCardReward);
+                bool claimedGold = (run.gold > goldBefore);
+                int expectedMin = kEconomyConfig.eliteGoldRewardMin + (claimedGold ? 0 : kDeadAdventurerParams.goldReward);
+                int expectedMax = kEconomyConfig.eliteGoldRewardMax + (claimedGold ? 0 : kDeadAdventurerParams.goldReward);
+                REQUIRE(run.pendingEventReward->gold >= expectedMin);
+                REQUIRE(run.pendingEventReward->gold <= expectedMax);
             }
         }
         REQUIRE(triggered);
+        REQUIRE(sawGoldFirst);
+        REQUIRE(sawRelicFirst);
+        REQUIRE(sawNothingFirst);
     }
 
     SECTION("MatchAndKeep handles mismatch, match, attempt exhaustion, and Asc15 curse pairs") {

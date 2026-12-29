@@ -37,9 +37,11 @@ public:
 
         auto cursePool = RewardSystem::collectRewardPool(CardColor::CURSE, CardRarity::CURSE);
         if (EventSystem::isUnfavorableEvents(run)) {
+            // 对齐原版 GremlinMatchGame：Asc15+ 独立抽两次诅咒，允许出现两对相同诅咒
             pushPair(ctx.matchBoard, pickRandomFromPool(cursePool, rng));
         } else {
             auto colorlessUncommon = RewardSystem::collectRewardPool(CardColor::COLORLESS, CardRarity::UNCOMMON);
+            // 临时回退：原版无此逻辑，暂因 data/cards/colorless/ 缺无色 UNCOMMON 牌而回退职业罕见池，补齐后可移除
             CardId fourth = colorlessUncommon.empty()
                 ? pickRandomFromPool(RewardSystem::collectRewardPool(color, CardRarity::UNCOMMON), rng)
                 : pickRandomFromPool(colorlessUncommon, rng);
