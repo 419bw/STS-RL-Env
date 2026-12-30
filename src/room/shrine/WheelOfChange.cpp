@@ -25,7 +25,7 @@ public:
                 RunActions::gainGold(engine, p.goldAct1);
                 return EventSystem::finishEvent(run);
             case 1:
-                EventSystem::grantRandomUnownedRelic(engine, RelicRarity::COMMON);
+                EventSystem::grantRandomUnownedRelic(engine);
                 return EventSystem::finishEvent(run);
             case 2:
                 RunActions::healOutOfCombat(engine, run.player->max_hp);

@@ -26,7 +26,7 @@ public:
         }
         int chance = p.baseRelicChance + ctx.attempts * p.chanceStep;
         if (std::uniform_int_distribution<int>(0, 99)(run.rng.miscRng) < chance) {
-            EventSystem::grantRandomUnownedRelic(engine, RelicRarity::COMMON);
+            EventSystem::grantRandomUnownedRelic(engine);
             return EventSystem::finishEvent(run);
         }
         ctx.attempts += 1;

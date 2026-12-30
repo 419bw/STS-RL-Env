@@ -33,7 +33,7 @@ bool isUnfavorableEvents(const RunState& run);
 bool loseHpAndSurvived(GameEngine& engine, int amount);
 EventOutcome finishEvent(RunState& run);
 EventOutcome startDeckSelect(GameEngine& engine, DeckSelectPurpose purpose);
-bool grantRandomUnownedRelic(GameEngine& engine, RelicRarity preferred);
+bool grantRandomUnownedRelic(GameEngine& engine);
 bool hasAttackWithMinDamage(const RunState& run, int minDmg);
 void upgradeRandomCards(GameEngine& engine, int count);
 

@@ -53,7 +53,8 @@ public:
                 kEconomyConfig.eliteGoldRewardMin, kEconomyConfig.eliteGoldRewardMax)(run.rng.miscRng);
             if ((ctx.auxValue2 & 1) == 0) bonus.gold += p.goldReward;
             if ((ctx.auxValue2 & 2) == 0) {
-                bonus.relic = RewardSystem::pickUnownedRelic(run, RelicRarity::COMMON, {}, run.rng.relicRng);
+                bonus.relic = RewardSystem::pickUnownedRelic(
+                    run, RewardSystem::rollRelicTier(run.rng.relicRng), {}, run.rng.relicRng);
             }
             EncounterId elite = eliteForSlot(ctx.auxValue);
             run.eventCtx.reset();
@@ -66,7 +67,7 @@ public:
         if (rewardKind == 0) {
             RunActions::gainGold(engine, p.goldReward);
         } else if (rewardKind == 1) {
-            EventSystem::grantRandomUnownedRelic(engine, RelicRarity::COMMON);
+            EventSystem::grantRandomUnownedRelic(engine);
         }
         ctx.attempts += 1;
         if (ctx.attempts >= p.maxSearches) {

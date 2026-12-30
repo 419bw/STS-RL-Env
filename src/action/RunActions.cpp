@@ -171,6 +171,20 @@ bool RunActions::claimPotion(GameEngine& engine) {
     return true;
 }
 
+bool RunActions::usePotionOutOfCombat(GameEngine& engine, size_t index) {
+    if (!engine.runState || engine.combatState ||
+        engine.runState->phase == RunPhase::RUN_OVER ||
+        index >= engine.runState->potions.size()) {
+        return false;
+    }
+    auto& potions = engine.runState->potions;
+    auto potion = potions[index];
+    if (!potion || !potion->canUseOutOfCombat()) return false;
+    potions.erase(potions.begin() + static_cast<std::ptrdiff_t>(index));
+    potion->useOutOfCombat(engine);
+    return true;
+}
+
 bool RunActions::discardPotion(GameEngine& engine, size_t index) {
     if (!engine.runState || index >= engine.runState->potions.size()) {
         return false;
@@ -358,9 +372,13 @@ bool RunActions::openDeckSelect(GameEngine& engine,
     } else {
         candidates.reserve(run.masterDeck.size());
         for (size_t i = 0; i < run.masterDeck.size(); ++i) {
-            if (run.masterDeck[i]) {
-                candidates.push_back(i);
+            const auto& card = run.masterDeck[i];
+            if (!card) continue;
+            if ((purpose == DeckSelectPurpose::REMOVE || purpose == DeckSelectPurpose::TRANSFORM) &&
+                (card->def().base.flags & CARD_FLAG_SOULBOUND) != 0) {
+                continue;
             }
+            candidates.push_back(i);
         }
     }
     if (candidates.empty()) return false;

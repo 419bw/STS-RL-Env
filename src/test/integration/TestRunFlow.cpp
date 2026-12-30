@@ -823,3 +823,94 @@ TEST_CASE("EventSystem routing, unknown-room ramp, and all registered event cont
         REQUIRE(run.phase == RunPhase::EVENT);
     }
 }
+
+TEST_CASE("Act 1 wrap-up: AscendersBane, out-of-combat potions, shop potion variance, and event relic tiers",
+          "[runflow][economy][potion][relic]") {
+    SECTION("Asc10 grants SOULBOUND AscendersBane excluded from curse pool and REMOVE/TRANSFORM selection") {
+        GameEngine e9, e10;
+        RunFlow f9, f10;
+        f9.startNewRun(e9, 600, 9, CharacterId::IRONCLAD);
+        f10.startNewRun(e10, 600, 10, CharacterId::IRONCLAD);
+
+        auto hasBane = [](const RunState& r) {
+            return std::any_of(r.masterDeck.begin(), r.masterDeck.end(),
+                               [](const auto& c) { return c && c->cardId == CardId::ASCENDERS_BANE; });
+        };
+        REQUIRE_FALSE(hasBane(*e9.runState));
+        REQUIRE(hasBane(*e10.runState));
+
+        auto cursePool = RewardSystem::collectRewardPool(CardColor::CURSE, CardRarity::CURSE);
+        REQUIRE(std::find(cursePool.begin(), cursePool.end(), CardId::ASCENDERS_BANE) == cursePool.end());
+
+        auto& run = *e10.runState;
+        for (DeckSelectPurpose purpose : {DeckSelectPurpose::REMOVE, DeckSelectPurpose::TRANSFORM}) {
+            REQUIRE(RunActions::openDeckSelect(e10, purpose, RunPhase::MAP, 1, 1));
+            for (size_t idx : run.deckSelectCtx->candidateIndices) {
+                REQUIRE(run.masterDeck[idx]->cardId != CardId::ASCENDERS_BANE);
+            }
+            RunActions::clearTransientContexts(run);
+            run.phase = RunPhase::MAP;
+        }
+    }
+
+    SECTION("Out-of-combat potions allow only BloodPotion and FruitJuice outside combat") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 601, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+        run.player->max_hp = 80;
+        run.player->current_hp = 50;
+
+        REQUIRE(RunActions::obtainPotion(engine, createPotion(PotionId::FIRE_POTION)));
+        REQUIRE(RunActions::obtainPotion(engine, createPotion(PotionId::BLOOD_POTION)));
+        REQUIRE(RunActions::obtainPotion(engine, createPotion(PotionId::FRUIT_JUICE)));
+
+        REQUIRE_FALSE(RunActions::usePotionOutOfCombat(engine, 0));
+        REQUIRE(run.potions.size() == 3);
+
+        // 战斗中不允许走局外喝药入口
+        engine.startCombat(std::make_shared<Monster>("Dummy", 30));
+        REQUIRE_FALSE(RunActions::usePotionOutOfCombat(engine, 1));
+        engine.endCombat();
+        REQUIRE(run.potions.size() == 3);
+
+        REQUIRE(RunActions::usePotionOutOfCombat(engine, 1));
+        REQUIRE(run.player->current_hp == 66);
+        REQUIRE(run.potions.size() == 2);
+
+        REQUIRE(RunActions::usePotionOutOfCombat(engine, 1));
+        REQUIRE(run.player->max_hp == 85);
+        REQUIRE(run.potions.size() == 1);
+    }
+
+    SECTION("Shop potion prices honor +/-5% variance and rollRelicTier covers all three rarities") {
+        const auto& econ = kEconomyConfig;
+        for (int asc : {0, 16}) {
+            float mult = kAscensionTable[asc].shopPriceMult;
+            GameEngine engine;
+            RunFlow flow;
+            flow.startNewRun(engine, 610 + static_cast<unsigned int>(asc), asc, CharacterId::IRONCLAD);
+            auto shop = RewardSystem::buildShop(*engine.runState);
+            REQUIRE(static_cast<int>(shop.potions.size()) == econ.shopPotionCount);
+            for (const auto& s : shop.potions) {
+                PotionRarity r = getPotionDef(s.potion).rarity;
+                int base = (r == PotionRarity::UNCOMMON) ? econ.shopPotionUncommonPrice
+                         : (r == PotionRarity::RARE)     ? econ.shopPotionRarePrice
+                                                         : econ.shopPotionCommonPrice;
+                int lo = static_cast<int>(std::round(static_cast<int>(std::round(base * 0.95f)) * mult));
+                int hi = static_cast<int>(std::round(static_cast<int>(std::round(base * 1.05f)) * mult));
+                REQUIRE(s.price >= lo);
+                REQUIRE(s.price <= hi);
+            }
+        }
+
+        RngEngine rng(620);
+        std::set<RelicRarity> seenTiers;
+        for (int i = 0; i < 120; ++i) {
+            seenTiers.insert(RewardSystem::rollRelicTier(rng));
+        }
+        REQUIRE(seenTiers.count(RelicRarity::COMMON) == 1);
+        REQUIRE(seenTiers.count(RelicRarity::UNCOMMON) == 1);
+        REQUIRE(seenTiers.count(RelicRarity::RARE) == 1);
+    }
+}

@@ -148,10 +148,10 @@ EventOutcome startDeckSelect(GameEngine& engine, DeckSelectPurpose purpose) {
     return finishEvent(*engine.runState);
 }
 
-bool grantRandomUnownedRelic(GameEngine& engine, RelicRarity preferred) {
-    // TODO: 遗物池扩充后改为按原版 Common/Uncommon/Rare 权重掷稀有度（调用方目前暂传 COMMON，依赖池空回退）
+bool grantRandomUnownedRelic(GameEngine& engine) {
     auto& run = *engine.runState;
-    RelicId rid = RewardSystem::pickUnownedRelic(run, preferred, {}, run.rng.relicRng);
+    RelicRarity tier = RewardSystem::rollRelicTier(run.rng.relicRng);
+    RelicId rid = RewardSystem::pickUnownedRelic(run, tier, {}, run.rng.relicRng);
     if (rid == RelicId::NONE) return false;
     return RunActions::grantRelic(engine, createRelic(rid));
 }

@@ -26,7 +26,7 @@ public:
         } else {
             // 对齐原版：先获得诅咒 Regret 再给遗物，因此箱子开出御守不会抵消本次诅咒
             RunActions::addCardToMasterDeck(engine, createCard(CardId::REGRET));
-            EventSystem::grantRandomUnownedRelic(engine, RelicRarity::COMMON);
+            EventSystem::grantRandomUnownedRelic(engine);
         }
         return EventSystem::finishEvent(run);
     }

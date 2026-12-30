@@ -366,6 +366,7 @@ def emit_card_header(cards: list[dict]) -> str:
         "    CARD_FLAG_UNPLAYABLE = 1 << 3,",
         "    CARD_FLAG_STRIKE     = 1 << 4,",
         "    CARD_FLAG_HEALING    = 1 << 5,",
+        "    CARD_FLAG_SOULBOUND  = 1 << 6,",
         "};",
         "",
         "struct CardStats {",

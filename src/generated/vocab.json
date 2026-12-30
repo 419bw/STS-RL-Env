@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x02939028AB14B3AA",
+  "schema_hash": "0x2A0EA09716EB65AB",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -88,7 +88,8 @@
     "CORRUPTION": 85,
     "DOUBLE_TAP": 86,
     "EXHUME": 87,
-    "DUAL_WIELD": 88
+    "DUAL_WIELD": 88,
+    "ASCENDERS_BANE": 89
   },
   "powers": {
     "VULNERABLE": 1,

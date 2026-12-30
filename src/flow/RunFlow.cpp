@@ -70,6 +70,9 @@ void RunFlow::startNewRun(GameEngine& engine,
     for (size_t i = 0; i < cdef.startingDeckSize; ++i) {
         run.masterDeck.push_back(createCard(cdef.startingDeck[i]));
     }
+    if (ascCfg.addAscendersBane) {
+        RunActions::addCardToMasterDeck(engine, createCard(CardId::ASCENDERS_BANE));
+    }
 
     BasicRules::registerRules(engine);
     if (cdef.startingRelic != RelicId::NONE) {

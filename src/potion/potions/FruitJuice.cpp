@@ -1,5 +1,6 @@
 #include "src/potion/AbstractPotion.h"
 #include "src/action/LambdaAction.h"
+#include "src/action/RunActions.h"
 #include "src/character/Character.h"
 #include "src/engine/GameEngine.h"
 
@@ -14,6 +15,12 @@ public:
                 src->increaseMaxHp(kFruitJuiceParams.maxHp);
             }
         }));
+    }
+
+    bool canUseOutOfCombat() const override { return true; }
+
+    void useOutOfCombat(GameEngine& engine) override {
+        RunActions::increaseMaxHp(engine, kFruitJuiceParams.maxHp);
     }
 };
 

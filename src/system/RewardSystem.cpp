@@ -194,16 +194,21 @@ RewardContext buildCombatReward(RunState& run, bool isElite) {
     }
 
     if (isElite) {
-        int relicRoll = std::uniform_int_distribution<int>(0, 99)(run.rng.relicRng);
-        RelicRarity tier = RelicRarity::RARE;
-        if (relicRoll < econ.eliteRelicCommonChance) {
-            tier = RelicRarity::COMMON;
-        } else if (relicRoll < econ.eliteRelicCommonChance + econ.eliteRelicUncommonChance) {
-            tier = RelicRarity::UNCOMMON;
-        }
-        ctx.relic = pickUnownedRelic(run, tier, {}, run.rng.relicRng);
+        ctx.relic = pickUnownedRelic(run, rollRelicTier(run.rng.relicRng), {}, run.rng.relicRng);
     }
     return ctx;
+}
+
+RelicRarity rollRelicTier(RngEngine& rng) {
+    const auto& econ = kEconomyConfig;
+    int relicRoll = std::uniform_int_distribution<int>(0, 99)(rng);
+    if (relicRoll < econ.eliteRelicCommonChance) {
+        return RelicRarity::COMMON;
+    }
+    if (relicRoll < econ.eliteRelicCommonChance + econ.eliteRelicUncommonChance) {
+        return RelicRarity::UNCOMMON;
+    }
+    return RelicRarity::RARE;
 }
 
 RelicId pickUnownedRelic(RunState& run,
@@ -334,19 +339,14 @@ ShopContext buildShop(RunState& run) {
         ctx.relics.push_back({rid, price, false});
     }
 
-    // 药水
-    std::vector<PotionId> potionPool;
-    for (size_t i = 1; i <= kMaxPotionNumId; ++i) {
-        const PotionDef& def = kPotionDefs[i];
-        if (def.valid) potionPool.push_back(def.id);
-    }
-    if (!potionPool.empty()) {
-        for (int i = 0; i < econ.shopPotionCount; ++i) {
-            size_t idx = std::uniform_int_distribution<size_t>(0, potionPool.size() - 1)(rng);
-            PotionId pid = potionPool[idx];
-            int price = getPotionPrice(getPotionDef(pid).rarity, priceMult);
-            ctx.potions.push_back({pid, price, false});
-        }
+    // 药水：对齐原版 ShopScreen.initPotions（65/25/10 稀有度权重 + ±5% 价格浮动）
+    for (int i = 0; i < econ.shopPotionCount; ++i) {
+        PotionId pid = rollRandomPotion(rng);
+        if (pid == PotionId::NONE) break;
+        int basePrice = getPotionPrice(getPotionDef(pid).rarity, 1.0f);
+        float variance = std::uniform_real_distribution<float>(0.95f, 1.05f)(rng);
+        int price = applyPriceMult(static_cast<int>(std::round(basePrice * variance)), priceMult);
+        ctx.potions.push_back({pid, price, false});
     }
 
     ctx.cardRemovalPrice = applyPriceMult(run.cardRemovalCost, priceMult);

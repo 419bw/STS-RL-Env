@@ -27,6 +27,7 @@ public:
     static bool upgradeCardInMasterDeck(GameEngine& engine, size_t deckIndex);
     static int getMaxPotionSlots(const RunState& runState);
     static bool obtainPotion(GameEngine& engine, std::shared_ptr<AbstractPotion> potion);
+    static bool usePotionOutOfCombat(GameEngine& engine, size_t index);
     static bool discardPotion(GameEngine& engine, size_t index);
     static int healOutOfCombat(GameEngine& engine, int amount);
     static int loseHpOutOfCombat(GameEngine& engine, int amount);

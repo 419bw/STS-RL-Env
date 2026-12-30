@@ -1,0 +1,10 @@
+{
+  "num_id": 89,
+  "id": "ASCENDERS_BANE",
+  "name": "进阶之灾",
+  "color": "CURSE",
+  "rarity": "SPECIAL",
+  "type": "CURSE",
+  "target": "NONE",
+  "base": { "cost": -2, "flags": ["UNPLAYABLE", "ETHEREAL", "SOULBOUND"] }
+}
