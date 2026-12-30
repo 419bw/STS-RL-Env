@@ -4,7 +4,7 @@
 #include <map>
 #include <string>
 #include <memory>
-#include <random>
+#include "src/core/RandomManager.h"
 #include "src/engine/GameEngine.h"
 #include "src/flow/CombatFlow.h"
 
@@ -60,7 +60,7 @@ private:
     int stepCount_;
     float prevPlayerHp_;
     float prevMonsterHp_;
-    std::mt19937 seedRng_;
+    RngEngine seedRng_;
 
     void setupCombat();
     bool tickUntilDecision();
