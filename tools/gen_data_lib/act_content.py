@@ -225,6 +225,7 @@ def emit_monster_header(monsters: list[dict]) -> str:
 
 
 def load_events(data_dir: Path) -> list[dict]:
+    allowed_spawn_keys = {"min_floor", "min_gold"}
     events = []
     paths = sorted(data_dir.glob("act*/events/*.json")) + sorted((data_dir / "shrines").glob("*.json"))
     for p in paths:
@@ -233,6 +234,14 @@ def load_events(data_dir: Path) -> list[dict]:
         pool = d["pool"]
         if pool not in {"ACT1", "ACT2", "ACT3", "SHRINE"}:
             fail(f"{p}: invalid event pool '{pool}'")
+        spawn = d.get("spawn", {})
+        if not isinstance(spawn, dict):
+            fail(f"{p}: 'spawn' must be an object")
+        for sk, sv in spawn.items():
+            if sk not in allowed_spawn_keys:
+                fail(f"{p}: unknown spawn predicate '{sk}'")
+            if not isinstance(sv, int) or isinstance(sv, bool) or sv < 0:
+                fail(f"{p}: spawn.{sk} must be a non-negative int, got {sv!r}")
         d_copy = dict(d)
         d_copy["_subdir"] = "shrine" if pool == "SHRINE" else p.parent.parent.name
         events.append(d_copy)
@@ -282,11 +291,17 @@ def emit_event_header(events: list[dict]) -> str:
         "    ACT3 = 3,",
         "};",
         "",
+        "struct EventSpawnRule {",
+        "    int minFloor = 0;",
+        "    int minGold = 0;",
+        "};",
+        "",
         "struct EventDef {",
         "    bool valid = false;",
         "    EventId id = EventId::NONE;",
         '    const char* name = "";',
         "    EventPool pool = EventPool::SHRINE;",
+        "    EventSpawnRule spawn{};",
         "};",
         "",
         f"inline constexpr size_t kMaxEventNumId = {max_id};",
@@ -295,10 +310,13 @@ def emit_event_header(events: list[dict]) -> str:
     for i in range(max_id + 1):
         e = by_num.get(i)
         if not e:
-            lines.append('    {false, EventId::NONE, "", EventPool::SHRINE},')
+            lines.append('    {false, EventId::NONE, "", EventPool::SHRINE, {}},')
         else:
+            spawn = e.get("spawn", {})
+            min_floor = int(spawn.get("min_floor", 0))
+            min_gold = int(spawn.get("min_gold", 0))
             lines.append(
-                f"    {{true, EventId::{e['id']}, {c_str(e['name'])}, EventPool::{e['pool']}}},"
+                f"    {{true, EventId::{e['id']}, {c_str(e['name'])}, EventPool::{e['pool']}, {{{min_floor}, {min_gold}}}}},"
             )
     lines += [
         "};",

@@ -15,6 +15,7 @@ void populateAct1Events(RunState& run);
 NodeType rollUnknownRoom(RunState& run);
 
 // 从 eventList / shrineList 不重复抽取事件 ID（按 economy.json 神龛概率，空池回退）
+bool canSpawn(const EventDef& def, const RunState& run);
 EventId drawNextEvent(RunState& run);
 
 // 进入事件并初始化 RunState::eventCtx 与初始选项

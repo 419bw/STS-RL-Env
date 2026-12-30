@@ -3,6 +3,7 @@
   "id": "MUSHROOMS",
   "name": "Mushrooms",
   "pool": "ACT1",
+  "spawn": { "min_floor": 7 },
   "params": {
     "heal_pct": 0.25,
     "gold_min": 20,

@@ -580,6 +580,46 @@ TEST_CASE("EventSystem routing, unknown-room ramp, and all registered event cont
         for (const auto& ex : expectations) {
             REQUIRE(hitTypes.count(ex.hit) == 1);
         }
+
+        // 上一间已是商店时本轮临时禁刷商店，但 eventShopChance 照常递增
+        GameEngine shopGuardEngine;
+        RunFlow shopGuardFlow;
+        shopGuardFlow.startNewRun(shopGuardEngine, 501, 0, CharacterId::IRONCLAD);
+        auto& srun = *shopGuardEngine.runState;
+        srun.currentNodeType = NodeType::MERCHANT;
+        srun.eventMonsterChance = 0;
+        srun.eventShopChance = 100;
+        srun.eventTreasureChance = 0;
+        REQUIRE(EventSystem::rollUnknownRoom(srun) == NodeType::UNKNOWN);
+        REQUIRE(srun.eventShopChance == 100 + kEconomyConfig.eventShopChanceStep);
+    }
+
+    SECTION("drawNextEvent honors EventSpawnRule predicates without discarding skipped events") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 402, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+        run.shrineList.clear();
+        run.eventList = {
+            EventId::BIG_FISH,
+            EventId::THE_CLERIC,
+            EventId::MUSHROOMS,
+            EventId::DEAD_ADVENTURER,
+        };
+        run.currentFloor = 6;
+        run.gold = 20;
+
+        REQUIRE(EventSystem::drawNextEvent(run) == EventId::BIG_FISH);
+        REQUIRE(run.eventList.size() == 3);
+        REQUIRE(EventSystem::drawNextEvent(run) == EventId::NONE);
+        REQUIRE(run.eventList.size() == 3);
+
+        run.currentFloor = 7;
+        run.gold = 35;
+        REQUIRE(EventSystem::drawNextEvent(run) == EventId::DEAD_ADVENTURER);
+        REQUIRE(EventSystem::drawNextEvent(run) == EventId::MUSHROOMS);
+        REQUIRE(EventSystem::drawNextEvent(run) == EventId::THE_CLERIC);
+        REQUIRE(run.eventList.empty());
     }
 
     SECTION("Event DECK_SELECT round-trips through onDeckSelectReturned back to MAP") {

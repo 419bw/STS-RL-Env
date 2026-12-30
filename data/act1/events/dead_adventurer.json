@@ -3,6 +3,7 @@
   "id": "DEAD_ADVENTURER",
   "name": "Dead Adventurer",
   "pool": "ACT1",
+  "spawn": { "min_floor": 7 },
   "params": {
     "base_encounter_chance_asc0": 25,
     "base_encounter_chance_asc15": 35,

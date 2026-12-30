@@ -3,6 +3,7 @@
   "id": "THE_CLERIC",
   "name": "The Cleric",
   "pool": "ACT1",
+  "spawn": { "min_gold": 35 },
   "params": {
     "heal_cost": 35,
     "purify_cost_asc0": 50,

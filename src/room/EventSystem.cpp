@@ -37,7 +37,9 @@ NodeType rollUnknownRoom(RunState& run) {
         run.eventTreasureChance += kEconomyConfig.eventTreasureChanceStep;
         return NodeType::MONSTER;
     }
-    int shopCutoff = run.eventMonsterChance + run.eventShopChance;
+    // 对齐原版 EventHelper.roll：上一间已是商店时本轮临时禁刷商店，但 eventShopChance 仍照常递增
+    int effectiveShopChance = (run.currentNodeType == NodeType::MERCHANT) ? 0 : run.eventShopChance;
+    int shopCutoff = run.eventMonsterChance + effectiveShopChance;
     if (roll < shopCutoff) {
         run.eventMonsterChance += kEconomyConfig.eventMonsterChanceStep;
         run.eventShopChance = kEconomyConfig.eventShopChanceInit;
@@ -57,25 +59,34 @@ NodeType rollUnknownRoom(RunState& run) {
     return NodeType::UNKNOWN;
 }
 
+bool canSpawn(const EventDef& def, const RunState& run) {
+    const auto& s = def.spawn;
+    if (s.minFloor > 0 && run.currentFloor < s.minFloor) return false;
+    if (s.minGold > 0 && run.gold < s.minGold) return false;
+    return true;
+}
+
 EventId drawNextEvent(RunState& run) {
+    auto popEligible = [&](std::vector<EventId>& pool) -> EventId {
+        for (size_t i = pool.size(); i-- > 0;) {
+            EventId id = pool[i];
+            if (canSpawn(getEventDef(id), run)) {
+                pool.erase(pool.begin() + static_cast<std::ptrdiff_t>(i));
+                return id;
+            }
+        }
+        return EventId::NONE;
+    };
+
     int roll = std::uniform_int_distribution<int>(0, 99)(run.rng.eventRng);
     bool pickShrine = (roll < kEconomyConfig.eventShrineChance);
-    if (pickShrine && !run.shrineList.empty()) {
-        EventId id = run.shrineList.back();
-        run.shrineList.pop_back();
-        return id;
+    if (pickShrine) {
+        EventId id = popEligible(run.shrineList);
+        if (id != EventId::NONE) return id;
     }
-    if (!run.eventList.empty()) {
-        EventId id = run.eventList.back();
-        run.eventList.pop_back();
-        return id;
-    }
-    if (!run.shrineList.empty()) {
-        EventId id = run.shrineList.back();
-        run.shrineList.pop_back();
-        return id;
-    }
-    return EventId::NONE;
+    EventId id = popEligible(run.eventList);
+    if (id != EventId::NONE) return id;
+    return popEligible(run.shrineList);
 }
 
 void enterEvent(GameEngine& engine, EventId id) {
