@@ -29,7 +29,7 @@ public:
                 size_t pick = std::uniform_int_distribution<size_t>(
                     0, pool.size() - 1)(c.combatRng.cardRandomRng);
                 pool[pick]->cost = 0;
-                pool[pick]->costForTurn = 0;
+                pool[pick]->setCostForTurn(0);
             }));
     }
 };

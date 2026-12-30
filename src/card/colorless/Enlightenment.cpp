@@ -14,7 +14,7 @@ public:
                 for (const auto& c : eng.combatState->hand) {
                     if (!c) continue;
                     if (c->getEffectiveCost() > 1) {
-                        c->costForTurn = 1;
+                        c->setCostForTurn(1);
                     }
                     if (forCombat && c->cost > 1) {
                         c->cost = 1;

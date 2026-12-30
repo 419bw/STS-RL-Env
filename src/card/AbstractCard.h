@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <string>
 #include <memory>
 #include "src/core/Types.h"
@@ -70,6 +71,12 @@ public:
 
     int getEffectiveCost() const {
         return costForTurn != -99 ? costForTurn : cost;
+    }
+
+    // 对齐原版 AbstractCard.setCostForTurn：统一拦截 X 费（-1）与不可打出牌（-2）
+    void setCostForTurn(int newCost) {
+        if (cost < 0) return;
+        costForTurn = std::max(0, newCost);
     }
 
     // 供需要按战斗状态动态调整基础费用的卡牌覆盖（如以血还血）

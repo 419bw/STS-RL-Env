@@ -187,10 +187,7 @@ void PlayerActions::chooseCards(GameEngine& engine, CombatFlow& flow, const std:
                     }));
                 break;
             case SelectionPurpose::ADD_DISCOVERY_TO_HAND:
-                // 对齐原版 AbstractCard.setCostForTurn：仅非负且 > 0 的牌改本回合 0 费，避免把 X 费牌（-1）变成 0 费打 0 下
-                if (selectedCard->getEffectiveCost() > 0) {
-                    selectedCard->costForTurn = 0;
-                }
+                selectedCard->setCostForTurn(0);
                 engine.actionManager.addActionToFront(std::make_unique<MakeTempCardAction>(
                     selectedCard, PileType::HAND, 1));
                 break;
