@@ -11,7 +11,7 @@ int applyPriceMult(int basePrice, float mult) {
     return static_cast<int>(std::round(basePrice * mult));
 }
 
-int rollCardPrice(CardRarity rarity, float mult, std::mt19937& rng) {
+int rollCardPrice(CardRarity rarity, float mult, RngEngine& rng) {
     int lo = kEconomyConfig.shopCardCommonPriceMin;
     int hi = kEconomyConfig.shopCardCommonPriceMax;
     if (rarity == CardRarity::UNCOMMON) {
@@ -24,7 +24,7 @@ int rollCardPrice(CardRarity rarity, float mult, std::mt19937& rng) {
     return applyPriceMult(std::uniform_int_distribution<int>(lo, hi)(rng), mult);
 }
 
-int rollRelicPrice(RelicRarity rarity, float mult, std::mt19937& rng) {
+int rollRelicPrice(RelicRarity rarity, float mult, RngEngine& rng) {
     int lo = kEconomyConfig.shopRelicCommonPriceMin;
     int hi = kEconomyConfig.shopRelicCommonPriceMax;
     if (rarity == RelicRarity::UNCOMMON) {
@@ -156,7 +156,7 @@ RewardContext buildCombatReward(RunState& run, bool isElite) {
 RelicId pickUnownedRelic(const RunState& run,
                          RelicRarity preferredRarity,
                          const std::vector<RelicId>& exclude,
-                         std::mt19937& rng) {
+                         RngEngine& rng) {
     auto pool = collectUnownedRelics(run, preferredRarity, exclude);
     if (pool.empty()) {
         for (RelicRarity fb : {RelicRarity::COMMON, RelicRarity::UNCOMMON, RelicRarity::RARE}) {
@@ -320,7 +320,7 @@ std::shared_ptr<AbstractCard> pickTransformCard(RunState& run, const AbstractCar
     return createCard(pool[pick]);
 }
 
-CardId rollRandomCombatCard(std::mt19937& rng,
+CardId rollRandomCombatCard(RngEngine& rng,
                             CardColor color,
                             std::optional<CardType> type) {
     std::vector<CardId> pool;

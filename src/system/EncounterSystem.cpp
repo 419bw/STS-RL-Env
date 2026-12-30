@@ -9,7 +9,7 @@
 namespace {
 
 template <typename Entry>
-const Entry& rollWeighted(const Entry* entries, size_t count, std::mt19937& rng) {
+const Entry& rollWeighted(const Entry* entries, size_t count, RngEngine& rng) {
     float total = 0.0f;
     for (size_t i = 0; i < count; ++i) {
         total += entries[i].weight;
@@ -45,7 +45,7 @@ void populateEncounterList(std::vector<EncounterId>& out,
                            size_t entryCount,
                            int count,
                            bool isElite,
-                           std::mt19937& rng) {
+                           RngEngine& rng) {
     for (int i = 0; i < count; ++i) {
         EncounterId cand = rollWeighted(entries, entryCount, rng).id;
         if (!out.empty()) {
@@ -64,7 +64,7 @@ void populateEncounterList(std::vector<EncounterId>& out,
 
 void populateFirstStrongEnemy(std::vector<EncounterId>& monsterList,
                               const ActEncounterPoolsDef& pools,
-                              std::mt19937& rng) {
+                              RngEngine& rng) {
     EncounterId lastWeak = monsterList.back();
     while (true) {
         EncounterId cand = rollWeighted(pools.strong, pools.strongSize, rng).id;

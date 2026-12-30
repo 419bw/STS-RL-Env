@@ -10,7 +10,7 @@
 
 namespace {
 
-CardId pickRandomFromPool(const std::vector<CardId>& pool, std::mt19937& rng) {
+CardId pickRandomFromPool(const std::vector<CardId>& pool, RngEngine& rng) {
     if (pool.empty()) return CardId::UNKNOWN;
     return pool[std::uniform_int_distribution<size_t>(0, pool.size() - 1)(rng)];
 }

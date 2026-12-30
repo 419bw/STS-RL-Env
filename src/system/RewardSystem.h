@@ -2,8 +2,8 @@
 
 #include <memory>
 #include <optional>
-#include <random>
 #include <vector>
+#include "src/core/RandomManager.h"
 #include "src/core/Types.h"
 #include "src/generated/CardData.gen.h"
 #include "src/generated/RelicData.gen.h"
@@ -32,7 +32,7 @@ RewardContext buildCombatReward(RunState& run, bool isElite);
 RelicId pickUnownedRelic(const RunState& run,
                          RelicRarity preferredRarity,
                          const std::vector<RelicId>& exclude,
-                         std::mt19937& rng);
+                         RngEngine& rng);
 
 // 构建宝箱房内容（原版小/中/大箱概率与金币区间，走 rng.treasureRng）
 TreasureContext buildTreasure(RunState& run);
@@ -44,7 +44,7 @@ ShopContext buildShop(RunState& run);
 std::shared_ptr<AbstractCard> pickTransformCard(RunState& run, const AbstractCard& original);
 
 // 战斗内随机生成卡牌（仅 COMMON/UNCOMMON/RARE 且排除 CARD_FLAG_HEALING）
-CardId rollRandomCombatCard(std::mt19937& rng,
+CardId rollRandomCombatCard(RngEngine& rng,
                             CardColor color,
                             std::optional<CardType> type = std::nullopt);
 
