@@ -157,17 +157,19 @@ bool RunActions::claimRelic(GameEngine& engine) {
     return true;
 }
 
-bool RunActions::claimPotion(GameEngine& engine) {
+bool RunActions::claimPotion(GameEngine& engine, size_t index) {
     if (!engine.runState || engine.runState->phase != RunPhase::REWARD ||
         !engine.runState->rewardCtx) {
         return false;
     }
     auto& ctx = *engine.runState->rewardCtx;
-    if (ctx.potionClaimed || ctx.potion == PotionId::NONE) return false;
-    if (!obtainPotion(engine, createPotion(ctx.potion))) {
+    if (index >= ctx.potions.size()) return false;
+    auto& slot = ctx.potions[index];
+    if (slot.claimed || slot.potion == PotionId::NONE) return false;
+    if (!obtainPotion(engine, createPotion(slot.potion))) {
         return false;
     }
-    ctx.potionClaimed = true;
+    slot.claimed = true;
     return true;
 }
 
@@ -235,6 +237,9 @@ bool RunActions::openChest(GameEngine& engine) {
     rCtx.gold = tCtx.gold;
     rCtx.relic = tCtx.relic;
     rCtx.cardClaimed = true;
+    run.player->forEachRelic([&rCtx](const auto& relic) {
+        relic->onChestOpenAfter(rCtx);
+    });
     run.treasureCtx.reset();
     if (rCtx.gold > 0 || rCtx.relic != RelicId::NONE) {
         run.rewardCtx = std::move(rCtx);
@@ -422,9 +427,13 @@ bool RunActions::completeDeckSelect(GameEngine& engine, const std::vector<int>& 
         deckIndices.push_back(ctx.candidateIndices[static_cast<size_t>(cIdx)]);
     }
 
-    // 倒序处理以免删除元素时导致前序索引偏移
+    // 倒序处理以免删除元素时导致前序索引偏移；持有一份 shared_ptr 确保 REMOVE 后回调期间仍有效
     std::sort(deckIndices.rbegin(), deckIndices.rend());
+    std::shared_ptr<AbstractCard> lastSelectedCard;
     for (size_t idx : deckIndices) {
+        if (ctx.returnPhase == RunPhase::EVENT) {
+            lastSelectedCard = run.masterDeck[idx];
+        }
         switch (ctx.purpose) {
             case DeckSelectPurpose::UPGRADE:
                 upgradeCardInMasterDeck(engine, idx);
@@ -445,7 +454,7 @@ bool RunActions::completeDeckSelect(GameEngine& engine, const std::vector<int>& 
 
     run.deckSelectCtx.reset();
     if (ctx.returnPhase == RunPhase::EVENT) {
-        auto outcome = EventSystem::onDeckSelectReturned(engine);
+        auto outcome = EventSystem::onDeckSelectReturned(engine, lastSelectedCard.get());
         run.phase = outcome.nextPhase;
     } else {
         run.phase = ctx.returnPhase;

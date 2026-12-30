@@ -1,0 +1,10 @@
+{
+  "num_id": 21,
+  "id": "LAB",
+  "name": "Lab",
+  "pool": "SPECIAL",
+  "params": {
+    "potions_asc0": 3,
+    "potions_asc15": 2
+  }
+}

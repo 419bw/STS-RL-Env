@@ -71,15 +71,15 @@ bool DrawTurnStartAction::update(GameEngine& engine) {
 }
 
 bool EndOfTurnHandAction::update(GameEngine& engine) {
-    auto snapshot = engine.combatState->hand;
+    const auto& hand = engine.combatState->hand;
 
     // 整体插到队头，保证先于 DiscardHandAction 完成自触发与虚无消耗
     engine.actionManager.runAsFrontBatch([&]() {
-        // 先跑 onEndOfTurnInHand（如 Burn / Regret），此时手牌仍含未消耗的虚无牌
-        for (const auto& card : snapshot) {
+        // 先跑 onEndOfTurnInHand（如 Burn / Regret），此时手牌仍含未消耗的虚无牌；回调约定只入队不改 hand
+        for (const auto& card : hand) {
             card->onEndOfTurnInHand(engine, card);
         }
-        for (const auto& card : snapshot) {
+        for (const auto& card : hand) {
             if (card->isEthereal) {
                 engine.actionManager.addAction(
                     std::make_unique<SpecificCardExhaustAction>(card));

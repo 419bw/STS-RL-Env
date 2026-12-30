@@ -1,0 +1,10 @@
+{
+  "num_id": 33,
+  "id": "SSSERPENT_HEAD",
+  "name": "蛇头",
+  "rarity": "EVENT",
+  "pool": "SHARED",
+  "params": {
+    "gold": 50
+  }
+}

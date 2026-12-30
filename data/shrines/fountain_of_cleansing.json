@@ -1,0 +1,7 @@
+{
+  "num_id": 20,
+  "id": "FOUNTAIN_OF_CLEANSING",
+  "name": "Fountain of Cleansing",
+  "pool": "SPECIAL",
+  "spawn": { "require_curse": true }
+}

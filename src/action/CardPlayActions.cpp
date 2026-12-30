@@ -74,6 +74,12 @@ bool PlayCardAction::update(GameEngine& engine) {
         card->use(engine, target);
         CardPlayedContext playedCtx{card.get(), target, options.afterPlay, rawEnergyOnUse, 0};
         engine.eventBus.publish(EventType::ON_CARD_PLAYED, engine, &playedCtx);
+        // 回调约定只入队动作、不同步改 hand，直接遍历避免每次打牌拷贝 vector
+        for (const auto& hc : combat.hand) {
+            if (hc && hc.get() != card.get()) {
+                hc->onOtherCardPlayedInHand(engine, hc);
+            }
+        }
         engine.actionManager.addAction(
             std::make_unique<UseCardAction>(card, options.afterPlay));
         for (int i = 0; i < playedCtx.replayCount; ++i) {

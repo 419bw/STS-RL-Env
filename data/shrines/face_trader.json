@@ -1,0 +1,12 @@
+{
+  "num_id": 24,
+  "id": "FACE_TRADER",
+  "name": "Face Trader",
+  "pool": "SPECIAL",
+  "spawn": { "max_act": 2 },
+  "params": {
+    "gold_asc0": 75,
+    "gold_asc15": 50,
+    "hp_loss_divisor": 10
+  }
+}

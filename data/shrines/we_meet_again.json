@@ -1,0 +1,10 @@
+{
+  "num_id": 23,
+  "id": "WE_MEET_AGAIN",
+  "name": "We Meet Again!",
+  "pool": "SPECIAL",
+  "params": {
+    "gold_min": 50,
+    "gold_max": 150
+  }
+}

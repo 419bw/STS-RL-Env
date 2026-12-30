@@ -28,6 +28,6 @@ public:
     // 执行选项并返回下一步去向（不得直接修改 run.phase）
     virtual EventOutcome chooseOption(GameEngine& engine, int optionIndex) = 0;
 
-    // 从 DECK_SELECT 返回 RunPhase::EVENT 时收尾
-    virtual EventOutcome onDeckSelectReturned(GameEngine& engine);
+    // 从 DECK_SELECT 返回 RunPhase::EVENT 时收尾（selectedCard 为本次选中的卡牌，生命周期覆盖本次回调）
+    virtual EventOutcome onDeckSelectReturned(GameEngine& engine, const AbstractCard* selectedCard = nullptr);
 };

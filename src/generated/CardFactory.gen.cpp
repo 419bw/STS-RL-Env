@@ -90,6 +90,7 @@ std::shared_ptr<AbstractCard> makeCard_DOUBLE_TAP();
 std::shared_ptr<AbstractCard> makeCard_EXHUME();
 std::shared_ptr<AbstractCard> makeCard_DUAL_WIELD();
 std::shared_ptr<AbstractCard> makeCard_ASCENDERS_BANE();
+std::shared_ptr<AbstractCard> makeCard_PAIN();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -182,6 +183,7 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::EXHUME: return makeCard_EXHUME();
         case CardId::DUAL_WIELD: return makeCard_DUAL_WIELD();
         case CardId::ASCENDERS_BANE: return makeCard_ASCENDERS_BANE();
+        case CardId::PAIN: return makeCard_PAIN();
         default: return nullptr;
     }
 }

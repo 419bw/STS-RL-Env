@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x2A0EA09716EB65AB",
+  "schema_hash": "0x376F176DCCB88B53",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -89,7 +89,8 @@
     "DOUBLE_TAP": 86,
     "EXHUME": 87,
     "DUAL_WIELD": 88,
-    "ASCENDERS_BANE": 89
+    "ASCENDERS_BANE": 89,
+    "PAIN": 90
   },
   "powers": {
     "VULNERABLE": 1,
@@ -158,7 +159,14 @@
     "THREAD_AND_NEEDLE": 23,
     "CLOCKWORK_SOUVENIR": 24,
     "ORICHALCUM": 25,
-    "BRIMSTONE": 26
+    "BRIMSTONE": 26,
+    "WARPED_TONGS": 27,
+    "SPIRIT_POOP": 28,
+    "CULTIST_MASK": 29,
+    "FACE_OF_CLERIC": 30,
+    "GREMLIN_MASK": 31,
+    "NLOTHS_MASK": 32,
+    "SSSERPENT_HEAD": 33
   },
   "potions": {
     "STRENGTH_POTION": 1,
@@ -250,7 +258,14 @@
     "WHEEL_OF_CHANGE": 14,
     "MUSHROOMS": 15,
     "GOLDEN_IDOL_EVENT": 16,
-    "MATCH_AND_KEEP": 17
+    "MATCH_AND_KEEP": 17,
+    "ACCURSED_BLACKSMITH": 18,
+    "BONFIRE_ELEMENTALS": 19,
+    "FOUNTAIN_OF_CLEANSING": 20,
+    "LAB": 21,
+    "THE_WOMAN_IN_BLUE": 22,
+    "WE_MEET_AGAIN": 23,
+    "FACE_TRADER": 24
   },
   "characters": {
     "IRONCLAD": 1

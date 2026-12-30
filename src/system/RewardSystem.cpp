@@ -86,6 +86,10 @@ std::vector<PotionId> collectPotionPool(PotionRarity rarity) {
     return ids;
 }
 
+}  // namespace
+
+namespace RewardSystem {
+
 PotionId rollRandomPotion(RngEngine& rng) {
     const auto& econ = kEconomyConfig;
     int roll = std::uniform_int_distribution<int>(0, 99)(rng);
@@ -107,10 +111,6 @@ PotionId rollRandomPotion(RngEngine& rng) {
     }
     return pool[std::uniform_int_distribution<size_t>(0, pool.size() - 1)(rng)];
 }
-
-}  // namespace
-
-namespace RewardSystem {
 
 std::vector<CardId> collectRewardPool(CardColor color, CardRarity rarity) {
     std::vector<CardId> ids;
@@ -186,7 +186,10 @@ RewardContext buildCombatReward(RunState& run, bool isElite) {
 
     int potionRoll = std::uniform_int_distribution<int>(0, 99)(run.rng.potionRng);
     if (potionRoll < run.potionChance) {
-        ctx.potion = rollRandomPotion(run.rng.potionRng);
+        PotionId pid = rollRandomPotion(run.rng.potionRng);
+        if (pid != PotionId::NONE) {
+            ctx.potions.push_back({pid, false});
+        }
         // 对齐原版 blizzardPotionMod：不钳制，白兽雕像等必掉场景允许降至负值
         run.potionChance -= econ.potionChanceStep;
     } else {

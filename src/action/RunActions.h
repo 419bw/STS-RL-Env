@@ -39,7 +39,7 @@ public:
     // --- REWARD 阶段操作 ---
     static bool claimGold(GameEngine& engine);
     static bool claimRelic(GameEngine& engine);
-    static bool claimPotion(GameEngine& engine);
+    static bool claimPotion(GameEngine& engine, size_t index = 0);
     static bool pickRewardCard(GameEngine& engine, int index);  // -1 表示跳过
     static bool leaveReward(GameEngine& engine);
 

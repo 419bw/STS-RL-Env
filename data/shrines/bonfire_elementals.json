@@ -1,0 +1,10 @@
+{
+  "num_id": 19,
+  "id": "BONFIRE_ELEMENTALS",
+  "name": "Bonfire Elementals",
+  "pool": "SPECIAL",
+  "params": {
+    "common_heal": 5,
+    "rare_max_hp": 10
+  }
+}

@@ -96,7 +96,8 @@ enum class CardId : uint16_t {
     EXHUME = 87,
     DUAL_WIELD = 88,
     ASCENDERS_BANE = 89,
-    COUNT = 90,
+    PAIN = 90,
+    COUNT = 91,
 };
 
 enum CardFlag : uint16_t {
@@ -130,7 +131,7 @@ struct CardDef {
     CardStats upgraded{};
 };
 
-inline constexpr size_t kMaxCardNumId = 89;
+inline constexpr size_t kMaxCardNumId = 90;
 inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {false, CardId::UNKNOWN, "", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::STRIKE, "Strike", CardColor::RED, CardRarity::BASIC, CardType::ATTACK, CardTarget::ENEMY, {1, 6, 0, 0, CARD_FLAG_STRIKE}, {1, 9, 0, 0, CARD_FLAG_STRIKE}},
@@ -222,6 +223,7 @@ inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {true, CardId::EXHUME, "发掘", CardColor::RED, CardRarity::RARE, CardType::SKILL, CardTarget::NONE, {1, 0, 0, 0, CARD_FLAG_EXHAUST}, {0, 0, 0, 0, CARD_FLAG_EXHAUST}},
     {true, CardId::DUAL_WIELD, "双持", CardColor::RED, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::NONE, {1, 0, 0, 1, CARD_FLAG_NONE}, {1, 0, 0, 2, CARD_FLAG_NONE}},
     {true, CardId::ASCENDERS_BANE, "进阶之灾", CardColor::CURSE, CardRarity::SPECIAL, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_ETHEREAL | CARD_FLAG_SOULBOUND | CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_ETHEREAL | CARD_FLAG_SOULBOUND | CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::PAIN, "疼痛", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}},
 };
 
 inline const CardDef& getCardDef(CardId id) {

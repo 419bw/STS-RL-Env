@@ -28,6 +28,7 @@ struct CardExhaustQuery;
 struct CanDrawQuery;
 struct HealAmountQuery;
 struct PowerApplyQuery;
+struct RewardContext;
 
 class AbstractRelic : public std::enable_shared_from_this<AbstractRelic> {
 public:
@@ -161,6 +162,10 @@ public:
     virtual void onQuery(PowerApplyQuery& query) {}
 
     // ==========================================
+    // 局外事件钩子（后续接入餐券/永恒羽毛等进房遗物时，可收口为统一的 onEnterRoom(GameEngine&, NodeType)）
+    virtual void onEnterEventRoom(GameEngine&) {}
+    virtual void onChestOpenAfter(RewardContext&) {}
+
     // 视野拦截钩子
     // ==========================================
 

@@ -18,6 +18,13 @@ std::shared_ptr<AbstractEvent> makeEvent_WHEEL_OF_CHANGE();
 std::shared_ptr<AbstractEvent> makeEvent_MUSHROOMS();
 std::shared_ptr<AbstractEvent> makeEvent_GOLDEN_IDOL_EVENT();
 std::shared_ptr<AbstractEvent> makeEvent_MATCH_AND_KEEP();
+std::shared_ptr<AbstractEvent> makeEvent_ACCURSED_BLACKSMITH();
+std::shared_ptr<AbstractEvent> makeEvent_BONFIRE_ELEMENTALS();
+std::shared_ptr<AbstractEvent> makeEvent_FOUNTAIN_OF_CLEANSING();
+std::shared_ptr<AbstractEvent> makeEvent_LAB();
+std::shared_ptr<AbstractEvent> makeEvent_THE_WOMAN_IN_BLUE();
+std::shared_ptr<AbstractEvent> makeEvent_WE_MEET_AGAIN();
+std::shared_ptr<AbstractEvent> makeEvent_FACE_TRADER();
 
 std::shared_ptr<AbstractEvent> createEvent(EventId id) {
     switch (id) {
@@ -38,6 +45,13 @@ std::shared_ptr<AbstractEvent> createEvent(EventId id) {
         case EventId::MUSHROOMS: return makeEvent_MUSHROOMS();
         case EventId::GOLDEN_IDOL_EVENT: return makeEvent_GOLDEN_IDOL_EVENT();
         case EventId::MATCH_AND_KEEP: return makeEvent_MATCH_AND_KEEP();
+        case EventId::ACCURSED_BLACKSMITH: return makeEvent_ACCURSED_BLACKSMITH();
+        case EventId::BONFIRE_ELEMENTALS: return makeEvent_BONFIRE_ELEMENTALS();
+        case EventId::FOUNTAIN_OF_CLEANSING: return makeEvent_FOUNTAIN_OF_CLEANSING();
+        case EventId::LAB: return makeEvent_LAB();
+        case EventId::THE_WOMAN_IN_BLUE: return makeEvent_THE_WOMAN_IN_BLUE();
+        case EventId::WE_MEET_AGAIN: return makeEvent_WE_MEET_AGAIN();
+        case EventId::FACE_TRADER: return makeEvent_FACE_TRADER();
         default: return nullptr;
     }
 }

@@ -86,6 +86,7 @@ void RunFlow::startNewRun(GameEngine& engine,
 
     EncounterSystem::generateActEncounters(run, run.currentAct);
     EventSystem::populateAct1Events(run);
+    EventSystem::populateSpecialEvents(run);
 }
 
 std::vector<MapCoord> RunFlow::getReachableNodes(const RunState& runState) const {
@@ -177,6 +178,9 @@ bool RunFlow::enterNode(GameEngine& engine, int x, int y) {
             run.phase = RunPhase::SHOP;
             return true;
         case NodeType::UNKNOWN: {
+            run.player->forEachRelic([&engine](const auto& relic) {
+                relic->onEnterEventRoom(engine);
+            });
             EventId eid = EventSystem::drawNextEvent(run);
             if (eid == EventId::NONE) {
                 run.phase = RunPhase::MAP;
@@ -218,6 +222,9 @@ bool RunFlow::chooseEventOption(GameEngine& engine, int optionIndex) {
         run.pendingEventReward = outcome->eventReward;
         startEncounterCombat(engine, *outcome->startCombatEncounter);
         return true;
+    }
+    if (outcome->nextPhase == RunPhase::REWARD && outcome->eventReward.has_value()) {
+        run.rewardCtx = std::move(*outcome->eventReward);
     }
     run.phase = outcome->nextPhase;
     return true;

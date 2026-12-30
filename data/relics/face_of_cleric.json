@@ -1,0 +1,10 @@
+{
+  "num_id": 30,
+  "id": "FACE_OF_CLERIC",
+  "name": "牧师的脸",
+  "rarity": "EVENT",
+  "pool": "SHARED",
+  "params": {
+    "max_hp": 1
+  }
+}

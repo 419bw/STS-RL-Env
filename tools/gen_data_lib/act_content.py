@@ -225,14 +225,16 @@ def emit_monster_header(monsters: list[dict]) -> str:
 
 
 def load_events(data_dir: Path) -> list[dict]:
-    allowed_spawn_keys = {"min_floor", "min_gold"}
+    int_spawn_keys = {"min_floor", "min_gold", "min_act", "max_act"}
+    bool_spawn_keys = {"require_curse"}
+    allowed_spawn_keys = int_spawn_keys | bool_spawn_keys
     events = []
     paths = sorted(data_dir.glob("act*/events/*.json")) + sorted((data_dir / "shrines").glob("*.json"))
     for p in paths:
         d = load_json(p)
         require_fields(d, ["num_id", "id", "name", "pool"], p)
         pool = d["pool"]
-        if pool not in {"ACT1", "ACT2", "ACT3", "SHRINE"}:
+        if pool not in {"ACT1", "ACT2", "ACT3", "SHRINE", "SPECIAL"}:
             fail(f"{p}: invalid event pool '{pool}'")
         spawn = d.get("spawn", {})
         if not isinstance(spawn, dict):
@@ -240,10 +242,13 @@ def load_events(data_dir: Path) -> list[dict]:
         for sk, sv in spawn.items():
             if sk not in allowed_spawn_keys:
                 fail(f"{p}: unknown spawn predicate '{sk}'")
-            if not isinstance(sv, int) or isinstance(sv, bool) or sv < 0:
+            if sk in bool_spawn_keys:
+                if not isinstance(sv, bool):
+                    fail(f"{p}: spawn.{sk} must be a bool, got {sv!r}")
+            elif not isinstance(sv, int) or isinstance(sv, bool) or sv < 0:
                 fail(f"{p}: spawn.{sk} must be a non-negative int, got {sv!r}")
         d_copy = dict(d)
-        d_copy["_subdir"] = "shrine" if pool == "SHRINE" else p.parent.parent.name
+        d_copy["_subdir"] = "shrine" if pool in {"SHRINE", "SPECIAL"} else p.parent.parent.name
         events.append(d_copy)
     check_unique_num_ids(events, "events")
     return events
@@ -289,11 +294,15 @@ def emit_event_header(events: list[dict]) -> str:
         "    ACT1 = 1,",
         "    ACT2 = 2,",
         "    ACT3 = 3,",
+        "    SPECIAL = 4,",
         "};",
         "",
         "struct EventSpawnRule {",
         "    int minFloor = 0;",
         "    int minGold = 0;",
+        "    int minAct = 0;",
+        "    int maxAct = 0;",
+        "    bool requireCurse = false;",
         "};",
         "",
         "struct EventDef {",
@@ -315,8 +324,11 @@ def emit_event_header(events: list[dict]) -> str:
             spawn = e.get("spawn", {})
             min_floor = int(spawn.get("min_floor", 0))
             min_gold = int(spawn.get("min_gold", 0))
+            min_act = int(spawn.get("min_act", 0))
+            max_act = int(spawn.get("max_act", 0))
+            require_curse = "true" if spawn.get("require_curse", False) else "false"
             lines.append(
-                f"    {{true, EventId::{e['id']}, {c_str(e['name'])}, EventPool::{e['pool']}, {{{min_floor}, {min_gold}}}}},"
+                f"    {{true, EventId::{e['id']}, {c_str(e['name'])}, EventPool::{e['pool']}, {{{min_floor}, {min_gold}, {min_act}, {max_act}, {require_curse}}}}},"
             )
     lines += [
         "};",

@@ -27,6 +27,13 @@ std::shared_ptr<AbstractRelic> makeRelic_THREAD_AND_NEEDLE();
 std::shared_ptr<AbstractRelic> makeRelic_CLOCKWORK_SOUVENIR();
 std::shared_ptr<AbstractRelic> makeRelic_ORICHALCUM();
 std::shared_ptr<AbstractRelic> makeRelic_BRIMSTONE();
+std::shared_ptr<AbstractRelic> makeRelic_WARPED_TONGS();
+std::shared_ptr<AbstractRelic> makeRelic_SPIRIT_POOP();
+std::shared_ptr<AbstractRelic> makeRelic_CULTIST_MASK();
+std::shared_ptr<AbstractRelic> makeRelic_FACE_OF_CLERIC();
+std::shared_ptr<AbstractRelic> makeRelic_GREMLIN_MASK();
+std::shared_ptr<AbstractRelic> makeRelic_NLOTHS_MASK();
+std::shared_ptr<AbstractRelic> makeRelic_SSSERPENT_HEAD();
 
 std::shared_ptr<AbstractRelic> createRelic(RelicId id) {
     switch (id) {
@@ -56,6 +63,13 @@ std::shared_ptr<AbstractRelic> createRelic(RelicId id) {
         case RelicId::CLOCKWORK_SOUVENIR: return makeRelic_CLOCKWORK_SOUVENIR();
         case RelicId::ORICHALCUM: return makeRelic_ORICHALCUM();
         case RelicId::BRIMSTONE: return makeRelic_BRIMSTONE();
+        case RelicId::WARPED_TONGS: return makeRelic_WARPED_TONGS();
+        case RelicId::SPIRIT_POOP: return makeRelic_SPIRIT_POOP();
+        case RelicId::CULTIST_MASK: return makeRelic_CULTIST_MASK();
+        case RelicId::FACE_OF_CLERIC: return makeRelic_FACE_OF_CLERIC();
+        case RelicId::GREMLIN_MASK: return makeRelic_GREMLIN_MASK();
+        case RelicId::NLOTHS_MASK: return makeRelic_NLOTHS_MASK();
+        case RelicId::SSSERPENT_HEAD: return makeRelic_SSSERPENT_HEAD();
         default: return nullptr;
     }
 }

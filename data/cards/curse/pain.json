@@ -1,0 +1,10 @@
+{
+  "num_id": 90,
+  "id": "PAIN",
+  "name": "疼痛",
+  "color": "CURSE",
+  "rarity": "CURSE",
+  "type": "CURSE",
+  "target": "NONE",
+  "base": { "cost": -2, "flags": ["UNPLAYABLE"] }
+}

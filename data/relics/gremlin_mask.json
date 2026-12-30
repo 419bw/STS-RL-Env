@@ -1,0 +1,10 @@
+{
+  "num_id": 31,
+  "id": "GREMLIN_MASK",
+  "name": "地精面具",
+  "rarity": "EVENT",
+  "pool": "SHARED",
+  "params": {
+    "weak": 1
+  }
+}

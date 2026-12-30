@@ -1,0 +1,13 @@
+{
+  "num_id": 22,
+  "id": "THE_WOMAN_IN_BLUE",
+  "name": "The Woman in Blue",
+  "pool": "SPECIAL",
+  "spawn": { "min_gold": 50 },
+  "params": {
+    "cost_1": 20,
+    "cost_2": 30,
+    "cost_3": 40,
+    "leave_damage_pct_asc15": 0.05
+  }
+}

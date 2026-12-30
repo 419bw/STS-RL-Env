@@ -23,7 +23,14 @@ enum class EventId : uint16_t {
     MUSHROOMS = 15,
     GOLDEN_IDOL_EVENT = 16,
     MATCH_AND_KEEP = 17,
-    COUNT = 18,
+    ACCURSED_BLACKSMITH = 18,
+    BONFIRE_ELEMENTALS = 19,
+    FOUNTAIN_OF_CLEANSING = 20,
+    LAB = 21,
+    THE_WOMAN_IN_BLUE = 22,
+    WE_MEET_AGAIN = 23,
+    FACE_TRADER = 24,
+    COUNT = 25,
 };
 
 enum class EventPool : uint8_t {
@@ -31,11 +38,15 @@ enum class EventPool : uint8_t {
     ACT1 = 1,
     ACT2 = 2,
     ACT3 = 3,
+    SPECIAL = 4,
 };
 
 struct EventSpawnRule {
     int minFloor = 0;
     int minGold = 0;
+    int minAct = 0;
+    int maxAct = 0;
+    bool requireCurse = false;
 };
 
 struct EventDef {
@@ -46,26 +57,33 @@ struct EventDef {
     EventSpawnRule spawn{};
 };
 
-inline constexpr size_t kMaxEventNumId = 17;
+inline constexpr size_t kMaxEventNumId = 24;
 inline constexpr EventDef kEventDefs[kMaxEventNumId + 1] = {
     {false, EventId::NONE, "", EventPool::SHRINE, {}},
-    {true, EventId::WORLD_OF_GOOP, "World of Goop", EventPool::ACT1, {0, 0}},
-    {true, EventId::SHINING_LIGHT, "Shining Light", EventPool::ACT1, {0, 0}},
-    {true, EventId::LIVING_WALL, "Living Wall", EventPool::ACT1, {0, 0}},
-    {true, EventId::THE_CLERIC, "The Cleric", EventPool::ACT1, {0, 35}},
-    {true, EventId::GOLDEN_WING, "Golden Wing", EventPool::ACT1, {0, 0}},
-    {true, EventId::LIARS_GAME, "Liars Game", EventPool::ACT1, {0, 0}},
-    {true, EventId::BIG_FISH, "Big Fish", EventPool::ACT1, {0, 0}},
-    {true, EventId::SCRAP_OOZE, "Scrap Ooze", EventPool::ACT1, {0, 0}},
-    {true, EventId::DEAD_ADVENTURER, "Dead Adventurer", EventPool::ACT1, {7, 0}},
-    {true, EventId::GOLDEN_SHRINE, "Golden Shrine", EventPool::SHRINE, {0, 0}},
-    {true, EventId::PURIFIER, "Purifier", EventPool::SHRINE, {0, 0}},
-    {true, EventId::UPGRADE_SHRINE, "Upgrade Shrine", EventPool::SHRINE, {0, 0}},
-    {true, EventId::TRANSMOGRIFIER, "Transmorgrifier", EventPool::SHRINE, {0, 0}},
-    {true, EventId::WHEEL_OF_CHANGE, "Wheel of Change", EventPool::SHRINE, {0, 0}},
-    {true, EventId::MUSHROOMS, "Mushrooms", EventPool::ACT1, {7, 0}},
-    {true, EventId::GOLDEN_IDOL_EVENT, "Golden Idol", EventPool::ACT1, {0, 0}},
-    {true, EventId::MATCH_AND_KEEP, "Match and Keep!", EventPool::SHRINE, {0, 0}},
+    {true, EventId::WORLD_OF_GOOP, "World of Goop", EventPool::ACT1, {0, 0, 0, 0, false}},
+    {true, EventId::SHINING_LIGHT, "Shining Light", EventPool::ACT1, {0, 0, 0, 0, false}},
+    {true, EventId::LIVING_WALL, "Living Wall", EventPool::ACT1, {0, 0, 0, 0, false}},
+    {true, EventId::THE_CLERIC, "The Cleric", EventPool::ACT1, {0, 35, 0, 0, false}},
+    {true, EventId::GOLDEN_WING, "Golden Wing", EventPool::ACT1, {0, 0, 0, 0, false}},
+    {true, EventId::LIARS_GAME, "Liars Game", EventPool::ACT1, {0, 0, 0, 0, false}},
+    {true, EventId::BIG_FISH, "Big Fish", EventPool::ACT1, {0, 0, 0, 0, false}},
+    {true, EventId::SCRAP_OOZE, "Scrap Ooze", EventPool::ACT1, {0, 0, 0, 0, false}},
+    {true, EventId::DEAD_ADVENTURER, "Dead Adventurer", EventPool::ACT1, {7, 0, 0, 0, false}},
+    {true, EventId::GOLDEN_SHRINE, "Golden Shrine", EventPool::SHRINE, {0, 0, 0, 0, false}},
+    {true, EventId::PURIFIER, "Purifier", EventPool::SHRINE, {0, 0, 0, 0, false}},
+    {true, EventId::UPGRADE_SHRINE, "Upgrade Shrine", EventPool::SHRINE, {0, 0, 0, 0, false}},
+    {true, EventId::TRANSMOGRIFIER, "Transmorgrifier", EventPool::SHRINE, {0, 0, 0, 0, false}},
+    {true, EventId::WHEEL_OF_CHANGE, "Wheel of Change", EventPool::SHRINE, {0, 0, 0, 0, false}},
+    {true, EventId::MUSHROOMS, "Mushrooms", EventPool::ACT1, {7, 0, 0, 0, false}},
+    {true, EventId::GOLDEN_IDOL_EVENT, "Golden Idol", EventPool::ACT1, {0, 0, 0, 0, false}},
+    {true, EventId::MATCH_AND_KEEP, "Match and Keep!", EventPool::SHRINE, {0, 0, 0, 0, false}},
+    {true, EventId::ACCURSED_BLACKSMITH, "Accursed Blacksmith", EventPool::SPECIAL, {0, 0, 0, 0, false}},
+    {true, EventId::BONFIRE_ELEMENTALS, "Bonfire Elementals", EventPool::SPECIAL, {0, 0, 0, 0, false}},
+    {true, EventId::FOUNTAIN_OF_CLEANSING, "Fountain of Cleansing", EventPool::SPECIAL, {0, 0, 0, 0, true}},
+    {true, EventId::LAB, "Lab", EventPool::SPECIAL, {0, 0, 0, 0, false}},
+    {true, EventId::THE_WOMAN_IN_BLUE, "The Woman in Blue", EventPool::SPECIAL, {0, 50, 0, 0, false}},
+    {true, EventId::WE_MEET_AGAIN, "We Meet Again!", EventPool::SPECIAL, {0, 0, 0, 0, false}},
+    {true, EventId::FACE_TRADER, "Face Trader", EventPool::SPECIAL, {0, 0, 0, 2, false}},
 };
 
 inline const EventDef& getEventDef(EventId id) {
@@ -169,3 +187,36 @@ struct MatchAndKeepParams {
     int attempts = 5;
 };
 inline constexpr MatchAndKeepParams kMatchAndKeepParams{};
+
+struct BonfireElementalsParams {
+    int commonHeal = 5;
+    int rareMaxHp = 10;
+};
+inline constexpr BonfireElementalsParams kBonfireElementalsParams{};
+
+struct LabParams {
+    int potionsAsc0 = 3;
+    int potionsAsc15 = 2;
+};
+inline constexpr LabParams kLabParams{};
+
+struct TheWomanInBlueParams {
+    int cost1 = 20;
+    int cost2 = 30;
+    int cost3 = 40;
+    float leaveDamagePctAsc15 = 0.05f;
+};
+inline constexpr TheWomanInBlueParams kTheWomanInBlueParams{};
+
+struct WeMeetAgainParams {
+    int goldMin = 50;
+    int goldMax = 150;
+};
+inline constexpr WeMeetAgainParams kWeMeetAgainParams{};
+
+struct FaceTraderParams {
+    int goldAsc0 = 75;
+    int goldAsc15 = 50;
+    int hpLossDivisor = 10;
+};
+inline constexpr FaceTraderParams kFaceTraderParams{};

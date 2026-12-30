@@ -6,6 +6,7 @@
 #include "src/core/RandomManager.h"
 #include "src/core/Types.h"
 #include "src/generated/CardData.gen.h"
+#include "src/generated/PotionData.gen.h"
 #include "src/generated/RelicData.gen.h"
 
 class AbstractCard;
@@ -30,6 +31,9 @@ RewardContext buildCombatReward(RunState& run, bool isElite);
 
 // 按原版 50/33/17 权重抽取遗物稀有度
 RelicRarity rollRelicTier(RngEngine& rng);
+
+// 按原版 65/25/10 权重抽取随机药水（池空时回退到其他稀有度）
+PotionId rollRandomPotion(RngEngine& rng);
 
 // 按稀有度抽取未见过的遗物（会消耗 rng 并标记 run.seenRelics；池空时回退到其他稀有度）
 RelicId pickUnownedRelic(RunState& run,

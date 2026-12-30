@@ -329,14 +329,15 @@ TEST_CASE("Reward, Rest, Treasure, and Shop enforce economy and returnPhase cont
         // 强制未命中：不掉药且 +step
         run.potionChance = 0;
         auto missCtx = RewardSystem::buildCombatReward(run, false);
-        REQUIRE(missCtx.potion == PotionId::NONE);
+        REQUIRE(missCtx.potions.empty());
         REQUIRE(run.potionChance == kEconomyConfig.potionChanceStep);
 
         // 强制命中：掉药且 -step；精英必掉未见过遗物
         run.potionChance = 100;
         run.rewardCtx = RewardSystem::buildCombatReward(run, true);
         run.phase = RunPhase::REWARD;
-        REQUIRE(run.rewardCtx->potion != PotionId::NONE);
+        REQUIRE(run.rewardCtx->potions.size() == 1);
+        REQUIRE(run.rewardCtx->potions[0].potion != PotionId::NONE);
         REQUIRE(run.potionChance == 100 - kEconomyConfig.potionChanceStep);
         REQUIRE(run.rewardCtx->relic != RelicId::NONE);
         REQUIRE(run.seenRelics.test(static_cast<size_t>(run.rewardCtx->relic)));
@@ -348,17 +349,17 @@ TEST_CASE("Reward, Rest, Treasure, and Shop enforce economy and returnPhase cont
             REQUIRE(RunActions::obtainPotion(engine, createPotion(PotionId::FIRE_POTION)));
         }
         REQUIRE_FALSE(RunActions::claimPotion(engine));
-        REQUIRE_FALSE(run.rewardCtx->potionClaimed);
+        REQUIRE_FALSE(run.rewardCtx->potions[0].claimed);
         REQUIRE(RunActions::discardPotion(engine, 0));
         REQUIRE(RunActions::claimPotion(engine));
         REQUIRE_FALSE(RunActions::claimPotion(engine));
-        REQUIRE(run.rewardCtx->potionClaimed);
+        REQUIRE(run.rewardCtx->potions[0].claimed);
         REQUIRE(static_cast<int>(run.potions.size()) == maxSlots);
 
         // 不做 clamp：模拟白兽雕像等场景下可降至负值
         run.potionChance = -10;
         auto negCtx = RewardSystem::buildCombatReward(run, false);
-        REQUIRE(negCtx.potion == PotionId::NONE);
+        REQUIRE(negCtx.potions.empty());
         REQUIRE(run.potionChance == -10 + kEconomyConfig.potionChanceStep);
 
         // 商店 3 件遗物同样写入 seenRelics，不重复出现
@@ -536,7 +537,7 @@ TEST_CASE("EventSystem routing, unknown-room ramp, and all registered event cont
         GameEngine engine;
         RunFlow flow;
         flow.startNewRun(engine, 400, 0, CharacterId::IRONCLAD);
-        REQUIRE(kMaxEventNumId == 17);
+        REQUIRE(kMaxEventNumId == 24);
         for (size_t i = 1; i <= kMaxEventNumId; ++i) {
             const EventDef& def = kEventDefs[i];
             REQUIRE(def.valid);
@@ -600,6 +601,7 @@ TEST_CASE("EventSystem routing, unknown-room ramp, and all registered event cont
         flow.startNewRun(engine, 402, 0, CharacterId::IRONCLAD);
         auto& run = *engine.runState;
         run.shrineList.clear();
+        run.specialOneTimeEventList.clear();
         run.eventList = {
             EventId::BIG_FISH,
             EventId::THE_CLERIC,
@@ -912,5 +914,312 @@ TEST_CASE("Act 1 wrap-up: AscendersBane, out-of-combat potions, shop potion vari
         REQUIRE(seenTiers.count(RelicRarity::COMMON) == 1);
         REQUIRE(seenTiers.count(RelicRarity::UNCOMMON) == 1);
         REQUIRE(seenTiers.count(RelicRarity::RARE) == 1);
+    }
+}
+
+TEST_CASE("Special one-time events, Pain, WarpedTongs, and face relics", "[run][event][relic]") {
+    SECTION("specialOneTimeEventList enforces spawn predicates and draws without replacement") {
+        GameEngine engine;
+        RunFlow flow;
+        TestHelpers::startSilentRun(engine, flow, 700, 10, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+
+        REQUIRE(run.specialOneTimeEventList.size() == 7);
+
+        // A10 开局仅含不可移除的 AscendersBane，不应触发 Fountain of Cleansing
+        REQUIRE_FALSE(EventSystem::canSpawn(getEventDef(EventId::FOUNTAIN_OF_CLEANSING), run));
+        RunActions::addCardToMasterDeck(engine, createCard(CardId::DECAY));
+        REQUIRE(EventSystem::canSpawn(getEventDef(EventId::FOUNTAIN_OF_CLEANSING), run));
+
+        run.gold = 49;
+        REQUIRE_FALSE(EventSystem::canSpawn(getEventDef(EventId::THE_WOMAN_IN_BLUE), run));
+        run.gold = 50;
+        REQUIRE(EventSystem::canSpawn(getEventDef(EventId::THE_WOMAN_IN_BLUE), run));
+
+        run.currentAct = 1;
+        REQUIRE(EventSystem::canSpawn(getEventDef(EventId::FACE_TRADER), run));
+        run.currentAct = 2;
+        REQUIRE(EventSystem::canSpawn(getEventDef(EventId::FACE_TRADER), run));
+        run.currentAct = 3;
+        REQUIRE_FALSE(EventSystem::canSpawn(getEventDef(EventId::FACE_TRADER), run));
+
+        run.currentAct = 1;
+        run.currentFloor = 10;
+        std::set<EventId> drawnSpecials;
+        while (!run.specialOneTimeEventList.empty()) {
+            EventId id = EventSystem::drawNextEvent(run);
+            REQUIRE(id != EventId::NONE);
+            if (getEventDef(id).pool == EventPool::SPECIAL) {
+                REQUIRE(drawnSpecials.insert(id).second);
+            }
+        }
+        REQUIRE(drawnSpecials.size() == 7);
+    }
+
+    SECTION("AccursedBlacksmith grants WarpedTongs and Pain with exact combat semantics") {
+        GameEngine engine;
+        RunFlow flow;
+        TestHelpers::startSilentRun(engine, flow, 701, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+        run.masterDeck = {createCard(CardId::STRIKE), createCard(CardId::DEFEND)};
+
+        EventSystem::enterEvent(engine, EventId::ACCURSED_BLACKSMITH);
+        run.phase = RunPhase::EVENT;
+        REQUIRE(flow.chooseEventOption(engine, 1));
+        REQUIRE(run.phase == RunPhase::MAP);
+        REQUIRE(run.player->hasRelic(getRelicDef(RelicId::WARPED_TONGS).name));
+        REQUIRE(run.masterDeck.size() == 3);
+        REQUIRE(run.masterDeck.back()->cardId == CardId::PAIN);
+
+        // 3 张牌起手全抽入：WarpedTongs 须在抽牌后升级 1 张可升级手牌（不升级 Pain，不污染 masterDeck）
+        auto dummy = std::make_shared<Monster>("Dummy", 40);
+        engine.startCombat(dummy);
+        engine.combatState->enableLogging = false;
+        CombatFlow cflow;
+        TestHelpers::advanceCombatToPhase(engine, cflow, BattlePhase::PLAYER_ACTION, 10);
+        auto& combat = *engine.combatState;
+        REQUIRE(combat.hand.size() == 3);
+
+        int upgradedCount = 0;
+        std::shared_ptr<AbstractCard> defendCard;
+        for (const auto& c : combat.hand) {
+            if (c->upgraded) {
+                REQUIRE(c->cardId != CardId::PAIN);
+                ++upgradedCount;
+            }
+            if (c->cardId == CardId::DEFEND) defendCard = c;
+        }
+        REQUIRE(upgradedCount == 1);
+        for (const auto& c : run.masterDeck) {
+            REQUIRE_FALSE(c->upgraded);
+        }
+
+        // 打出 Defend 时 Pain 在手牌中触发扣 1 血（HP_LOSS 无视格挡）
+        int hpBefore = combat.player->current_hp;
+        REQUIRE(defendCard != nullptr);
+        REQUIRE(PlayerActions::playCard(engine, cflow, defendCard, combat.player));
+        REQUIRE(combat.player->current_hp == hpBefore - 1);
+        engine.endCombat();
+    }
+
+    SECTION("BonfireElementals settles by offered card rarity and avoids soulbound-only softlock") {
+        struct Case {
+            CardId card;
+            int expectedHp;
+            int expectedMaxHp;
+            bool expectsSpiritPoop;
+        };
+        const std::vector<Case> cases = {
+            {CardId::INJURY, 50, 80, true},
+            {CardId::STRIKE, 50, 80, false},
+            {CardId::ANGER, 55, 80, false},
+            {CardId::CARNAGE, 80, 80, false},
+            {CardId::DEMON_FORM, 90, 90, false},
+        };
+        for (const auto& tc : cases) {
+            GameEngine engine;
+            RunFlow flow;
+            TestHelpers::startSilentRun(engine, flow, 702, 0, CharacterId::IRONCLAD);
+            auto& run = *engine.runState;
+            run.player->max_hp = 80;
+            run.player->current_hp = 50;
+            run.masterDeck = {createCard(tc.card)};
+
+            EventSystem::enterEvent(engine, EventId::BONFIRE_ELEMENTALS);
+            run.phase = RunPhase::EVENT;
+            REQUIRE(flow.chooseEventOption(engine, 0));
+            REQUIRE(run.phase == RunPhase::DECK_SELECT);
+            REQUIRE(RunActions::completeDeckSelect(engine, {0}));
+            REQUIRE(run.phase == RunPhase::MAP);
+            REQUIRE(run.player->current_hp == tc.expectedHp);
+            REQUIRE(run.player->max_hp == tc.expectedMaxHp);
+            REQUIRE(run.player->hasRelic(getRelicDef(RelicId::SPIRIT_POOP).name) == tc.expectsSpiritPoop);
+        }
+
+        // 全是 SOULBOUND 牌时应可正常离开，不软锁
+        GameEngine engine;
+        RunFlow flow;
+        TestHelpers::startSilentRun(engine, flow, 703, 10, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+        run.masterDeck = {createCard(CardId::ASCENDERS_BANE)};
+        EventSystem::enterEvent(engine, EventId::BONFIRE_ELEMENTALS);
+        run.phase = RunPhase::EVENT;
+        REQUIRE(run.eventCtx->options[0].enabled);
+        REQUIRE(flow.chooseEventOption(engine, 0));
+        REQUIRE(run.phase == RunPhase::MAP);
+    }
+
+    SECTION("FountainOfCleansing removes removable curses and keeps AscendersBane") {
+        GameEngine engine;
+        RunFlow flow;
+        TestHelpers::startSilentRun(engine, flow, 704, 10, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+        int initialMaxHp = run.player->max_hp;
+        RunActions::addCardToMasterDeck(engine, createCard(CardId::DECAY));
+        RunActions::addCardToMasterDeck(engine, createCard(CardId::PARASITE));
+
+        EventSystem::enterEvent(engine, EventId::FOUNTAIN_OF_CLEANSING);
+        run.phase = RunPhase::EVENT;
+        REQUIRE(flow.chooseEventOption(engine, 0));
+        REQUIRE(run.phase == RunPhase::MAP);
+
+        bool hasBane = false;
+        for (const auto& c : run.masterDeck) {
+            if (c->cardId == CardId::ASCENDERS_BANE) hasBane = true;
+            REQUIRE(c->cardId != CardId::DECAY);
+            REQUIRE(c->cardId != CardId::PARASITE);
+        }
+        REQUIRE(hasBane);
+        REQUIRE(run.player->max_hp == initialMaxHp - 3);
+    }
+
+    SECTION("Lab and TheWomanInBlue produce multi-potion rewards and A15 leave damage") {
+        for (int asc : {0, 15}) {
+            GameEngine engine;
+            RunFlow flow;
+            TestHelpers::startSilentRun(engine, flow, 710 + static_cast<unsigned int>(asc), asc, CharacterId::IRONCLAD);
+            auto& run = *engine.runState;
+            EventSystem::enterEvent(engine, EventId::LAB);
+            run.phase = RunPhase::EVENT;
+            REQUIRE(flow.chooseEventOption(engine, 0));
+            REQUIRE(run.phase == RunPhase::REWARD);
+            REQUIRE(static_cast<int>(run.rewardCtx->potions.size()) == (asc >= 15 ? 2 : 3));
+            REQUIRE(RunActions::claimPotion(engine, 0));
+            REQUIRE(RunActions::claimPotion(engine, 1));
+            REQUIRE(run.potions.size() == 2);
+        }
+
+        GameEngine e0, e15;
+        RunFlow f0, f15;
+        TestHelpers::startSilentRun(e0, f0, 712, 0, CharacterId::IRONCLAD);
+        TestHelpers::startSilentRun(e15, f15, 712, 15, CharacterId::IRONCLAD);
+        e0.runState->gold = 100;
+        e15.runState->gold = 100;
+
+        EventSystem::enterEvent(e0, EventId::THE_WOMAN_IN_BLUE);
+        e0.runState->phase = RunPhase::EVENT;
+        REQUIRE(f0.chooseEventOption(e0, 2));
+        REQUIRE(e0.runState->gold == 60);
+        REQUIRE(e0.runState->rewardCtx->potions.size() == 3);
+
+        int hpBefore = e15.runState->player->current_hp;
+        int expectedDmg = static_cast<int>(std::ceil(e15.runState->player->max_hp * 0.05f));
+        EventSystem::enterEvent(e15, EventId::THE_WOMAN_IN_BLUE);
+        e15.runState->phase = RunPhase::EVENT;
+        REQUIRE(f15.chooseEventOption(e15, 3));
+        REQUIRE(e15.runState->player->current_hp == hpBefore - expectedDmg);
+        REQUIRE(e15.runState->phase == RunPhase::MAP);
+    }
+
+    SECTION("WeMeetAgain tracks PotionId across shifts and rejects missing target potion") {
+        // 喝掉非目标药水造成紧凑数组前移后，仍能正确交出目标药水换遗物
+        GameEngine eShift;
+        RunFlow fShift;
+        TestHelpers::startSilentRun(eShift, fShift, 720, 0, CharacterId::IRONCLAD);
+        auto& rShift = *eShift.runState;
+        REQUIRE(RunActions::obtainPotion(eShift, createPotion(PotionId::FRUIT_JUICE)));
+        REQUIRE(RunActions::obtainPotion(eShift, createPotion(PotionId::BLOOD_POTION)));
+        EventSystem::enterEvent(eShift, EventId::WE_MEET_AGAIN);
+        rShift.phase = RunPhase::EVENT;
+        PotionId targetPid = static_cast<PotionId>(rShift.eventCtx->auxValue);
+        size_t otherIdx = (rShift.potions[0]->potionId == targetPid) ? 1 : 0;
+        size_t relicsBefore = rShift.player->getRelicCount();
+        REQUIRE(RunActions::usePotionOutOfCombat(eShift, otherIdx));
+        REQUIRE(fShift.chooseEventOption(eShift, 0));
+        REQUIRE(rShift.phase == RunPhase::MAP);
+        REQUIRE(rShift.potions.empty());
+        REQUIRE(rShift.player->getRelicCount() == relicsBefore + 1);
+
+        // 先喝掉目标药水再选交药：不给白嫖遗物，正常结束事件
+        GameEngine eGone;
+        RunFlow fGone;
+        TestHelpers::startSilentRun(eGone, fGone, 721, 0, CharacterId::IRONCLAD);
+        auto& rGone = *eGone.runState;
+        REQUIRE(RunActions::obtainPotion(eGone, createPotion(PotionId::FRUIT_JUICE)));
+        EventSystem::enterEvent(eGone, EventId::WE_MEET_AGAIN);
+        rGone.phase = RunPhase::EVENT;
+        size_t relicsBeforeGone = rGone.player->getRelicCount();
+        REQUIRE(RunActions::usePotionOutOfCombat(eGone, 0));
+        REQUIRE(fGone.chooseEventOption(eGone, 0));
+        REQUIRE(rGone.phase == RunPhase::MAP);
+        REQUIRE(rGone.player->getRelicCount() == relicsBeforeGone);
+    }
+
+    SECTION("FaceTrader and all five face relics enforce exact effects") {
+        // Touch 掉血加金（A0: 75，A15: 50）
+        for (int asc : {0, 15}) {
+            GameEngine engine;
+            RunFlow flow;
+            TestHelpers::startSilentRun(engine, flow, 730 + static_cast<unsigned int>(asc), asc, CharacterId::IRONCLAD);
+            auto& run = *engine.runState;
+            run.gold = 100;
+            int hpBefore = run.player->current_hp;
+            int expectedDmg = std::max(1, run.player->max_hp / 10);
+            EventSystem::enterEvent(engine, EventId::FACE_TRADER);
+            run.phase = RunPhase::EVENT;
+            REQUIRE(flow.chooseEventOption(engine, 0));
+            REQUIRE(run.player->current_hp == hpBefore - expectedDmg);
+            REQUIRE(run.gold == 100 + (asc >= 15 ? 50 : 75));
+        }
+
+        // Trade 只发未拥有的脸
+        GameEngine eTrade;
+        RunFlow fTrade;
+        TestHelpers::startSilentRun(eTrade, fTrade, 732, 0, CharacterId::IRONCLAD);
+        for (RelicId rid : {RelicId::CULTIST_MASK, RelicId::FACE_OF_CLERIC,
+                            RelicId::GREMLIN_MASK, RelicId::NLOTHS_MASK}) {
+            RunActions::grantRelic(eTrade, createRelic(rid));
+        }
+        EventSystem::enterEvent(eTrade, EventId::FACE_TRADER);
+        eTrade.runState->phase = RunPhase::EVENT;
+        REQUIRE(fTrade.chooseEventOption(eTrade, 1));
+        REQUIRE(eTrade.runState->player->hasRelic(getRelicDef(RelicId::SSSERPENT_HEAD).name));
+
+        // 战前虚弱（GremlinMask）+ 战后 +1 最大生命（FaceOfCleric）
+        auto& rFace = *eTrade.runState;
+        int maxHpBefore = rFace.player->max_hp;
+        eTrade.startCombat(std::make_shared<Monster>("Weakling", 1));
+        eTrade.combatState->enableLogging = false;
+        CombatFlow cflow;
+        TestHelpers::advanceCombatToPhase(eTrade, cflow, BattlePhase::PLAYER_ACTION, 10);
+        auto weakPow = eTrade.combatState->player->getPower(PowerId::WEAK);
+        REQUIRE(weakPow != nullptr);
+        REQUIRE(weakPow->getAmount() == 1);
+        eTrade.combatState->monsters[0]->current_hp = 0;
+        eTrade.combatState->hasKilledMonster = true;
+        cflow.setPhase(BattlePhase::BATTLE_END);
+        cflow.tick(eTrade);
+        eTrade.endCombat();
+        REQUIRE(rFace.player->max_hp == maxHpBefore + 1);
+
+        // NlothsMask 只吞掉下一个非 Boss 宝箱的遗物，保留金币并耗尽 counter = -2
+        rFace.treasureCtx = TreasureContext{ChestSize::MEDIUM, false, 45, RelicId::TORII};
+        rFace.phase = RunPhase::TREASURE;
+        REQUIRE(RunActions::openChest(eTrade));
+        REQUIRE(rFace.rewardCtx->gold == 45);
+        REQUIRE(rFace.rewardCtx->relic == RelicId::NONE);
+        REQUIRE(RunActions::leaveReward(eTrade));
+        rFace.treasureCtx = TreasureContext{ChestSize::MEDIUM, false, 30, RelicId::TORII};
+        rFace.phase = RunPhase::TREASURE;
+        REQUIRE(RunActions::openChest(eTrade));
+        REQUIRE(rFace.rewardCtx->relic == RelicId::TORII);
+        REQUIRE(RunActions::leaveReward(eTrade));
+
+        // SsserpentHead 进真正的 UNKNOWN 事件房时 +50 金币
+        rFace.eventMonsterChance = 0;
+        rFace.eventShopChance = 0;
+        rFace.eventTreasureChance = 0;
+        int goldBefore = rFace.gold;
+        auto reachable = fTrade.getReachableNodes(rFace);
+        REQUIRE_FALSE(reachable.empty());
+        rFace.map[0].clear();
+        MapNode evNode;
+        evNode.x = reachable[0].x;
+        evNode.y = 0;
+        evNode.type = NodeType::UNKNOWN;
+        evNode.next_x.push_back(0);
+        rFace.map[0].push_back(evNode);
+        REQUIRE(fTrade.enterNode(eTrade, evNode.x, 0));
+        REQUIRE(rFace.gold == goldBefore + 50);
     }
 }

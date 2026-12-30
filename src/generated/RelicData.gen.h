@@ -34,7 +34,14 @@ enum class RelicId : uint16_t {
     CLOCKWORK_SOUVENIR = 24,
     ORICHALCUM = 25,
     BRIMSTONE = 26,
-    COUNT = 27,
+    WARPED_TONGS = 27,
+    SPIRIT_POOP = 28,
+    CULTIST_MASK = 29,
+    FACE_OF_CLERIC = 30,
+    GREMLIN_MASK = 31,
+    NLOTHS_MASK = 32,
+    SSSERPENT_HEAD = 33,
+    COUNT = 34,
 };
 
 struct RelicDef {
@@ -45,7 +52,7 @@ struct RelicDef {
     ContentPool pool = ContentPool::SHARED;
 };
 
-inline constexpr size_t kMaxRelicNumId = 26;
+inline constexpr size_t kMaxRelicNumId = 33;
 inline constexpr RelicDef kRelicDefs[kMaxRelicNumId + 1] = {
     {false, RelicId::NONE, "", RelicRarity::COMMON, ContentPool::SHARED},
     {true, RelicId::CUSTOM_VAJRA, "魔改金刚杵", RelicRarity::COMMON, ContentPool::SHARED},
@@ -74,6 +81,13 @@ inline constexpr RelicDef kRelicDefs[kMaxRelicNumId + 1] = {
     {true, RelicId::CLOCKWORK_SOUVENIR, "发条纪念品", RelicRarity::SHOP, ContentPool::SHARED},
     {true, RelicId::ORICHALCUM, "奥利哈刚", RelicRarity::COMMON, ContentPool::SHARED},
     {true, RelicId::BRIMSTONE, "硫磺", RelicRarity::SHOP, ContentPool::RED},
+    {true, RelicId::WARPED_TONGS, "扭曲钳", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::SPIRIT_POOP, "精灵便便", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::CULTIST_MASK, "邪教徒头套", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::FACE_OF_CLERIC, "牧师的脸", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::GREMLIN_MASK, "地精面具", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::NLOTHS_MASK, "恩洛斯的饥饿之面", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::SSSERPENT_HEAD, "蛇头", RelicRarity::EVENT, ContentPool::SHARED},
 };
 
 inline const RelicDef& getRelicDef(RelicId id) {
@@ -193,3 +207,18 @@ struct BrimstoneParams {
     int enemyStrength = 1;
 };
 inline constexpr BrimstoneParams kBrimstoneParams{};
+
+struct FaceOfClericParams {
+    int maxHp = 1;
+};
+inline constexpr FaceOfClericParams kFaceOfClericParams{};
+
+struct GremlinMaskParams {
+    int weak = 1;
+};
+inline constexpr GremlinMaskParams kGremlinMaskParams{};
+
+struct SsserpentHeadParams {
+    int gold = 50;
+};
+inline constexpr SsserpentHeadParams kSsserpentHeadParams{};

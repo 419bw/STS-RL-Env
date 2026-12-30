@@ -41,6 +41,7 @@ struct EventContext {
     int attempts = 0;
     int auxValue = 0;   // 存随机数值/精英槽位等事件内状态
     int auxValue2 = 0;  // 备用字段（如 Dead Adventurer 已领奖励位掩码 / Match and Keep 已配对位掩码）
+    int auxValue3 = 0;  // 备用字段（如 WeMeetAgain 选中卡牌下标）
     std::vector<CardId> matchBoard;
     std::vector<EventOption> options;
 };
@@ -102,7 +103,12 @@ struct DeckSelectContext {
     int maxSelection = 1;
 };
 
-// 战斗/宝箱/事件奖励上下文（未来扩展：药水掉落位、歌唱碗 +2 最大生命选项）
+struct PotionRewardSlot {
+    PotionId potion = PotionId::NONE;
+    bool claimed = false;
+};
+
+// 战斗/宝箱/事件奖励上下文（未来扩展：歌唱碗 +2 最大生命选项）
 struct RewardContext {
     int gold = 0;
     bool goldClaimed = false;
@@ -111,8 +117,7 @@ struct RewardContext {
     std::vector<std::shared_ptr<AbstractCard>> cardChoices;
     bool cardClaimed = false;
     bool eliteCardReward = false;
-    PotionId potion = PotionId::NONE;
-    bool potionClaimed = false;
+    std::vector<PotionRewardSlot> potions;
 };
 
 // ==========================================
@@ -178,7 +183,10 @@ public:
     int eventShopChance = kEconomyConfig.eventShopChanceInit;
     int eventTreasureChance = kEconomyConfig.eventTreasureChanceInit;
     std::vector<EventId> eventList;
+    // 跨幕时按原版会重新填充洗牌；接入 Act 2/3 后在切幕处重调 populateShrines
     std::vector<EventId> shrineList;
+    // 整局只初始化一次、触发即永久移除（NoteForYourself 依赖跨局存档且原版 A15+ 禁用，不纳入）
+    std::vector<EventId> specialOneTimeEventList;
     std::bitset<kMaxRelicNumId + 1> seenRelics;  // 本局已出现/已获取遗物位图（去重与跳过不再出）
     std::optional<RewardContext> rewardCtx = std::nullopt;
     std::optional<RewardContext> pendingEventReward = std::nullopt;

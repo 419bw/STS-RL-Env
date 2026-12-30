@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <random>
 
-EventOutcome AbstractEvent::onDeckSelectReturned(GameEngine& engine) {
+EventOutcome AbstractEvent::onDeckSelectReturned(GameEngine& engine, const AbstractCard*) {
     return EventSystem::finishEvent(*engine.runState);
 }
 
@@ -27,6 +27,18 @@ void populateAct1Events(RunState& run) {
     }
     std::shuffle(run.eventList.begin(), run.eventList.end(), run.rng.eventRng);
     std::shuffle(run.shrineList.begin(), run.shrineList.end(), run.rng.eventRng);
+}
+
+void populateSpecialEvents(RunState& run) {
+    run.specialOneTimeEventList.clear();
+    for (size_t i = 1; i <= kMaxEventNumId; ++i) {
+        const EventDef& def = kEventDefs[i];
+        if (!def.valid) continue;
+        if (def.pool == EventPool::SPECIAL) {
+            run.specialOneTimeEventList.push_back(def.id);
+        }
+    }
+    std::shuffle(run.specialOneTimeEventList.begin(), run.specialOneTimeEventList.end(), run.rng.eventRng);
 }
 
 NodeType rollUnknownRoom(RunState& run) {
@@ -63,6 +75,20 @@ bool canSpawn(const EventDef& def, const RunState& run) {
     const auto& s = def.spawn;
     if (s.minFloor > 0 && run.currentFloor < s.minFloor) return false;
     if (s.minGold > 0 && run.gold < s.minGold) return false;
+    if (s.minAct > 0 && run.currentAct < s.minAct) return false;
+    if (s.maxAct > 0 && run.currentAct > s.maxAct) return false;
+    if (s.requireCurse) {
+        // 对齐原版 AbstractPlayer.isCursed：忽略 AscendersBane 等不可移除诅咒（SOULBOUND），避免 A10+ 必刷空喷泉
+        bool hasCurse = false;
+        for (const auto& c : run.masterDeck) {
+            if (c && c->type == CardType::CURSE &&
+                (c->def().base.flags & CARD_FLAG_SOULBOUND) == 0) {
+                hasCurse = true;
+                break;
+            }
+        }
+        if (!hasCurse) return false;
+    }
     return true;
 }
 
@@ -78,15 +104,42 @@ EventId drawNextEvent(RunState& run) {
         return EventId::NONE;
     };
 
+    // 对齐原版 AbstractDungeon.getShrine：合并当前幕 shrineList 与跨幕 specialOneTimeEventList 等概率抽取，抽中即从对应池移除
+    auto popShrineOrSpecial = [&]() -> EventId {
+        struct Candidate {
+            bool isSpecial;
+            size_t index;
+        };
+        std::vector<Candidate> candidates;
+        candidates.reserve(run.shrineList.size() + run.specialOneTimeEventList.size());
+        for (size_t i = 0; i < run.shrineList.size(); ++i) {
+            if (canSpawn(getEventDef(run.shrineList[i]), run)) {
+                candidates.push_back({false, i});
+            }
+        }
+        for (size_t i = 0; i < run.specialOneTimeEventList.size(); ++i) {
+            if (canSpawn(getEventDef(run.specialOneTimeEventList[i]), run)) {
+                candidates.push_back({true, i});
+            }
+        }
+        if (candidates.empty()) return EventId::NONE;
+        size_t pick = std::uniform_int_distribution<size_t>(0, candidates.size() - 1)(run.rng.eventRng);
+        Candidate chosen = candidates[pick];
+        auto& pool = chosen.isSpecial ? run.specialOneTimeEventList : run.shrineList;
+        EventId id = pool[chosen.index];
+        pool.erase(pool.begin() + static_cast<std::ptrdiff_t>(chosen.index));
+        return id;
+    };
+
     int roll = std::uniform_int_distribution<int>(0, 99)(run.rng.eventRng);
     bool pickShrine = (roll < kEconomyConfig.eventShrineChance);
     if (pickShrine) {
-        EventId id = popEligible(run.shrineList);
+        EventId id = popShrineOrSpecial();
         if (id != EventId::NONE) return id;
     }
     EventId id = popEligible(run.eventList);
     if (id != EventId::NONE) return id;
-    return popEligible(run.shrineList);
+    return popShrineOrSpecial();
 }
 
 void enterEvent(GameEngine& engine, EventId id) {
@@ -112,12 +165,12 @@ std::optional<EventOutcome> chooseOption(GameEngine& engine, int optionIndex) {
     return ev->chooseOption(engine, optionIndex);
 }
 
-EventOutcome onDeckSelectReturned(GameEngine& engine) {
+EventOutcome onDeckSelectReturned(GameEngine& engine, const AbstractCard* selectedCard) {
     auto& run = *engine.runState;
     if (!run.eventCtx) return {RunPhase::MAP, std::nullopt, std::nullopt};
     auto ev = createEvent(run.eventCtx->eventId);
     if (!ev) return finishEvent(run);
-    return ev->onDeckSelectReturned(engine);
+    return ev->onDeckSelectReturned(engine, selectedCard);
 }
 
 bool isUnfavorableEvents(const RunState& run) {
