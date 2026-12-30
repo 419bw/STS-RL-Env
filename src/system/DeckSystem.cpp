@@ -125,7 +125,7 @@ void DeckSystem::moveToExhaust(GameEngine& engine, std::shared_ptr<AbstractCard>
 // moveToHand - 移入手牌
 //
 // 爆牌判定：手牌 >= 10 时进入弃牌堆
-// 爆牌时发布 ON_CARD_DISCARDED，而非 ON_CARD_DRAWN
+// 直接移牌不属于抽牌/弃牌，两个分支均不发布 ON_CARD_DRAWN / ON_CARD_DISCARDED
 // ==========================================
 void DeckSystem::moveToHand(GameEngine& engine, std::shared_ptr<AbstractCard> card) {
     auto& combat = *engine.combatState;
@@ -133,11 +133,9 @@ void DeckSystem::moveToHand(GameEngine& engine, std::shared_ptr<AbstractCard> ca
 
     if (combat.hand.size() >= 10) {
         combat.discardPile.push_back(card);
-        engine.eventBus.publish(EventType::ON_CARD_DISCARDED, engine, card.get());
         STS_LOG(combat, "[DeckSystem] 爆牌！ " << card->id << " 进入弃牌堆\n");
     } else {
         combat.hand.push_back(card);
-        engine.eventBus.publish(EventType::ON_CARD_DRAWN, engine, card.get());
         STS_LOG(combat, "[DeckSystem] " << card->id << " 进入手牌\n");
     }
 }

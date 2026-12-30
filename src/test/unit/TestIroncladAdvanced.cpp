@@ -288,6 +288,40 @@ TEST_CASE("Ironclad exhaust, draw, and status synergies", "[card][ironclad][exha
         REQUIRE(m2->current_hp == 38);
     }
 
+    SECTION("Exhuming a Wound does not trigger Evolve or FireBreathing") {
+        auto m1 = std::make_shared<Monster>("M1", 50);
+        auto m2 = std::make_shared<Monster>("M2", 50);
+        auto fx = TestHelpers::makeReadyCombat({m1, m2});
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto& combat = *engine.combatState;
+        auto p = combat.player;
+        p->resetEnergy(10);
+
+        auto evolve = createCard(CardId::EVOLVE);
+        auto fb = createCard(CardId::FIRE_BREATHING);
+        combat.hand = {evolve, fb};
+        REQUIRE(PlayerActions::playCard(engine, flow, evolve, p));
+        REQUIRE(PlayerActions::playCard(engine, flow, fb, p));
+
+        auto wound = createCard(CardId::WOUND);
+        auto exhume = createCard(CardId::EXHUME);
+        combat.drawPile = {createCard(CardId::STRIKE)};
+        combat.exhaustPile = {wound};
+        combat.hand = {exhume};
+
+        REQUIRE(PlayerActions::playCard(engine, flow, exhume, nullptr));
+        REQUIRE(combat.currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
+        PlayerActions::chooseCard(engine, flow, 0);
+        REQUIRE(combat.currentPhase == StatePhase::PLAYING_CARD);
+
+        REQUIRE(combat.hand.size() == 1);
+        REQUIRE(combat.hand[0] == wound);
+        REQUIRE(combat.drawPile.size() == 1);
+        REQUIRE(m1->current_hp == 50);
+        REQUIRE(m2->current_hp == 50);
+    }
+
     SECTION("BattleTrance draws 3 then blocks further draws until turn end unless blocked by Artifact") {
         auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50));
         auto& engine = fx.engine;
