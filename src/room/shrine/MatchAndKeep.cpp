@@ -41,11 +41,7 @@ public:
             pushPair(ctx.matchBoard, pickRandomFromPool(cursePool, rng));
         } else {
             auto colorlessUncommon = RewardSystem::collectRewardPool(CardColor::COLORLESS, CardRarity::UNCOMMON);
-            // 临时回退：原版无此逻辑，暂因 data/cards/colorless/ 缺无色 UNCOMMON 牌而回退职业罕见池，补齐后可移除
-            CardId fourth = colorlessUncommon.empty()
-                ? pickRandomFromPool(RewardSystem::collectRewardPool(color, CardRarity::UNCOMMON), rng)
-                : pickRandomFromPool(colorlessUncommon, rng);
-            pushPair(ctx.matchBoard, fourth);
+            pushPair(ctx.matchBoard, pickRandomFromPool(colorlessUncommon, rng));
         }
         pushPair(ctx.matchBoard, pickRandomFromPool(cursePool, rng));
         // 对齐原版 getStartCardForEvent()（TODO: 新增第 2 个角色时将 event_start_card 迁入 data/characters/*.json）
