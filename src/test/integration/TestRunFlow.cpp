@@ -101,6 +101,47 @@ TEST_CASE("RunFlow is deterministic, cleans prior state, and completes Act 1 cli
         REQUIRE_FALSE(mapDataEqual(e1.runState->map, e3.runState->map));
     }
 
+    SECTION("MapGenerator uses mapRng deterministically and applies Asc1+ elite multiplier") {
+        auto countType = [](const MapData& map, NodeType t) {
+            int n = 0;
+            for (const auto& row : map) {
+                for (const auto& node : row) {
+                    if (node.type == t) ++n;
+                }
+            }
+            return n;
+        };
+
+        int elitesAsc0 = 0;
+        int elitesAsc1 = 0;
+        for (unsigned int seed = 1; seed <= 10; ++seed) {
+            GameEngine e0, e1;
+            RunFlow f0, f1;
+            f0.startNewRun(e0, seed, 0, CharacterId::IRONCLAD);
+            f1.startNewRun(e1, seed, 1, CharacterId::IRONCLAD);
+
+            const auto& m0 = e0.runState->map;
+            const auto& m1 = e1.runState->map;
+            REQUIRE(m0.size() == m1.size());
+            for (size_t y = 0; y < m0.size(); ++y) {
+                REQUIRE(m0[y].size() == m1[y].size());
+                for (size_t i = 0; i < m0[y].size(); ++i) {
+                    REQUIRE(m0[y][i].x == m1[y][i].x);
+                    REQUIRE(m0[y][i].next_x == m1[y][i].next_x);
+                    REQUIRE(m0[y][i].type != NodeType::NONE);
+                    REQUIRE(m1[y][i].type != NodeType::NONE);
+                }
+            }
+            for (const auto& n : m0[0]) REQUIRE(n.type == NodeType::MONSTER);
+            for (const auto& n : m0[8]) REQUIRE(n.type == NodeType::TREASURE);
+            for (const auto& n : m0[14]) REQUIRE(n.type == NodeType::REST);
+
+            elitesAsc0 += countType(m0, NodeType::ELITE);
+            elitesAsc1 += countType(m1, NodeType::ELITE);
+        }
+        REQUIRE(elitesAsc1 > elitesAsc0);
+    }
+
     SECTION("Full climb across multiple seeds covers rooms through Boss with clean exits") {
         std::set<NodeType> seenRooms;
         for (unsigned int seed : {11u, 37u, 73u, 109u, 251u}) {

@@ -4,5 +4,11 @@
   "max_hp_penalty": { "asc0": 0, "asc14": 5 },
   "starting_damage_pct": { "asc0": 0.0, "asc6": 0.1 },
   "shop_price_mult": { "asc0": 1.0, "asc16": 1.1 },
-  "unfavorable_events": { "asc0": false, "asc15": true }
+  "unfavorable_events": { "asc0": false, "asc15": true },
+  "elite_room_mult": { "asc0": 1.0, "asc1": 1.6 },
+  "boss_heal_pct": { "asc0": 1.0, "asc5": 0.75 },
+  "add_ascenders_bane": { "asc0": false, "asc10": true },
+  "upgraded_card_chance_mult": { "asc0": 1.0, "asc12": 0.5 },
+  "boss_gold_mult": { "asc0": 1.0, "asc13": 0.75 },
+  "double_boss": { "asc0": false, "asc20": true }
 }

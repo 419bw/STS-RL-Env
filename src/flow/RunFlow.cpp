@@ -75,12 +75,10 @@ void RunFlow::startNewRun(GameEngine& engine,
         RunActions::grantRelic(engine, createRelic(cdef.startingRelic));
     }
 
+    int asc = std::max(0, std::min(20, run.ascensionLevel));
     MapGeneratorParams mapParams;
-    mapParams.ascensionLevel = run.ascensionLevel;
-    // MapGenerator 将 seed == 0 视作随机设备种子，规避以保证确定性复现
-    unsigned int rawMapSeed = run.rng.mapRng();
-    mapParams.seed = (rawMapSeed == 0) ? 1u : rawMapSeed;
-    run.map = MapGenerator(mapParams).generate();
+    mapParams.eliteChanceMult = kAscensionTable[asc].eliteRoomMult;
+    run.map = MapGenerator(mapParams).generate(run.rng.mapRng);
 
     EncounterSystem::generateActEncounters(run, run.currentAct);
     EventSystem::populateAct1Events(run);

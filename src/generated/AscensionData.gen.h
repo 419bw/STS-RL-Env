@@ -10,30 +10,36 @@ struct AscensionConfig {
     float startingDamagePct;
     float shopPriceMult;
     bool unfavorableEvents;
+    float eliteRoomMult;
+    float bossHealPct;
+    bool addAscendersBane;
+    float upgradedCardChanceMult;
+    float bossGoldMult;
+    bool doubleBoss;
 };
 
 inline constexpr std::array<AscensionConfig, 21> kAscensionTable = {{
-    {3, 0.0f, 0, 0.0f, 1.0f, false},
-    {3, 0.0f, 0, 0.0f, 1.0f, false},
-    {3, 0.0f, 0, 0.0f, 1.0f, false},
-    {3, 0.0f, 0, 0.0f, 1.0f, false},
-    {3, 0.0f, 0, 0.0f, 1.0f, false},
-    {3, 0.0f, 0, 0.0f, 1.0f, false},
-    {3, 0.0f, 0, 0.1f, 1.0f, false},
-    {3, 0.0f, 0, 0.1f, 1.0f, false},
-    {3, 0.0f, 0, 0.1f, 1.0f, false},
-    {3, 0.0f, 0, 0.1f, 1.0f, false},
-    {3, 0.0f, 0, 0.1f, 1.0f, false},
-    {2, 0.0f, 0, 0.1f, 1.0f, false},
-    {2, 0.0f, 0, 0.1f, 1.0f, false},
-    {2, 0.0f, 0, 0.1f, 1.0f, false},
-    {2, 0.0f, 5, 0.1f, 1.0f, false},
-    {2, 0.0f, 5, 0.1f, 1.0f, true},
-    {2, 0.0f, 5, 0.1f, 1.1f, true},
-    {2, 0.0f, 5, 0.1f, 1.1f, true},
-    {2, 0.0f, 5, 0.1f, 1.1f, true},
-    {2, 0.0f, 5, 0.1f, 1.1f, true},
-    {2, 0.0f, 5, 0.1f, 1.1f, true},
+    {3, 0.0f, 0, 0.0f, 1.0f, false, 1.0f, 1.0f, false, 1.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.0f, 1.0f, false, 1.6f, 1.0f, false, 1.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.0f, 1.0f, false, 1.6f, 1.0f, false, 1.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.0f, 1.0f, false, 1.6f, 1.0f, false, 1.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.0f, 1.0f, false, 1.6f, 1.0f, false, 1.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.0f, 1.0f, false, 1.6f, 0.75f, false, 1.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.1f, 1.0f, false, 1.6f, 0.75f, false, 1.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.1f, 1.0f, false, 1.6f, 0.75f, false, 1.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.1f, 1.0f, false, 1.6f, 0.75f, false, 1.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.1f, 1.0f, false, 1.6f, 0.75f, false, 1.0f, 1.0f, false},
+    {3, 0.0f, 0, 0.1f, 1.0f, false, 1.6f, 0.75f, true, 1.0f, 1.0f, false},
+    {2, 0.0f, 0, 0.1f, 1.0f, false, 1.6f, 0.75f, true, 1.0f, 1.0f, false},
+    {2, 0.0f, 0, 0.1f, 1.0f, false, 1.6f, 0.75f, true, 0.5f, 1.0f, false},
+    {2, 0.0f, 0, 0.1f, 1.0f, false, 1.6f, 0.75f, true, 0.5f, 0.75f, false},
+    {2, 0.0f, 5, 0.1f, 1.0f, false, 1.6f, 0.75f, true, 0.5f, 0.75f, false},
+    {2, 0.0f, 5, 0.1f, 1.0f, true, 1.6f, 0.75f, true, 0.5f, 0.75f, false},
+    {2, 0.0f, 5, 0.1f, 1.1f, true, 1.6f, 0.75f, true, 0.5f, 0.75f, false},
+    {2, 0.0f, 5, 0.1f, 1.1f, true, 1.6f, 0.75f, true, 0.5f, 0.75f, false},
+    {2, 0.0f, 5, 0.1f, 1.1f, true, 1.6f, 0.75f, true, 0.5f, 0.75f, false},
+    {2, 0.0f, 5, 0.1f, 1.1f, true, 1.6f, 0.75f, true, 0.5f, 0.75f, false},
+    {2, 0.0f, 5, 0.1f, 1.1f, true, 1.6f, 0.75f, true, 0.5f, 0.75f, true},
 }};
 
 struct EconomyConfig {

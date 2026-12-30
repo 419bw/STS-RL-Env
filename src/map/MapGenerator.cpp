@@ -1,20 +1,17 @@
 #include "src/map/MapGenerator.h"
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <numeric>
+#include <random>
 
-MapGenerator::MapGenerator(const MapGeneratorParams& params) : params_(params) {
-    if (params_.seed == 0)
-        rng_ = std::mt19937(std::random_device{}());
-    else
-        rng_ = std::mt19937(params_.seed);
-}
+MapGenerator::MapGenerator(const MapGeneratorParams& params) : params_(params) {}
 
-MapData MapGenerator::generate() const {
+MapData MapGenerator::generate(RngEngine& rng) const {
     MapData map(params_.height);
-    buildTopology(map);
+    buildTopology(map, rng);
     applyFixedFloors(map);
-    assignRoomTypes(map);
+    assignRoomTypes(map, rng);
     return map;
 }
 
@@ -37,56 +34,37 @@ void MapGenerator::applyFixedFloors(MapData& map) const {
 }
 
 int MapGenerator::countValidNodes(const MapData& map) const {
-    int H = (int)map.size();
-    int W = params_.width;
-    std::vector<std::vector<bool>> valid(H, std::vector<bool>(W, false));
-
-    for (int y = 0; y < H; ++y) {
-        for (const auto& node : map[y]) {
-            if (!node.next_x.empty()) {
-                valid[y][node.x] = true;
-            }
-        }
-    }
-
-    for (int y = 0; y < H - 1; ++y) {
-        for (const auto& node : map[y]) {
-            for (int nx : node.next_x) {
-                if (nx >= 0 && nx < W) {
-                    valid[y][node.x] = true;
-                }
-            }
-        }
-    }
-
+    // 对齐原版 AbstractDungeon.generateMap：统计所有有边节点（含末行 Boss 边），排除倒数第 2 行 (y == H - 2)
+    int H = static_cast<int>(map.size());
     int total = 0;
     for (int y = 0; y < H; ++y) {
-        for (int x = 0; x < W; ++x) {
-            if (valid[y][x]) ++total;
-        }
+        if (y == H - 2) continue;
+        total += static_cast<int>(map[y].size());
     }
     return total;
 }
 
-void MapGenerator::fillRoomList(std::vector<NodeType>& roomList, int totalNodes) const {
-    int shops  = static_cast<int>(std::round(totalNodes * 0.05));
-    int rests  = static_cast<int>(std::round(totalNodes * 0.12));
-    int events = static_cast<int>(std::round(totalNodes * 0.22));
-    int elites = static_cast<int>(std::round(totalNodes * 0.08));
-
-    if (params_.ascensionLevel >= 1) {
-        elites = static_cast<int>(std::round(totalNodes * 0.128));
-    }
-
-    int monsters = totalNodes - shops - rests - events - elites;
+void MapGenerator::fillRoomList(std::vector<NodeType>& roomList,
+                                int totalNodes,
+                                int unassignedNodes,
+                                RngEngine& rng) const {
+    int shops  = static_cast<int>(std::round(static_cast<float>(totalNodes) * 0.05f));
+    int rests  = static_cast<int>(std::round(static_cast<float>(totalNodes) * 0.12f));
+    int elites = static_cast<int>(std::round(
+        static_cast<float>(totalNodes) * 0.08f * params_.eliteChanceMult));
+    int events = static_cast<int>(std::round(static_cast<float>(totalNodes) * 0.22f));
 
     for (int i = 0; i < shops;  ++i) roomList.push_back(NodeType::MERCHANT);
     for (int i = 0; i < rests;  ++i) roomList.push_back(NodeType::REST);
+    for (int i = 0; i < elites; ++i) roomList.push_back(NodeType::ELITE);
     for (int i = 0; i < events; ++i) roomList.push_back(NodeType::UNKNOWN);
-    for (int i = 0; i < elites;  ++i) roomList.push_back(NodeType::ELITE);
-    for (int i = 0; i < monsters; ++i) roomList.push_back(NodeType::MONSTER);
 
-    std::shuffle(roomList.begin(), roomList.end(), rng_);
+    // 对齐原版 distributeRoomsAcrossMap：按未分配有边节点数补齐 MONSTER 后再统一洗牌
+    while (static_cast<int>(roomList.size()) < unassignedNodes) {
+        roomList.push_back(NodeType::MONSTER);
+    }
+
+    std::shuffle(roomList.begin(), roomList.end(), rng);
 }
 
 std::vector<MapNode*> MapGenerator::findParents(const MapData& map, const MapNode& node) const {
@@ -188,16 +166,22 @@ NodeType MapGenerator::getNextRoomTypeAccordingToRules(
     return result;
 }
 
-void MapGenerator::assignRoomTypes(MapData& map) const {
+void MapGenerator::assignRoomTypes(MapData& map, RngEngine& rng) const {
+    int H = static_cast<int>(map.size());
     int total = countValidNodes(map);
-    std::vector<NodeType> roomList;
-    fillRoomList(roomList, total);
-
-    while (roomList.size() < static_cast<size_t>(total)) {
-        roomList.push_back(NodeType::MONSTER);
+    int unassigned = 0;
+    for (int y = 0; y < H; ++y) {
+        for (const auto& node : map[y]) {
+            if (!node.next_x.empty() && node.type == NodeType::NONE) {
+                ++unassigned;
+            }
+        }
     }
 
-    for (int y = 0; y < (int)map.size(); ++y) {
+    std::vector<NodeType> roomList;
+    fillRoomList(roomList, total, unassigned, rng);
+
+    for (int y = 0; y < H; ++y) {
         if (getNodeType(y + 1) != NodeType::NONE) continue;
         for (auto& node : map[y]) {
             if (node.next_x.empty()) {
@@ -219,7 +203,7 @@ void MapGenerator::assignRoomTypes(MapData& map) const {
 
 namespace {
 
-int randRange(std::mt19937& rng, int min, int max) {
+int randRange(RngEngine& rng, int min, int max) {
     std::uniform_int_distribution<int> dist(min, max);
     return dist(rng);
 }
@@ -293,7 +277,7 @@ int getMinEdge(const std::vector<int>& edges) {
 
 }
 
-void MapGenerator::buildTopology(MapData& map) const {
+void MapGenerator::buildTopology(MapData& map, RngEngine& rng) const {
     int H = params_.height;
     int W = params_.width;
     int PD = params_.pathDensity;
@@ -346,7 +330,7 @@ void MapGenerator::buildTopology(MapData& map) const {
                 min = -1; max = 1;
             }
 
-            int newEdgeX = currentX + randRange(rng_, min, max);
+            int newEdgeX = currentX + randRange(rng, min, max);
             int newEdgeY = currentY + 1;
 
             InternalNode& targetCandidate = nodes[newEdgeY][newEdgeX];
@@ -362,14 +346,14 @@ void MapGenerator::buildTopology(MapData& map) const {
                             int ancestorGap = newEdgeY - ancestorY;
                             if (ancestorGap < params_.minAncestorGap) {
                                 if (newEdgeX > currentX) {
-                                    newEdgeX = currentX + randRange(rng_, -1, 0);
+                                    newEdgeX = currentX + randRange(rng, -1, 0);
                                     if (newEdgeX < 0) newEdgeX = currentX;
                                 } else if (newEdgeX == currentX) {
-                                    newEdgeX = currentX + randRange(rng_, -1, 1);
+                                    newEdgeX = currentX + randRange(rng, -1, 1);
                                     if (newEdgeX > rowEndNode) newEdgeX = currentX - 1;
                                     else if (newEdgeX < 0) newEdgeX = currentX + 1;
                                 } else {
-                                    newEdgeX = currentX + randRange(rng_, 0, 1);
+                                    newEdgeX = currentX + randRange(rng, 0, 1);
                                     if (newEdgeX > rowEndNode) newEdgeX = currentX;
                                 }
                             }
@@ -413,14 +397,14 @@ void MapGenerator::buildTopology(MapData& map) const {
 
     int firstStartingNode = -1;
     for (int i = 0; i < PD; ++i) {
-        int startingNode = randRange(rng_, 0, W - 1);
+        int startingNode = randRange(rng, 0, W - 1);
 
         if (i == 0) {
             firstStartingNode = startingNode;
         }
 
         while (startingNode == firstStartingNode && i == 1) {
-            startingNode = randRange(rng_, 0, W - 1);
+            startingNode = randRange(rng, 0, W - 1);
         }
 
         createPath(startingNode, 0);
