@@ -27,6 +27,7 @@ public:
     static bool upgradeCardInMasterDeck(GameEngine& engine, size_t deckIndex);
     static int getMaxPotionSlots(const RunState& runState);
     static bool obtainPotion(GameEngine& engine, std::shared_ptr<AbstractPotion> potion);
+    static bool discardPotion(GameEngine& engine, size_t index);
     static int healOutOfCombat(GameEngine& engine, int amount);
     static int loseHpOutOfCombat(GameEngine& engine, int amount);
     static void increaseMaxHp(GameEngine& engine, int amount);
@@ -37,6 +38,7 @@ public:
     // --- REWARD 阶段操作 ---
     static bool claimGold(GameEngine& engine);
     static bool claimRelic(GameEngine& engine);
+    static bool claimPotion(GameEngine& engine);
     static bool pickRewardCard(GameEngine& engine, int index);  // -1 表示跳过
     static bool leaveReward(GameEngine& engine);
 

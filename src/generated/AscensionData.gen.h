@@ -94,6 +94,10 @@ struct EconomyConfig {
     int eliteGoldRewardMax = 35;
     int potionChanceInit = 40;
     int potionChanceStep = 10;
+    int potionCommonChance = 65;
+    int potionUncommonChance = 25;
+    int eliteRelicCommonChance = 50;
+    int eliteRelicUncommonChance = 33;
     int eventMonsterChanceInit = 10;
     int eventMonsterChanceStep = 10;
     int eventShopChanceInit = 3;

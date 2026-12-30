@@ -11,6 +11,7 @@
 #include "src/core/Queries.h"
 #include "src/engine/GameEngine.h"
 #include "src/flow/RunFlow.h"
+#include "src/potion/Potions.h"
 #include "src/power/Powers.h"
 #include "src/relic/Relics.h"
 #include "src/room/EventSystem.h"
@@ -319,6 +320,56 @@ TEST_CASE("Reward, Rest, Treasure, and Shop enforce economy and returnPhase cont
         REQUIRE_FALSE(run.rewardCtx.has_value());
     }
 
+    SECTION("Combat rewards drop potions with blizzard pity, elites drop unseen relics, and claimPotion respects full slots") {
+        GameEngine engine;
+        RunFlow flow;
+        flow.startNewRun(engine, 77, 0, CharacterId::IRONCLAD);
+        auto& run = *engine.runState;
+
+        // 强制未命中：不掉药且 +step
+        run.potionChance = 0;
+        auto missCtx = RewardSystem::buildCombatReward(run, false);
+        REQUIRE(missCtx.potion == PotionId::NONE);
+        REQUIRE(run.potionChance == kEconomyConfig.potionChanceStep);
+
+        // 强制命中：掉药且 -step；精英必掉未见过遗物
+        run.potionChance = 100;
+        run.rewardCtx = RewardSystem::buildCombatReward(run, true);
+        run.phase = RunPhase::REWARD;
+        REQUIRE(run.rewardCtx->potion != PotionId::NONE);
+        REQUIRE(run.potionChance == 100 - kEconomyConfig.potionChanceStep);
+        REQUIRE(run.rewardCtx->relic != RelicId::NONE);
+        REQUIRE(run.seenRelics.test(static_cast<size_t>(run.rewardCtx->relic)));
+        REQUIRE(RunActions::claimRelic(engine));
+
+        // 填满药水栏后 claimPotion 返回 false 且保留奖励，丢弃 1 瓶后可成功领取
+        int maxSlots = RunActions::getMaxPotionSlots(run);
+        while (static_cast<int>(run.potions.size()) < maxSlots) {
+            REQUIRE(RunActions::obtainPotion(engine, createPotion(PotionId::FIRE_POTION)));
+        }
+        REQUIRE_FALSE(RunActions::claimPotion(engine));
+        REQUIRE_FALSE(run.rewardCtx->potionClaimed);
+        REQUIRE(RunActions::discardPotion(engine, 0));
+        REQUIRE(RunActions::claimPotion(engine));
+        REQUIRE_FALSE(RunActions::claimPotion(engine));
+        REQUIRE(run.rewardCtx->potionClaimed);
+        REQUIRE(static_cast<int>(run.potions.size()) == maxSlots);
+
+        // 不做 clamp：模拟白兽雕像等场景下可降至负值
+        run.potionChance = -10;
+        auto negCtx = RewardSystem::buildCombatReward(run, false);
+        REQUIRE(negCtx.potion == PotionId::NONE);
+        REQUIRE(run.potionChance == -10 + kEconomyConfig.potionChanceStep);
+
+        // 商店 3 件遗物同样写入 seenRelics，不重复出现
+        auto shop = RewardSystem::buildShop(run);
+        std::set<RelicId> shopRelics;
+        for (const auto& s : shop.relics) {
+            REQUIRE(shopRelics.insert(s.relic).second);
+            REQUIRE(run.seenRelics.test(static_cast<size_t>(s.relic)));
+        }
+    }
+
     SECTION("Rest heals capped at max_hp and rejects unupgradeable cards") {
         GameEngine engine;
         RunFlow flow;
@@ -348,12 +399,6 @@ TEST_CASE("Reward, Rest, Treasure, and Shop enforce economy and returnPhase cont
         flow.startNewRun(engine, 123, 0, CharacterId::IRONCLAD);
         auto& run = *engine.runState;
 
-        for (int i = 0; i < 60; ++i) {
-            RelicId r = RewardSystem::pickUnownedRelic(run, RelicRarity::COMMON, {}, run.rng.relicRng);
-            REQUIRE(r != RelicId::GOLDEN_IDOL);
-            REQUIRE(r != RelicId::ODD_MUSHROOM);
-        }
-
         run.treasureCtx = RewardSystem::buildTreasure(run);
         run.phase = RunPhase::TREASURE;
         REQUIRE(RunActions::openChest(engine));
@@ -365,6 +410,21 @@ TEST_CASE("Reward, Rest, Treasure, and Shop enforce economy and returnPhase cont
         REQUIRE_FALSE(RunActions::claimRelic(engine));
         REQUIRE(RunActions::leaveReward(engine));
         REQUIRE(run.phase == RunPhase::MAP);
+
+        // 抽干常规池后返回 RelicId::NONE，不重复且始终排除 EVENT 遗物
+        std::set<RelicId> drawn;
+        bool exhausted = false;
+        for (int i = 0; i < 60; ++i) {
+            RelicId r = RewardSystem::pickUnownedRelic(run, RelicRarity::COMMON, {}, run.rng.relicRng);
+            if (r == RelicId::NONE) {
+                exhausted = true;
+                break;
+            }
+            REQUIRE(r != RelicId::GOLDEN_IDOL);
+            REQUIRE(r != RelicId::ODD_MUSHROOM);
+            REQUIRE(drawn.insert(r).second);
+        }
+        REQUIRE(exhausted);
     }
 
     SECTION("Shop enforces Asc16 pricing, card removal returns to SHOP, and guards reject invalid buys") {
@@ -420,8 +480,8 @@ TEST_CASE("Out-of-combat HP loss, max HP loss, Parasite, GoldenIdol, and OddMush
     auto& run = *engine.runState;
 
     // TungstenRod 挡局外掉血，Torii 只挡 ATTACK 不挡局外掉血
-    run.player->addRelic(createRelic(RelicId::TUNGSTEN_ROD), engine);
-    run.player->addRelic(createRelic(RelicId::TORII), engine);
+    RunActions::grantRelic(engine, createRelic(RelicId::TUNGSTEN_ROD));
+    RunActions::grantRelic(engine, createRelic(RelicId::TORII));
     run.player->current_hp = 80;
     REQUIRE(RunActions::loseHpOutOfCombat(engine, 5) == 4);
     REQUIRE(run.player->current_hp == 76);
@@ -455,13 +515,13 @@ TEST_CASE("Out-of-combat HP loss, max HP loss, Parasite, GoldenIdol, and OddMush
     // GoldenIdol +25% 金币（round）；OddMushroom 仅防御方 1.25x 易伤
     flow.startNewRun(engine, 315, 0, CharacterId::IRONCLAD);
     engine.runState->gold = 0;
-    engine.runState->player->addRelic(createRelic(RelicId::GOLDEN_IDOL), engine);
+    RunActions::grantRelic(engine, createRelic(RelicId::GOLDEN_IDOL));
     RunActions::gainGold(engine, 25);
     REQUIRE(engine.runState->gold == 31);
     RunActions::gainGold(engine, 100);
     REQUIRE(engine.runState->gold == 156);
 
-    engine.runState->player->addRelic(createRelic(RelicId::ODD_MUSHROOM), engine);
+    RunActions::grantRelic(engine, createRelic(RelicId::ODD_MUSHROOM));
     auto enemy = std::make_shared<Monster>("Dummy", 50, MonsterId::CULTIST);
     auto vulnPlayer = createPower(PowerId::VULNERABLE, 2);
     auto vulnEnemy = createPower(PowerId::VULNERABLE, 2);

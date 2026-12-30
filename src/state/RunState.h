@@ -1,5 +1,6 @@
 #pragma once
 
+#include <bitset>
 #include <memory>
 #include <vector>
 #include <string>
@@ -110,6 +111,8 @@ struct RewardContext {
     std::vector<std::shared_ptr<AbstractCard>> cardChoices;
     bool cardClaimed = false;
     bool eliteCardReward = false;
+    PotionId potion = PotionId::NONE;
+    bool potionClaimed = false;
 };
 
 // ==========================================
@@ -176,6 +179,7 @@ public:
     int eventTreasureChance = kEconomyConfig.eventTreasureChanceInit;
     std::vector<EventId> eventList;
     std::vector<EventId> shrineList;
+    std::bitset<kMaxRelicNumId + 1> seenRelics;  // 本局已出现/已获取遗物位图（去重与跳过不再出）
     std::optional<RewardContext> rewardCtx = std::nullopt;
     std::optional<RewardContext> pendingEventReward = std::nullopt;
     std::optional<TreasureContext> treasureCtx = std::nullopt;

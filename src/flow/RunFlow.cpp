@@ -44,6 +44,7 @@ void RunFlow::startNewRun(GameEngine& engine,
     run.lastCombatEarnedReward = false;
     run.rareCardOffset = kEconomyConfig.rareCardOffsetInit;
     run.potionChance = kEconomyConfig.potionChanceInit;
+    run.seenRelics.reset();
     run.cardRemovalCost = kEconomyConfig.cardRemovalBaseCost;
     run.eventMonsterChance = kEconomyConfig.eventMonsterChanceInit;
     run.eventShopChance = kEconomyConfig.eventShopChanceInit;

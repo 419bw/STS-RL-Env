@@ -126,6 +126,10 @@ void RunActions::decreaseMaxHp(GameEngine& engine, int amount) {
 
 bool RunActions::grantRelic(GameEngine& engine, std::shared_ptr<AbstractRelic> relic) {
     if (!relic) return false;
+    size_t id = static_cast<size_t>(relic->relicId);
+    if (id > 0 && id <= kMaxRelicNumId) {
+        engine.runState->seenRelics.set(id);
+    }
     engine.runState->player->addRelic(relic, engine);
     return true;
 }
@@ -150,6 +154,29 @@ bool RunActions::claimRelic(GameEngine& engine) {
     if (ctx.relicClaimed || ctx.relic == RelicId::NONE) return false;
     ctx.relicClaimed = true;
     grantRelic(engine, createRelic(ctx.relic));
+    return true;
+}
+
+bool RunActions::claimPotion(GameEngine& engine) {
+    if (!engine.runState || engine.runState->phase != RunPhase::REWARD ||
+        !engine.runState->rewardCtx) {
+        return false;
+    }
+    auto& ctx = *engine.runState->rewardCtx;
+    if (ctx.potionClaimed || ctx.potion == PotionId::NONE) return false;
+    if (!obtainPotion(engine, createPotion(ctx.potion))) {
+        return false;
+    }
+    ctx.potionClaimed = true;
+    return true;
+}
+
+bool RunActions::discardPotion(GameEngine& engine, size_t index) {
+    if (!engine.runState || index >= engine.runState->potions.size()) {
+        return false;
+    }
+    auto& potions = engine.runState->potions;
+    potions.erase(potions.begin() + static_cast<std::ptrdiff_t>(index));
     return true;
 }
 

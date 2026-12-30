@@ -25,11 +25,11 @@ CardRarity rollCardRarity(RunState& run, bool isElite);
 // 生成去重战斗奖励卡牌（稀有度池不足时按低稀有度优先回退）
 std::vector<std::shared_ptr<AbstractCard>> generateRewardCards(RunState& run, bool isElite);
 
-// 构建战斗胜利奖励（金币 + 卡牌；未来挂接药水与精英遗物）
+// 构建战斗胜利奖励（金币 + 卡牌 + 药水掉落 + 精英遗物）
 RewardContext buildCombatReward(RunState& run, bool isElite);
 
-// 按稀有度从玩家尚未拥有的遗物中随机抽取（池空时回退到其他稀有度）
-RelicId pickUnownedRelic(const RunState& run,
+// 按稀有度抽取未见过的遗物（会消耗 rng 并标记 run.seenRelics；池空时回退到其他稀有度）
+RelicId pickUnownedRelic(RunState& run,
                          RelicRarity preferredRarity,
                          const std::vector<RelicId>& exclude,
                          RngEngine& rng);

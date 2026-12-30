@@ -68,11 +68,44 @@ std::vector<RelicId> collectUnownedRelics(const RunState& run,
     for (size_t i = 1; i <= kMaxRelicNumId; ++i) {
         const RelicDef& def = kRelicDefs[i];
         if (!def.valid || def.rarity != rarity) continue;
-        if (run.player && run.player->hasRelic(def.name)) continue;
+        if (run.seenRelics.test(i)) continue;
         if (std::find(exclude.begin(), exclude.end(), def.id) != exclude.end()) continue;
         ids.push_back(def.id);
     }
     return ids;
+}
+
+std::vector<PotionId> collectPotionPool(PotionRarity rarity) {
+    std::vector<PotionId> ids;
+    for (size_t i = 1; i <= kMaxPotionNumId; ++i) {
+        const PotionDef& def = kPotionDefs[i];
+        if (def.valid && def.rarity == rarity) {
+            ids.push_back(def.id);
+        }
+    }
+    return ids;
+}
+
+PotionId rollRandomPotion(RngEngine& rng) {
+    const auto& econ = kEconomyConfig;
+    int roll = std::uniform_int_distribution<int>(0, 99)(rng);
+    PotionRarity tier = PotionRarity::RARE;
+    if (roll < econ.potionCommonChance) {
+        tier = PotionRarity::COMMON;
+    } else if (roll < econ.potionCommonChance + econ.potionUncommonChance) {
+        tier = PotionRarity::UNCOMMON;
+    }
+    auto pool = collectPotionPool(tier);
+    if (pool.empty()) {
+        for (PotionRarity fb : {PotionRarity::COMMON, PotionRarity::UNCOMMON, PotionRarity::RARE}) {
+            pool = collectPotionPool(fb);
+            if (!pool.empty()) break;
+        }
+    }
+    if (pool.empty()) {
+        return PotionId::NONE;
+    }
+    return pool[std::uniform_int_distribution<size_t>(0, pool.size() - 1)(rng)];
 }
 
 }  // namespace
@@ -145,15 +178,35 @@ std::vector<std::shared_ptr<AbstractCard>> generateRewardCards(RunState& run, bo
 
 RewardContext buildCombatReward(RunState& run, bool isElite) {
     RewardContext ctx;
-    int goldMin = isElite ? kEconomyConfig.eliteGoldRewardMin : kEconomyConfig.normalGoldRewardMin;
-    int goldMax = isElite ? kEconomyConfig.eliteGoldRewardMax : kEconomyConfig.normalGoldRewardMax;
+    const auto& econ = kEconomyConfig;
+    int goldMin = isElite ? econ.eliteGoldRewardMin : econ.normalGoldRewardMin;
+    int goldMax = isElite ? econ.eliteGoldRewardMax : econ.normalGoldRewardMax;
     ctx.gold = std::uniform_int_distribution<int>(goldMin, goldMax)(run.rng.treasureRng);
     ctx.cardChoices = generateRewardCards(run, isElite);
-    // 未来在此挂接药水掉落（消耗 run.potionChance / rng.potionRng）与精英遗物掉落
+
+    int potionRoll = std::uniform_int_distribution<int>(0, 99)(run.rng.potionRng);
+    if (potionRoll < run.potionChance) {
+        ctx.potion = rollRandomPotion(run.rng.potionRng);
+        // 对齐原版 blizzardPotionMod：不钳制，白兽雕像等必掉场景允许降至负值
+        run.potionChance -= econ.potionChanceStep;
+    } else {
+        run.potionChance += econ.potionChanceStep;
+    }
+
+    if (isElite) {
+        int relicRoll = std::uniform_int_distribution<int>(0, 99)(run.rng.relicRng);
+        RelicRarity tier = RelicRarity::RARE;
+        if (relicRoll < econ.eliteRelicCommonChance) {
+            tier = RelicRarity::COMMON;
+        } else if (relicRoll < econ.eliteRelicCommonChance + econ.eliteRelicUncommonChance) {
+            tier = RelicRarity::UNCOMMON;
+        }
+        ctx.relic = pickUnownedRelic(run, tier, {}, run.rng.relicRng);
+    }
     return ctx;
 }
 
-RelicId pickUnownedRelic(const RunState& run,
+RelicId pickUnownedRelic(RunState& run,
                          RelicRarity preferredRarity,
                          const std::vector<RelicId>& exclude,
                          RngEngine& rng) {
@@ -168,7 +221,9 @@ RelicId pickUnownedRelic(const RunState& run,
         return RelicId::NONE;
     }
     size_t idx = std::uniform_int_distribution<size_t>(0, pool.size() - 1)(rng);
-    return pool[idx];
+    RelicId picked = pool[idx];
+    run.seenRelics.set(static_cast<size_t>(picked));
+    return picked;
 }
 
 TreasureContext buildTreasure(RunState& run) {
@@ -261,7 +316,6 @@ ShopContext buildShop(RunState& run) {
 
     // 前 N-1 件按原版权重掷稀有度，最后 1 件为 SHOP 稀有度（池空时按常规稀有度回退）
     const auto& econ = kEconomyConfig;
-    std::vector<RelicId> chosenRelics;
     for (int i = 0; i < econ.shopRelicCount; ++i) {
         RelicRarity tier = RelicRarity::SHOP;
         if (i < econ.shopRelicCount - 1) {
@@ -274,9 +328,8 @@ ShopContext buildShop(RunState& run) {
                 tier = RelicRarity::RARE;
             }
         }
-        RelicId rid = pickUnownedRelic(run, tier, chosenRelics, rng);
+        RelicId rid = pickUnownedRelic(run, tier, {}, rng);
         if (rid == RelicId::NONE) break;
-        chosenRelics.push_back(rid);
         int price = rollRelicPrice(getRelicDef(rid).rarity, priceMult, rng);
         ctx.relics.push_back({rid, price, false});
     }
