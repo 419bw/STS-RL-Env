@@ -1,0 +1,11 @@
+{
+  "num_id": 103,
+  "id": "DARK_SHACKLES",
+  "name": "黑暗镣铐",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "ENEMY",
+  "base": { "cost": 0, "magic": 9, "flags": ["EXHAUST"] },
+  "upgraded": { "magic": 15 }
+}

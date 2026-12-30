@@ -531,7 +531,7 @@ TEST_CASE("SpotWeakness, Rampage, DualWield, Exhume, SearingBlow, InfernalBlade,
             REQUIRE(gen->rarity != CardRarity::BASIC);
             REQUIRE(gen->rarity != CardRarity::SPECIAL);
             REQUIRE((gen->def().base.flags & CARD_FLAG_HEALING) == 0);
-            REQUIRE(gen->costForTurn == 0);
+            REQUIRE(gen->getEffectiveCost() == (gen->cost == -1 ? -1 : 0));
         }
 
         // 同回合移入弃牌堆并捞回仍保持 0 费；回合末统一重置所有牌堆

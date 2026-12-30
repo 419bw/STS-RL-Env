@@ -1,0 +1,11 @@
+{
+  "num_id": 94,
+  "id": "DRAMATIC_ENTRANCE",
+  "name": "闪亮登场",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ALL_ENEMY",
+  "base": { "cost": 0, "damage": 8, "flags": ["EXHAUST", "INNATE"] },
+  "upgraded": { "damage": 12 }
+}

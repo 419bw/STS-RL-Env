@@ -1,0 +1,10 @@
+{
+  "num_id": 92,
+  "id": "BLIND",
+  "name": "致盲",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "ENEMY",
+  "base": { "cost": 0, "magic": 2 }
+}

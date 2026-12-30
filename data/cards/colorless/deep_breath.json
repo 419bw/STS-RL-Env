@@ -1,0 +1,11 @@
+{
+  "num_id": 93,
+  "id": "DEEP_BREATH",
+  "name": "深呼吸",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "magic": 1 },
+  "upgraded": { "magic": 2 }
+}

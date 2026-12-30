@@ -1,0 +1,11 @@
+{
+  "num_id": 96,
+  "id": "FLASH_OF_STEEL",
+  "name": "亮剑",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 0, "damage": 3, "magic": 1 },
+  "upgraded": { "damage": 6 }
+}

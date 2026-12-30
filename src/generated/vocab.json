@@ -1,12 +1,11 @@
 {
-  "schema_hash": "0x376F176DCCB88B53",
+  "schema_hash": "0x7C64EE3B089A189F",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
     "BASH": 3,
     "WHIRLWIND": 4,
     "DEADLY_POISON": 5,
-    "SHURIKEN": 6,
     "SLIMED": 7,
     "POMMEL_STRIKE": 8,
     "SHRUG_IT_OFF": 9,
@@ -90,7 +89,27 @@
     "EXHUME": 87,
     "DUAL_WIELD": 88,
     "ASCENDERS_BANE": 89,
-    "PAIN": 90
+    "PAIN": 90,
+    "BANDAGE_UP": 91,
+    "BLIND": 92,
+    "DEEP_BREATH": 93,
+    "DRAMATIC_ENTRANCE": 94,
+    "FINESSE": 95,
+    "FLASH_OF_STEEL": 96,
+    "GOOD_INSTINCTS": 97,
+    "IMPATIENCE": 98,
+    "MIND_BLAST": 99,
+    "PANACEA": 100,
+    "SWIFT_STRIKE": 101,
+    "TRIP": 102,
+    "DARK_SHACKLES": 103,
+    "JACK_OF_ALL_TRADES": 104,
+    "MADNESS": 105,
+    "PANIC_BUTTON": 106,
+    "PURITY": 107,
+    "ENLIGHTENMENT": 108,
+    "FORETHOUGHT": 109,
+    "DISCOVERY": 110
   },
   "powers": {
     "VULNERABLE": 1,
@@ -131,7 +150,9 @@
     "BERSERK": 36,
     "RUPTURE": 37,
     "CORRUPTION": 38,
-    "DOUBLE_TAP": 39
+    "DOUBLE_TAP": 39,
+    "GAIN_STRENGTH": 40,
+    "NO_BLOCK": 41
   },
   "relics": {
     "CUSTOM_VAJRA": 1,

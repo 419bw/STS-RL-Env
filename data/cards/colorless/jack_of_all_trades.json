@@ -1,0 +1,11 @@
+{
+  "num_id": 104,
+  "id": "JACK_OF_ALL_TRADES",
+  "name": "花样百出",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "NONE",
+  "base": { "cost": 0, "magic": 1, "flags": ["EXHAUST"] },
+  "upgraded": { "magic": 2 }
+}

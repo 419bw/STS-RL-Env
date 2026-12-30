@@ -296,6 +296,7 @@ set(TEST_SOURCES
     src/test/unit/TestIroncladCommon.cpp
     src/test/unit/TestIroncladAdvanced.cpp
     src/test/unit/TestIroncladScenarios.cpp
+    src/test/unit/TestColorlessCards.cpp
     src/test/unit/TestCurses.cpp
     src/test/unit/TestRelics.cpp
     src/test/integration/TestCombatFlow.cpp

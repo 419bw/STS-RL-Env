@@ -1,0 +1,11 @@
+{
+  "num_id": 98,
+  "id": "IMPATIENCE",
+  "name": "急躁",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "NONE",
+  "base": { "cost": 0, "magic": 2 },
+  "upgraded": { "magic": 3 }
+}

@@ -1,0 +1,11 @@
+{
+  "num_id": 95,
+  "id": "FINESSE",
+  "name": "妙计",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "block": 2, "magic": 1 },
+  "upgraded": { "block": 4 }
+}

@@ -12,7 +12,6 @@ enum class CardId : uint16_t {
     BASH = 3,
     WHIRLWIND = 4,
     DEADLY_POISON = 5,
-    SHURIKEN = 6,
     SLIMED = 7,
     POMMEL_STRIKE = 8,
     SHRUG_IT_OFF = 9,
@@ -97,7 +96,27 @@ enum class CardId : uint16_t {
     DUAL_WIELD = 88,
     ASCENDERS_BANE = 89,
     PAIN = 90,
-    COUNT = 91,
+    BANDAGE_UP = 91,
+    BLIND = 92,
+    DEEP_BREATH = 93,
+    DRAMATIC_ENTRANCE = 94,
+    FINESSE = 95,
+    FLASH_OF_STEEL = 96,
+    GOOD_INSTINCTS = 97,
+    IMPATIENCE = 98,
+    MIND_BLAST = 99,
+    PANACEA = 100,
+    SWIFT_STRIKE = 101,
+    TRIP = 102,
+    DARK_SHACKLES = 103,
+    JACK_OF_ALL_TRADES = 104,
+    MADNESS = 105,
+    PANIC_BUTTON = 106,
+    PURITY = 107,
+    ENLIGHTENMENT = 108,
+    FORETHOUGHT = 109,
+    DISCOVERY = 110,
+    COUNT = 111,
 };
 
 enum CardFlag : uint16_t {
@@ -131,7 +150,7 @@ struct CardDef {
     CardStats upgraded{};
 };
 
-inline constexpr size_t kMaxCardNumId = 90;
+inline constexpr size_t kMaxCardNumId = 110;
 inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {false, CardId::UNKNOWN, "", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::STRIKE, "Strike", CardColor::RED, CardRarity::BASIC, CardType::ATTACK, CardTarget::ENEMY, {1, 6, 0, 0, CARD_FLAG_STRIKE}, {1, 9, 0, 0, CARD_FLAG_STRIKE}},
@@ -139,7 +158,7 @@ inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {true, CardId::BASH, "Bash", CardColor::RED, CardRarity::BASIC, CardType::ATTACK, CardTarget::ENEMY, {2, 8, 0, 2, CARD_FLAG_NONE}, {2, 10, 0, 3, CARD_FLAG_NONE}},
     {true, CardId::WHIRLWIND, "Whirlwind", CardColor::RED, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ALL_ENEMY, {-1, 5, 0, 0, CARD_FLAG_NONE}, {-1, 8, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::DEADLY_POISON, "Deadly Poison", CardColor::GREEN, CardRarity::COMMON, CardType::SKILL, CardTarget::ENEMY, {1, 0, 0, 5, CARD_FLAG_NONE}, {1, 0, 0, 7, CARD_FLAG_NONE}},
-    {true, CardId::SHURIKEN, "Shuriken", CardColor::COLORLESS, CardRarity::SPECIAL, CardType::ATTACK, CardTarget::RANDOM, {1, 3, 0, 3, CARD_FLAG_NONE}, {1, 4, 0, 3, CARD_FLAG_NONE}},
+    {false, CardId::UNKNOWN, "", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::SLIMED, "黏液", CardColor::COLORLESS, CardRarity::COMMON, CardType::STATUS, CardTarget::SELF, {1, 0, 0, 0, CARD_FLAG_EXHAUST}, {1, 0, 0, 0, CARD_FLAG_EXHAUST}},
     {true, CardId::POMMEL_STRIKE, "剑柄打击", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {1, 9, 0, 1, CARD_FLAG_STRIKE}, {1, 10, 0, 2, CARD_FLAG_STRIKE}},
     {true, CardId::SHRUG_IT_OFF, "耸肩无视", CardColor::RED, CardRarity::COMMON, CardType::SKILL, CardTarget::SELF, {1, 0, 8, 1, CARD_FLAG_NONE}, {1, 0, 11, 1, CARD_FLAG_NONE}},
@@ -224,6 +243,26 @@ inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {true, CardId::DUAL_WIELD, "双持", CardColor::RED, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::NONE, {1, 0, 0, 1, CARD_FLAG_NONE}, {1, 0, 0, 2, CARD_FLAG_NONE}},
     {true, CardId::ASCENDERS_BANE, "进阶之灾", CardColor::CURSE, CardRarity::SPECIAL, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_ETHEREAL | CARD_FLAG_SOULBOUND | CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_ETHEREAL | CARD_FLAG_SOULBOUND | CARD_FLAG_UNPLAYABLE}},
     {true, CardId::PAIN, "疼痛", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::BANDAGE_UP, "包扎", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {0, 0, 0, 4, CARD_FLAG_EXHAUST | CARD_FLAG_HEALING}, {0, 0, 0, 6, CARD_FLAG_EXHAUST | CARD_FLAG_HEALING}},
+    {true, CardId::BLIND, "致盲", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::ENEMY, {0, 0, 0, 2, CARD_FLAG_NONE}, {0, 0, 0, 2, CARD_FLAG_NONE}},
+    {true, CardId::DEEP_BREATH, "深呼吸", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {0, 0, 0, 1, CARD_FLAG_NONE}, {0, 0, 0, 2, CARD_FLAG_NONE}},
+    {true, CardId::DRAMATIC_ENTRANCE, "闪亮登场", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ALL_ENEMY, {0, 8, 0, 0, CARD_FLAG_EXHAUST | CARD_FLAG_INNATE}, {0, 12, 0, 0, CARD_FLAG_EXHAUST | CARD_FLAG_INNATE}},
+    {true, CardId::FINESSE, "妙计", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {0, 0, 2, 1, CARD_FLAG_NONE}, {0, 0, 4, 1, CARD_FLAG_NONE}},
+    {true, CardId::FLASH_OF_STEEL, "亮剑", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 3, 0, 1, CARD_FLAG_NONE}, {0, 6, 0, 1, CARD_FLAG_NONE}},
+    {true, CardId::GOOD_INSTINCTS, "优秀直觉", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {0, 0, 6, 0, CARD_FLAG_NONE}, {0, 0, 9, 0, CARD_FLAG_NONE}},
+    {true, CardId::IMPATIENCE, "急躁", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::NONE, {0, 0, 0, 2, CARD_FLAG_NONE}, {0, 0, 0, 3, CARD_FLAG_NONE}},
+    {true, CardId::MIND_BLAST, "心灵震慑", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ENEMY, {2, 0, 0, 0, CARD_FLAG_INNATE}, {1, 0, 0, 0, CARD_FLAG_INNATE}},
+    {true, CardId::PANACEA, "万能药", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {0, 0, 0, 1, CARD_FLAG_EXHAUST}, {0, 0, 0, 2, CARD_FLAG_EXHAUST}},
+    {true, CardId::SWIFT_STRIKE, "迅捷打击", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 7, 0, 0, CARD_FLAG_STRIKE}, {0, 10, 0, 0, CARD_FLAG_STRIKE}},
+    {true, CardId::TRIP, "绊倒", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::ENEMY, {0, 0, 0, 2, CARD_FLAG_NONE}, {0, 0, 0, 2, CARD_FLAG_NONE}},
+    {true, CardId::DARK_SHACKLES, "黑暗镣铐", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::ENEMY, {0, 0, 0, 9, CARD_FLAG_EXHAUST}, {0, 0, 0, 15, CARD_FLAG_EXHAUST}},
+    {true, CardId::JACK_OF_ALL_TRADES, "花样百出", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::NONE, {0, 0, 0, 1, CARD_FLAG_EXHAUST}, {0, 0, 0, 2, CARD_FLAG_EXHAUST}},
+    {true, CardId::MADNESS, "疯狂", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {1, 0, 0, 0, CARD_FLAG_EXHAUST}, {0, 0, 0, 0, CARD_FLAG_EXHAUST}},
+    {true, CardId::PANIC_BUTTON, "应急按钮", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {0, 0, 30, 2, CARD_FLAG_EXHAUST}, {0, 0, 40, 2, CARD_FLAG_EXHAUST}},
+    {true, CardId::PURITY, "净化", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::NONE, {0, 0, 0, 3, CARD_FLAG_EXHAUST}, {0, 0, 0, 5, CARD_FLAG_EXHAUST}},
+    {true, CardId::ENLIGHTENMENT, "开悟", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
+    {true, CardId::FORETHOUGHT, "预谋", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::NONE, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
+    {true, CardId::DISCOVERY, "发现", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {1, 0, 0, 0, CARD_FLAG_EXHAUST}, {1, 0, 0, 0, CARD_FLAG_NONE}},
 };
 
 inline const CardDef& getCardDef(CardId id) {

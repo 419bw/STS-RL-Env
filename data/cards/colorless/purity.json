@@ -1,0 +1,11 @@
+{
+  "num_id": 107,
+  "id": "PURITY",
+  "name": "净化",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "NONE",
+  "base": { "cost": 0, "magic": 3, "flags": ["EXHAUST"] },
+  "upgraded": { "magic": 5 }
+}

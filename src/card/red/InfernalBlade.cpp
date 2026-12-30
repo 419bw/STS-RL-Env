@@ -14,7 +14,9 @@ public:
         if (cid == CardId::UNKNOWN) return;
 
         auto card = createCard(cid);
-        card->costForTurn = 0;
+        if (card->getEffectiveCost() > 0) {
+            card->costForTurn = 0;
+        }
         engine.actionManager.addAction(std::make_unique<MakeTempCardAction>(
             card, PileType::HAND, 1));
     }

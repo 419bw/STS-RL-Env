@@ -81,13 +81,13 @@ inline constexpr RelicDef kRelicDefs[kMaxRelicNumId + 1] = {
     {true, RelicId::CLOCKWORK_SOUVENIR, "发条纪念品", RelicRarity::SHOP, ContentPool::SHARED},
     {true, RelicId::ORICHALCUM, "奥利哈刚", RelicRarity::COMMON, ContentPool::SHARED},
     {true, RelicId::BRIMSTONE, "硫磺", RelicRarity::SHOP, ContentPool::RED},
-    {true, RelicId::WARPED_TONGS, "扭曲钳", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::WARPED_TONGS, "弯曲铁钳", RelicRarity::EVENT, ContentPool::SHARED},
     {true, RelicId::SPIRIT_POOP, "精灵便便", RelicRarity::EVENT, ContentPool::SHARED},
     {true, RelicId::CULTIST_MASK, "邪教徒头套", RelicRarity::EVENT, ContentPool::SHARED},
     {true, RelicId::FACE_OF_CLERIC, "牧师的脸", RelicRarity::EVENT, ContentPool::SHARED},
-    {true, RelicId::GREMLIN_MASK, "地精面具", RelicRarity::EVENT, ContentPool::SHARED},
-    {true, RelicId::NLOTHS_MASK, "恩洛斯的饥饿之面", RelicRarity::EVENT, ContentPool::SHARED},
-    {true, RelicId::SSSERPENT_HEAD, "蛇头", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::GREMLIN_MASK, "地精容貌", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::NLOTHS_MASK, "恩洛斯的饥饿的脸", RelicRarity::EVENT, ContentPool::SHARED},
+    {true, RelicId::SSSERPENT_HEAD, "蛇的头", RelicRarity::EVENT, ContentPool::SHARED},
 };
 
 inline const RelicDef& getRelicDef(RelicId id) {

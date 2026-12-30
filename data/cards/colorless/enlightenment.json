@@ -1,0 +1,10 @@
+{
+  "num_id": 108,
+  "id": "ENLIGHTENMENT",
+  "name": "开悟",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0 }
+}

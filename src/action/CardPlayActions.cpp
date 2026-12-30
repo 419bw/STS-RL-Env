@@ -65,6 +65,7 @@ bool PlayCardAction::update(GameEngine& engine) {
     if (!options.freeToPlay) {
         combat.player->spendEnergy(effectiveCost);
     }
+    card->freeToPlayOnce = false;
 
     int rawEnergyOnUse = card->energyOnUse;
 

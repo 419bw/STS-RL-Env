@@ -146,6 +146,12 @@ void DeckSystem::moveToTopOfDraw(GameEngine& engine, std::shared_ptr<AbstractCar
     combat.drawPile.push_back(card);
 }
 
+void DeckSystem::moveToBottomOfDraw(GameEngine& engine, std::shared_ptr<AbstractCard> card) {
+    auto& combat = *engine.combatState;
+    eraseFromAllPiles(engine, card);
+    combat.drawPile.insert(combat.drawPile.begin(), card);
+}
+
 void DeckSystem::moveInnateToTop(GameEngine& engine) {
     auto& draw = engine.combatState->drawPile;
     // 未来接入瓶装遗物（BottledFlame / Lightning / Tornado）时，在此一并判定置顶并计入 countInnateInDraw

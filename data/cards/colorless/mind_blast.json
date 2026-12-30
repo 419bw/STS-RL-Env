@@ -1,0 +1,11 @@
+{
+  "num_id": 99,
+  "id": "MIND_BLAST",
+  "name": "心灵震慑",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 2, "damage": 0, "flags": ["INNATE"] },
+  "upgraded": { "cost": 1 }
+}

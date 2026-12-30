@@ -1,0 +1,11 @@
+{
+  "num_id": 105,
+  "id": "MADNESS",
+  "name": "疯狂",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 1, "flags": ["EXHAUST"] },
+  "upgraded": { "cost": 0 }
+}

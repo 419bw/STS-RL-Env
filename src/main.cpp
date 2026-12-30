@@ -76,16 +76,11 @@ int main() {
     for (int i = 0; i < 2; ++i) {
         runState->masterDeck.push_back(createCard(CardId::WHIRLWIND));
     }
-    // 飞刀牌：Shuriken x3
-    for (int i = 0; i < 3; ++i) {
-        runState->masterDeck.push_back(createCard(CardId::SHURIKEN));
-    }
 
     STS_LOG(*runState, "  总卡组: " << runState->masterDeck.size() << " 张\n");
     STS_LOG(*runState, "    - Strike: 5 张 (1费 攻击)\n");
     STS_LOG(*runState, "    - Deadly Poison: 3 张 (1费 中毒)\n");
     STS_LOG(*runState, "    - Whirlwind: 2 张 (X费 AOE)\n");
-    STS_LOG(*runState, "    - Shuriken: 3 张 (1费 攻击)\n");
 
     // ==========================================
     // 进入战斗

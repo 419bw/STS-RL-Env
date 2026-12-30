@@ -36,6 +36,8 @@ public:
 
     static void moveToTopOfDraw(GameEngine& engine, std::shared_ptr<AbstractCard> card);
 
+    static void moveToBottomOfDraw(GameEngine& engine, std::shared_ptr<AbstractCard> card);
+
     static void moveInnateToTop(GameEngine& engine);
 
     static int countInnateInDraw(const GameEngine& engine);

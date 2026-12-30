@@ -1,0 +1,10 @@
+{
+  "num_id": 102,
+  "id": "TRIP",
+  "name": "绊倒",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "ENEMY",
+  "base": { "cost": 0, "magic": 2 }
+}

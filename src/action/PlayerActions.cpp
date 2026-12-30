@@ -2,8 +2,10 @@
 #include "src/gamestate/GameState.h"
 #include "src/flow/CombatFlow.h"
 #include "src/action/Actions.h"
+#include "src/action/LambdaAction.h"
 #include "src/card/AbstractCard.h"
 #include "src/potion/AbstractPotion.h"
+#include "src/system/DeckSystem.h"
 #include "src/core/Queries.h"
 #include "src/utils/Logger.h"
 #include <algorithm>
@@ -68,7 +70,8 @@ bool PlayerActions::playCard(GameEngine& engine, CombatFlow& flow,
         return false;
     }
 
-    CardCostQuery costQuery{state.player.get(), card.get(), card->resolveBaseCost(state)};
+    int baseCost = card->freeToPlayOnce ? 0 : card->resolveBaseCost(state);
+    CardCostQuery costQuery{state.player.get(), card.get(), baseCost};
     state.player->processQuery(costQuery);
     int effectiveCost = costQuery.cost;
 
@@ -173,6 +176,23 @@ void PlayerActions::chooseCards(GameEngine& engine, CombatFlow& flow, const std:
             case SelectionPurpose::DUPLICATE_TO_HAND:
                 engine.actionManager.addActionToFront(std::make_unique<MakeTempCardAction>(
                     selectedCard->clone(), PileType::HAND, ctx.param));
+                break;
+            case SelectionPurpose::PUT_ON_BOTTOM_OF_DRAW_FREE:
+                if (selectedCard->cost > 0) {
+                    selectedCard->freeToPlayOnce = true;
+                }
+                engine.actionManager.addActionToFront(LambdaAction::make(
+                    state.player, [selectedCard](GameEngine& eng, Character*) {
+                        DeckSystem::moveToBottomOfDraw(eng, selectedCard);
+                    }));
+                break;
+            case SelectionPurpose::ADD_DISCOVERY_TO_HAND:
+                // 对齐原版 AbstractCard.setCostForTurn：仅非负且 > 0 的牌改本回合 0 费，避免把 X 费牌（-1）变成 0 费打 0 下
+                if (selectedCard->getEffectiveCost() > 0) {
+                    selectedCard->costForTurn = 0;
+                }
+                engine.actionManager.addActionToFront(std::make_unique<MakeTempCardAction>(
+                    selectedCard, PileType::HAND, 1));
                 break;
         }
     }

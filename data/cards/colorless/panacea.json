@@ -1,0 +1,11 @@
+{
+  "num_id": 100,
+  "id": "PANACEA",
+  "name": "万能药",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "magic": 1, "flags": ["EXHAUST"] },
+  "upgraded": { "magic": 2 }
+}

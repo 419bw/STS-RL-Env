@@ -1,0 +1,11 @@
+{
+  "num_id": 101,
+  "id": "SWIFT_STRIKE",
+  "name": "迅捷打击",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "ATTACK",
+  "target": "ENEMY",
+  "base": { "cost": 0, "damage": 7, "flags": ["STRIKE"] },
+  "upgraded": { "damage": 10 }
+}

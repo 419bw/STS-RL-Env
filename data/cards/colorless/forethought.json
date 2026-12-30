@@ -1,0 +1,10 @@
+{
+  "num_id": 109,
+  "id": "FORETHOUGHT",
+  "name": "预谋",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "NONE",
+  "base": { "cost": 0 }
+}

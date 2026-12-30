@@ -6,7 +6,6 @@ std::shared_ptr<AbstractCard> makeCard_DEFEND();
 std::shared_ptr<AbstractCard> makeCard_BASH();
 std::shared_ptr<AbstractCard> makeCard_WHIRLWIND();
 std::shared_ptr<AbstractCard> makeCard_DEADLY_POISON();
-std::shared_ptr<AbstractCard> makeCard_SHURIKEN();
 std::shared_ptr<AbstractCard> makeCard_SLIMED();
 std::shared_ptr<AbstractCard> makeCard_POMMEL_STRIKE();
 std::shared_ptr<AbstractCard> makeCard_SHRUG_IT_OFF();
@@ -91,6 +90,26 @@ std::shared_ptr<AbstractCard> makeCard_EXHUME();
 std::shared_ptr<AbstractCard> makeCard_DUAL_WIELD();
 std::shared_ptr<AbstractCard> makeCard_ASCENDERS_BANE();
 std::shared_ptr<AbstractCard> makeCard_PAIN();
+std::shared_ptr<AbstractCard> makeCard_BANDAGE_UP();
+std::shared_ptr<AbstractCard> makeCard_BLIND();
+std::shared_ptr<AbstractCard> makeCard_DEEP_BREATH();
+std::shared_ptr<AbstractCard> makeCard_DRAMATIC_ENTRANCE();
+std::shared_ptr<AbstractCard> makeCard_FINESSE();
+std::shared_ptr<AbstractCard> makeCard_FLASH_OF_STEEL();
+std::shared_ptr<AbstractCard> makeCard_GOOD_INSTINCTS();
+std::shared_ptr<AbstractCard> makeCard_IMPATIENCE();
+std::shared_ptr<AbstractCard> makeCard_MIND_BLAST();
+std::shared_ptr<AbstractCard> makeCard_PANACEA();
+std::shared_ptr<AbstractCard> makeCard_SWIFT_STRIKE();
+std::shared_ptr<AbstractCard> makeCard_TRIP();
+std::shared_ptr<AbstractCard> makeCard_DARK_SHACKLES();
+std::shared_ptr<AbstractCard> makeCard_JACK_OF_ALL_TRADES();
+std::shared_ptr<AbstractCard> makeCard_MADNESS();
+std::shared_ptr<AbstractCard> makeCard_PANIC_BUTTON();
+std::shared_ptr<AbstractCard> makeCard_PURITY();
+std::shared_ptr<AbstractCard> makeCard_ENLIGHTENMENT();
+std::shared_ptr<AbstractCard> makeCard_FORETHOUGHT();
+std::shared_ptr<AbstractCard> makeCard_DISCOVERY();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -99,7 +118,6 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::BASH: return makeCard_BASH();
         case CardId::WHIRLWIND: return makeCard_WHIRLWIND();
         case CardId::DEADLY_POISON: return makeCard_DEADLY_POISON();
-        case CardId::SHURIKEN: return makeCard_SHURIKEN();
         case CardId::SLIMED: return makeCard_SLIMED();
         case CardId::POMMEL_STRIKE: return makeCard_POMMEL_STRIKE();
         case CardId::SHRUG_IT_OFF: return makeCard_SHRUG_IT_OFF();
@@ -184,6 +202,26 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::DUAL_WIELD: return makeCard_DUAL_WIELD();
         case CardId::ASCENDERS_BANE: return makeCard_ASCENDERS_BANE();
         case CardId::PAIN: return makeCard_PAIN();
+        case CardId::BANDAGE_UP: return makeCard_BANDAGE_UP();
+        case CardId::BLIND: return makeCard_BLIND();
+        case CardId::DEEP_BREATH: return makeCard_DEEP_BREATH();
+        case CardId::DRAMATIC_ENTRANCE: return makeCard_DRAMATIC_ENTRANCE();
+        case CardId::FINESSE: return makeCard_FINESSE();
+        case CardId::FLASH_OF_STEEL: return makeCard_FLASH_OF_STEEL();
+        case CardId::GOOD_INSTINCTS: return makeCard_GOOD_INSTINCTS();
+        case CardId::IMPATIENCE: return makeCard_IMPATIENCE();
+        case CardId::MIND_BLAST: return makeCard_MIND_BLAST();
+        case CardId::PANACEA: return makeCard_PANACEA();
+        case CardId::SWIFT_STRIKE: return makeCard_SWIFT_STRIKE();
+        case CardId::TRIP: return makeCard_TRIP();
+        case CardId::DARK_SHACKLES: return makeCard_DARK_SHACKLES();
+        case CardId::JACK_OF_ALL_TRADES: return makeCard_JACK_OF_ALL_TRADES();
+        case CardId::MADNESS: return makeCard_MADNESS();
+        case CardId::PANIC_BUTTON: return makeCard_PANIC_BUTTON();
+        case CardId::PURITY: return makeCard_PURITY();
+        case CardId::ENLIGHTENMENT: return makeCard_ENLIGHTENMENT();
+        case CardId::FORETHOUGHT: return makeCard_FORETHOUGHT();
+        case CardId::DISCOVERY: return makeCard_DISCOVERY();
         default: return nullptr;
     }
 }

@@ -1,0 +1,11 @@
+{
+  "num_id": 97,
+  "id": "GOOD_INSTINCTS",
+  "name": "优秀直觉",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "block": 6 },
+  "upgraded": { "block": 9 }
+}

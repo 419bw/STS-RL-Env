@@ -33,6 +33,7 @@ public:
     bool isInnate = false;
     bool isUnplayable = false;
     bool isStrike = false;
+    bool freeToPlayOnce = false;  // 跨回合保留直到打出（如预谋）
 
     explicit AbstractCard(CardId cid)
         : cardId(cid) {

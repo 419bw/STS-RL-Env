@@ -1,0 +1,11 @@
+{
+  "num_id": 91,
+  "id": "BANDAGE_UP",
+  "name": "包扎",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "magic": 4, "flags": ["EXHAUST", "HEALING"] },
+  "upgraded": { "magic": 6 }
+}

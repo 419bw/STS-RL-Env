@@ -1,0 +1,11 @@
+{
+  "num_id": 110,
+  "id": "DISCOVERY",
+  "name": "发现",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 1, "flags": ["EXHAUST"] },
+  "upgraded": { "flags": [] }
+}

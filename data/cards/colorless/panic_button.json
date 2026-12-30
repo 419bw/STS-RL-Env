@@ -1,0 +1,11 @@
+{
+  "num_id": 106,
+  "id": "PANIC_BUTTON",
+  "name": "应急按钮",
+  "color": "COLORLESS",
+  "rarity": "UNCOMMON",
+  "type": "SKILL",
+  "target": "SELF",
+  "base": { "cost": 0, "block": 30, "magic": 2, "flags": ["EXHAUST"] },
+  "upgraded": { "block": 40 }
+}

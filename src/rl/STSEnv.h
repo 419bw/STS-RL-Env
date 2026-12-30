@@ -18,7 +18,7 @@
 // - getLegalActionMask() → 合法动作掩码
 //
 // 场景：单怪物（JawWorm）对战
-// 牌库：Strike x5, DeadlyPoison x3, Whirlwind x2, Shuriken x3
+// 牌库：Strike x5, DeadlyPoison x3, Whirlwind x2
 //
 // Observation Space (72 dims):
 //   Player(7) + Monster(11) + Hand×10(50) + Meta(4)

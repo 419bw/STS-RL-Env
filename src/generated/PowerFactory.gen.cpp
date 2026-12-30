@@ -40,6 +40,8 @@ std::shared_ptr<AbstractPower> makePower_BERSERK(int amount);
 std::shared_ptr<AbstractPower> makePower_RUPTURE(int amount);
 std::shared_ptr<AbstractPower> makePower_CORRUPTION(int amount);
 std::shared_ptr<AbstractPower> makePower_DOUBLE_TAP(int amount);
+std::shared_ptr<AbstractPower> makePower_GAIN_STRENGTH(int amount);
+std::shared_ptr<AbstractPower> makePower_NO_BLOCK(int amount);
 
 std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
     switch (id) {
@@ -82,6 +84,8 @@ std::shared_ptr<AbstractPower> createPower(PowerId id, int amount) {
         case PowerId::RUPTURE: return makePower_RUPTURE(amount);
         case PowerId::CORRUPTION: return makePower_CORRUPTION(amount);
         case PowerId::DOUBLE_TAP: return makePower_DOUBLE_TAP(amount);
+        case PowerId::GAIN_STRENGTH: return makePower_GAIN_STRENGTH(amount);
+        case PowerId::NO_BLOCK: return makePower_NO_BLOCK(amount);
         default: return nullptr;
     }
 }

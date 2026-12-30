@@ -224,8 +224,10 @@ enum class SelectionPurpose {
     MOVE_TO_HAND,           // 选一张放入手牌 (如: 全息影像、寻求)
     DISCARD_FROM_HAND,      // 从手牌选一张丢弃 (如: 绝境求生)
     UPGRADE_IN_HAND,        // 选一张手牌升级 (如: 武装)
-    PUT_ON_TOP_OF_DRAW,     // 选一张放到抽牌堆顶 (如: 头槌、战吼)
-    DUPLICATE_TO_HAND       // 选一张复制进手牌 (如: 双持)
+    PUT_ON_TOP_OF_DRAW,         // 选一张放到抽牌堆顶 (如: 头槌、战吼)
+    DUPLICATE_TO_HAND,          // 选一张复制进手牌 (如: 双持)
+    PUT_ON_BOTTOM_OF_DRAW_FREE, // 选牌放抽牌堆底并设 freeToPlayOnce (如: 预谋)
+    ADD_DISCOVERY_TO_HAND       // 3 选 1 临时牌进手牌并本回合 0 费 (如: 发现)
 };
 
 // ==========================================
