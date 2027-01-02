@@ -11,6 +11,8 @@
 #include "src/action/CombatActions.h"
 #include "src/action/RunActions.h"
 #include "src/card/Cards.h"
+#include "src/flow/RunFlow.h"
+#include "src/relic/Relics.h"
 #include "src/test/TestHelpers.h"
 
 TEST_CASE("UsePotion rejects invalid states without consuming potion", "[potion][unit]") {
@@ -345,5 +347,253 @@ TEST_CASE("ExplosivePotion, BloodPotion, FruitJuice, BlessingOfTheForge, and Dis
         REQUIRE(m->getPower(PowerId::VULNERABLE)->getAmount() == 2);
         REQUIRE(draw.empty());
         REQUIRE(discard.size() == 3);
+    }
+}
+
+TEST_CASE("Selection and discovery potions route through card selection cleanly", "[potion][unit]") {
+    SECTION("Elixir exhausts chosen subset and GamblersBrew discards then draws equal count") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50), 1401);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto& combat = *engine.combatState;
+        combat.hand = {createCard(CardId::STRIKE), createCard(CardId::DEFEND), createCard(CardId::BASH)};
+        combat.drawPile = {createCard(CardId::ANGER), createCard(CardId::CLASH)};
+
+        auto elixir = createPotion(PotionId::ELIXIR);
+        REQUIRE(RunActions::obtainPotion(engine, elixir));
+        REQUIRE(PlayerActions::usePotion(engine, flow, elixir, nullptr));
+        REQUIRE(combat.currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
+        PlayerActions::chooseCards(engine, flow, {0, 2});
+        REQUIRE(combat.exhaustPile.size() == 2);
+        REQUIRE(combat.hand.size() == 1);
+
+        auto gamble = createPotion(PotionId::GAMBLERS_BREW);
+        REQUIRE(RunActions::obtainPotion(engine, gamble));
+        REQUIRE(PlayerActions::usePotion(engine, flow, gamble, nullptr));
+        // 选 0 张也应正常结束选牌且不抽牌
+        PlayerActions::chooseCards(engine, flow, {});
+        REQUIRE(combat.currentPhase == StatePhase::PLAYING_CARD);
+        REQUIRE(combat.drawPile.size() == 2);
+
+        combat.hand.push_back(createCard(CardId::STRIKE));
+        REQUIRE(RunActions::obtainPotion(engine, gamble));
+        REQUIRE(PlayerActions::usePotion(engine, flow, gamble, nullptr));
+        PlayerActions::chooseCards(engine, flow, {0, 1});
+        REQUIRE(combat.discardPile.size() == 2);
+        REQUIRE(combat.hand.size() == 2);
+        REQUIRE(combat.drawPile.empty());
+    }
+
+    SECTION("LiquidMemories returns chosen discard card to hand at 0 cost for turn") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50), 1402);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto& combat = *engine.combatState;
+        auto bash = createCard(CardId::BASH);
+        combat.hand.clear();
+        combat.discardPile = {bash};
+
+        auto mem = createPotion(PotionId::LIQUID_MEMORIES);
+        REQUIRE(RunActions::obtainPotion(engine, mem));
+        REQUIRE(PlayerActions::usePotion(engine, flow, mem, nullptr));
+        REQUIRE(combat.currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
+        PlayerActions::chooseCard(engine, flow, 0);
+
+        REQUIRE(combat.discardPile.empty());
+        REQUIRE(combat.hand.size() == 1);
+        REQUIRE(combat.hand[0] == bash);
+        REQUIRE(bash->cost == 2);
+        REQUIRE(bash->getEffectiveCost() == 0);
+    }
+
+    SECTION("Attack, Skill, Power, and Colorless potions offer 3 matching cards free for turn") {
+        struct Case {
+            PotionId potion;
+            CardColor color;
+            std::optional<CardType> type;
+        };
+        const Case cases[] = {
+            {PotionId::ATTACK_POTION, CardColor::RED, CardType::ATTACK},
+            {PotionId::SKILL_POTION, CardColor::RED, CardType::SKILL},
+            {PotionId::POWER_POTION, CardColor::RED, CardType::POWER},
+            {PotionId::COLORLESS_POTION, CardColor::COLORLESS, std::nullopt},
+        };
+        for (const auto& tc : cases) {
+            auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50), 1403);
+            auto& engine = fx.engine;
+            auto& flow = fx.flow;
+            auto& combat = *engine.combatState;
+            combat.hand.clear();
+
+            auto pot = createPotion(tc.potion);
+            REQUIRE(RunActions::obtainPotion(engine, pot));
+            REQUIRE(PlayerActions::usePotion(engine, flow, pot, nullptr));
+            REQUIRE(combat.currentPhase == StatePhase::WAITING_FOR_CARD_SELECTION);
+            REQUIRE(combat.selectionCtx.has_value());
+            REQUIRE(combat.selectionCtx->choices.size() == 3);
+            for (const auto& c : combat.selectionCtx->choices) {
+                REQUIRE(c->color == tc.color);
+                if (tc.type) REQUIRE(c->type == *tc.type);
+                REQUIRE(c->type != CardType::STATUS);
+                REQUIRE(c->type != CardType::CURSE);
+                REQUIRE((c->def().base.flags & CARD_FLAG_HEALING) == 0);
+            }
+            PlayerActions::chooseCard(engine, flow, 0);
+            REQUIRE(combat.hand.size() == 1);
+            REQUIRE((combat.hand[0]->cost < 0 || combat.hand[0]->getEffectiveCost() == 0));
+        }
+    }
+}
+
+TEST_CASE("DuplicationPotion, SneckoOil, FairyPotion, SmokeBomb, and EntropicBrew", "[potion][unit]") {
+    SECTION("DuplicationPotion replays non-attacks and decays by 1 per round") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50), 1404);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto& combat = *engine.combatState;
+        auto player = combat.player;
+
+        auto d1 = createPotion(PotionId::DUPLICATION_POTION);
+        auto d2 = createPotion(PotionId::DUPLICATION_POTION);
+        REQUIRE(RunActions::obtainPotion(engine, d1));
+        REQUIRE(RunActions::obtainPotion(engine, d2));
+        REQUIRE(PlayerActions::usePotion(engine, flow, d1, nullptr));
+        REQUIRE(PlayerActions::usePotion(engine, flow, d2, nullptr));
+        REQUIRE(player->getPower(PowerId::DUPLICATION)->getAmount() == 2);
+
+        // 回合末减 1 层，保留 1 层到下回合
+        PlayerActions::endTurn(engine, flow);
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION);
+        REQUIRE(player->getPower(PowerId::DUPLICATION) != nullptr);
+        REQUIRE(player->getPower(PowerId::DUPLICATION)->getAmount() == 1);
+
+        auto defend = createCard(CardId::DEFEND);
+        combat.hand = {defend};
+        REQUIRE(PlayerActions::playCard(engine, flow, defend, nullptr));
+        REQUIRE(player->block == 10);
+        REQUIRE(player->getPower(PowerId::DUPLICATION) == nullptr);
+    }
+
+    SECTION("SneckoOil draws 5 and randomizes non-negative card costs into 0..3") {
+        auto fx = TestHelpers::makeReadyCombat(std::make_shared<Monster>("Dummy", 50), 1405);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto& combat = *engine.combatState;
+        auto ww = createCard(CardId::WHIRLWIND);
+        auto wound = createCard(CardId::WOUND);
+        combat.hand = {ww, wound};
+        combat.drawPile = {
+            createCard(CardId::STRIKE),
+            createCard(CardId::DEFEND),
+            createCard(CardId::BASH),
+            createCard(CardId::STRIKE),
+            createCard(CardId::DEFEND),
+        };
+
+        auto oil = createPotion(PotionId::SNECKO_OIL);
+        REQUIRE(RunActions::obtainPotion(engine, oil));
+        REQUIRE(PlayerActions::usePotion(engine, flow, oil, nullptr));
+
+        REQUIRE(combat.drawPile.empty());
+        REQUIRE(combat.hand.size() == 7);
+        REQUIRE(ww->cost == -1);
+        REQUIRE(wound->cost == -2);
+        for (const auto& c : combat.hand) {
+            if (c != ww && c != wound) {
+                REQUIRE(c->cost >= 0);
+                REQUIRE(c->cost <= 3);
+                REQUIRE(c->getEffectiveCost() >= 0);
+                REQUIRE(c->getEffectiveCost() <= 3);
+            }
+        }
+    }
+
+    SECTION("FairyPotion blocks active use, revives on lethal damage, and respects MarkOfTheBloom") {
+        auto m = std::make_shared<Monster>("Boss", 50);
+        auto fx = TestHelpers::makeReadyCombat(m, 1406);
+        auto& engine = fx.engine;
+        auto& flow = fx.flow;
+        auto player = engine.combatState->player;
+        auto fairy = createPotion(PotionId::FAIRY_POTION);
+        REQUIRE(RunActions::obtainPotion(engine, fairy));
+
+        REQUIRE_FALSE(PlayerActions::usePotion(engine, flow, fairy, nullptr));
+        REQUIRE(engine.runState->potions.size() == 1);
+
+        engine.actionManager.addAction(std::make_unique<LoseHpAction>(player, 999));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE_FALSE(engine.combatState->isPlayerDead);
+        REQUIRE(engine.runState->potions.empty());
+        REQUIRE(player->current_hp == std::max(1, static_cast<int>(player->max_hp * 0.30f)));
+
+        // MarkOfTheBloom 拦截复活治疗为 0，仍应判定死亡
+        auto fairy2 = createPotion(PotionId::FAIRY_POTION);
+        REQUIRE(RunActions::obtainPotion(engine, fairy2));
+        RunActions::grantRelic(engine, createRelic(RelicId::MARK_OF_THE_BLOOM));
+        engine.actionManager.addAction(std::make_unique<LoseHpAction>(player, 999));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(engine.combatState->isPlayerDead);
+        REQUIRE(engine.runState->potions.empty());
+
+        // 局外事件扣血归零也能触发复活，不进入 RUN_OVER
+        GameEngine outEng;
+        RunFlow runFlow;
+        TestHelpers::startSilentRun(outEng, runFlow, 1407);
+        REQUIRE(RunActions::obtainPotion(outEng, createPotion(PotionId::FAIRY_POTION)));
+        RunActions::loseHpOutOfCombat(outEng, 999);
+        REQUIRE(outEng.runState->phase != RunPhase::RUN_OVER);
+        REQUIRE(outEng.runState->potions.empty());
+        REQUIRE(outEng.runState->player->current_hp > 0);
+    }
+
+    SECTION("SmokeBomb is blocked on Boss and escapes non-Boss combat immediately with no reward") {
+        GameEngine engine;
+        RunFlow runFlow;
+        TestHelpers::startSilentRun(engine, runFlow, 1408);
+        auto& run = *engine.runState;
+        run.currentNodeType = NodeType::BOSS;
+        auto m1 = std::make_shared<Monster>("M1", 10);
+        auto m2 = std::make_shared<Monster>("M2", 30);
+        engine.startCombat({m1, m2});
+        engine.combatState->enableLogging = false;
+        BasicRules::registerRules(engine);
+        auto& flow = runFlow.getCombatFlow();
+        TestHelpers::advanceCombatToPhase(engine, flow, BattlePhase::PLAYER_ACTION, 10);
+
+        auto smoke = createPotion(PotionId::SMOKE_BOMB);
+        REQUIRE(RunActions::obtainPotion(engine, smoke));
+        REQUIRE_FALSE(PlayerActions::usePotion(engine, flow, smoke, nullptr));
+        REQUIRE(run.potions.size() == 1);
+
+        run.currentNodeType = NodeType::MONSTER;
+        run.phase = RunPhase::COMBAT;
+        // 即使先杀掉 1 只怪，逃跑后也不发奖励
+        engine.actionManager.addAction(std::make_unique<LoseHpAction>(m1, 99));
+        engine.actionManager.executeUntilBlocked(engine, flow);
+        REQUIRE(engine.combatState->hasKilledMonster);
+
+        REQUIRE(PlayerActions::usePotion(engine, flow, smoke, nullptr));
+        REQUIRE(engine.combatState->isPlayerEscaped);
+        REQUIRE(flow.getCurrentPhase() == BattlePhase::BATTLE_END);
+        REQUIRE(run.potions.empty());
+
+        runFlow.tick(engine);
+        REQUIRE(run.phase == RunPhase::MAP);
+        REQUIRE_FALSE(run.lastCombatEarnedReward);
+        REQUIRE_FALSE(run.rewardCtx.has_value());
+    }
+
+    SECTION("EntropicBrew fills empty potion slots including its own vacated slot out of combat") {
+        GameEngine engine;
+        RunFlow runFlow;
+        TestHelpers::startSilentRun(engine, runFlow, 1409);
+        auto& run = *engine.runState;
+        REQUIRE(RunActions::obtainPotion(engine, createPotion(PotionId::ENTROPIC_BREW)));
+        REQUIRE(RunActions::usePotionOutOfCombat(engine, 0));
+        REQUIRE(run.potions.size() == static_cast<size_t>(RunActions::getMaxPotionSlots(run)));
+        for (const auto& p : run.potions) {
+            REQUIRE(p != nullptr);
+            REQUIRE(p->potionId != PotionId::NONE);
+        }
     }
 }
