@@ -1,0 +1,9 @@
+{
+  "num_id": 31,
+  "id": "FAIRY_POTION",
+  "name": "fairy_potion",
+  "rarity": "RARE",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "percent": 30 }
+}

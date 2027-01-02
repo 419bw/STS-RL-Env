@@ -27,6 +27,8 @@ public:
     virtual ~AbstractPotion() = default;
 
     virtual void use(GameEngine& engine, std::shared_ptr<Character> target = nullptr) = 0;
+    virtual bool canUse(const GameEngine&) const { return true; }
+    virtual int reviveHealAmount(const Character&) const { return 0; }
     virtual bool canUseOutOfCombat() const { return false; }
     virtual void useOutOfCombat(GameEngine&) {}
 };

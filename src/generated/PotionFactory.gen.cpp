@@ -22,6 +22,18 @@ std::shared_ptr<AbstractPotion> makePotion_SPEED_POTION();
 std::shared_ptr<AbstractPotion> makePotion_LIQUID_BRONZE();
 std::shared_ptr<AbstractPotion> makePotion_ESSENCE_OF_STEEL();
 std::shared_ptr<AbstractPotion> makePotion_REGEN_POTION();
+std::shared_ptr<AbstractPotion> makePotion_ELIXIR();
+std::shared_ptr<AbstractPotion> makePotion_ATTACK_POTION();
+std::shared_ptr<AbstractPotion> makePotion_SKILL_POTION();
+std::shared_ptr<AbstractPotion> makePotion_POWER_POTION();
+std::shared_ptr<AbstractPotion> makePotion_COLORLESS_POTION();
+std::shared_ptr<AbstractPotion> makePotion_DUPLICATION_POTION();
+std::shared_ptr<AbstractPotion> makePotion_GAMBLERS_BREW();
+std::shared_ptr<AbstractPotion> makePotion_LIQUID_MEMORIES();
+std::shared_ptr<AbstractPotion> makePotion_SNECKO_OIL();
+std::shared_ptr<AbstractPotion> makePotion_FAIRY_POTION();
+std::shared_ptr<AbstractPotion> makePotion_SMOKE_BOMB();
+std::shared_ptr<AbstractPotion> makePotion_ENTROPIC_BREW();
 
 std::shared_ptr<AbstractPotion> createPotion(PotionId id) {
     switch (id) {
@@ -46,6 +58,18 @@ std::shared_ptr<AbstractPotion> createPotion(PotionId id) {
         case PotionId::LIQUID_BRONZE: return makePotion_LIQUID_BRONZE();
         case PotionId::ESSENCE_OF_STEEL: return makePotion_ESSENCE_OF_STEEL();
         case PotionId::REGEN_POTION: return makePotion_REGEN_POTION();
+        case PotionId::ELIXIR: return makePotion_ELIXIR();
+        case PotionId::ATTACK_POTION: return makePotion_ATTACK_POTION();
+        case PotionId::SKILL_POTION: return makePotion_SKILL_POTION();
+        case PotionId::POWER_POTION: return makePotion_POWER_POTION();
+        case PotionId::COLORLESS_POTION: return makePotion_COLORLESS_POTION();
+        case PotionId::DUPLICATION_POTION: return makePotion_DUPLICATION_POTION();
+        case PotionId::GAMBLERS_BREW: return makePotion_GAMBLERS_BREW();
+        case PotionId::LIQUID_MEMORIES: return makePotion_LIQUID_MEMORIES();
+        case PotionId::SNECKO_OIL: return makePotion_SNECKO_OIL();
+        case PotionId::FAIRY_POTION: return makePotion_FAIRY_POTION();
+        case PotionId::SMOKE_BOMB: return makePotion_SMOKE_BOMB();
+        case PotionId::ENTROPIC_BREW: return makePotion_ENTROPIC_BREW();
         default: return nullptr;
     }
 }

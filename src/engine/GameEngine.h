@@ -62,6 +62,9 @@ public:
     // 结束战斗
     void endCombat();
 
+    // 濒死复活检查（原版固定优先级：瓶中精灵等药水优先于遗物）
+    bool tryRevivePlayer();
+
     // 主循环推进
     void tick();
 

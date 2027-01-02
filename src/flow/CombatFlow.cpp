@@ -17,7 +17,7 @@ void CombatFlow::sbaGlobalCheck(GameEngine& engine) {
 
     auto& state = *engine.combatState;
     // 1. 玩家死亡判定
-    if (!state.isPlayerDead && state.player->isDead()) {
+    if (!state.isPlayerDead && state.player->isDead() && !engine.tryRevivePlayer()) {
         state.isPlayerDead = true;
         STS_LOG(state, "\n>>> [死亡] 玩家已倒下！ <<<\n");
         ENGINE_TRACE("[SBA] 玩家已死亡！");
@@ -63,7 +63,8 @@ void CombatFlow::sbaGlobalCheck(GameEngine& engine) {
 void CombatFlow::checkBattleEndCondition(GameEngine& engine) {
     if (!engine.combatState) return;
 
-    if (engine.combatState->isPlayerDead || engine.combatState->isMonsterDead) {
+    if (engine.combatState->isPlayerDead || engine.combatState->isMonsterDead
+        || engine.combatState->isPlayerEscaped) {
         currentPhase = BattlePhase::BATTLE_END;
     }
 }

@@ -74,6 +74,7 @@ void CombatState::cleanup(GameEngine& engine) {
     selectionCtx = std::nullopt;
     currentPhase = StatePhase::BATTLE_START;
     isPlayerDead = false;
+    isPlayerEscaped = false;
     isMonsterDead = false;
     hasKilledMonster = false;
     turnCount = 0;

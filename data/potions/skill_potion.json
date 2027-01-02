@@ -1,0 +1,9 @@
+{
+  "num_id": 24,
+  "id": "SKILL_POTION",
+  "name": "skill_potion",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "target": "NONE",
+  "params": { "copies": 1 }
+}

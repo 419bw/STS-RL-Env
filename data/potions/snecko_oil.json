@@ -1,0 +1,9 @@
+{
+  "num_id": 30,
+  "id": "SNECKO_OIL",
+  "name": "snecko_oil",
+  "rarity": "RARE",
+  "pool": "SHARED",
+  "target": "NONE",
+  "params": { "draw": 5 }
+}

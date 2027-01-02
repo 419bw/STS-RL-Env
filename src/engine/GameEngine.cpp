@@ -1,5 +1,7 @@
 #include "src/engine/GameEngine.h"
 #include "src/action/ActionManager.h"
+// 仅在 .cpp 引入以承载跨局内/局外的固定优先级复活逻辑，避免 CombatFlow 反向依赖 RunActions
+#include "src/potion/AbstractPotion.h"
 
 // ==========================================
 // GameEngine 构造函数
@@ -59,6 +61,22 @@ void GameEngine::endCombat() {
     }
     actionManager.actionQueue.clear();
     actionManager.currentAction.reset();
+}
+
+bool GameEngine::tryRevivePlayer() {
+    if (!runState || !runState->player || !runState->player->isDead()) {
+        return false;
+    }
+    for (auto it = runState->potions.begin(); it != runState->potions.end(); ++it) {
+        if (!*it) continue;
+        int healAmt = (*it)->reviveHealAmount(*runState->player);
+        if (healAmt > 0) {
+            runState->potions.erase(it);
+            runState->player->heal(healAmt);
+            return !runState->player->isDead();
+        }
+    }
+    return false;
 }
 
 // ==========================================

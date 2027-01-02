@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x8E07BA3F85B34C19",
+  "schema_hash": "0xA34E672878C9C6F6",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -154,7 +154,8 @@
     "CORRUPTION": 38,
     "DOUBLE_TAP": 39,
     "GAIN_STRENGTH": 40,
-    "NO_BLOCK": 41
+    "NO_BLOCK": 41,
+    "DUPLICATION": 42
   },
   "relics": {
     "CUSTOM_VAJRA": 1,
@@ -212,7 +213,19 @@
     "SPEED_POTION": 18,
     "LIQUID_BRONZE": 19,
     "ESSENCE_OF_STEEL": 20,
-    "REGEN_POTION": 21
+    "REGEN_POTION": 21,
+    "ELIXIR": 22,
+    "ATTACK_POTION": 23,
+    "SKILL_POTION": 24,
+    "POWER_POTION": 25,
+    "COLORLESS_POTION": 26,
+    "DUPLICATION_POTION": 27,
+    "GAMBLERS_BREW": 28,
+    "LIQUID_MEMORIES": 29,
+    "SNECKO_OIL": 30,
+    "FAIRY_POTION": 31,
+    "SMOKE_BOMB": 32,
+    "ENTROPIC_BREW": 33
   },
   "monsters": {
     "JAW_WORM": 1,

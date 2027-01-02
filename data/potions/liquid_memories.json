@@ -1,0 +1,9 @@
+{
+  "num_id": 29,
+  "id": "LIQUID_MEMORIES",
+  "name": "liquid_memories",
+  "rarity": "UNCOMMON",
+  "pool": "SHARED",
+  "target": "NONE",
+  "params": { "cards": 1 }
+}

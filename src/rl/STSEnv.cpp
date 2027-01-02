@@ -59,7 +59,7 @@ bool STSEnv::tickUntilDecision() {
     int ticks = 0;
     while (ticks++ < MAX_TICKS) {
         if (!engine_->combatState) return true;
-        if (engine_->combatState->isPlayerDead || engine_->combatState->isMonsterDead) return true;
+        if (engine_->combatState->isPlayerDead || engine_->combatState->isMonsterDead || engine_->combatState->isPlayerEscaped) return true;
         if (flow_->getCurrentPhase() == BattlePhase::BATTLE_END) return true;
 
         if (flow_->getCurrentPhase() == BattlePhase::PLAYER_ACTION &&
@@ -74,7 +74,7 @@ bool STSEnv::tickUntilDecision() {
 
 bool STSEnv::isBattleOver() const {
     if (!engine_->combatState) return true;
-    if (engine_->combatState->isPlayerDead || engine_->combatState->isMonsterDead) return true;
+    if (engine_->combatState->isPlayerDead || engine_->combatState->isMonsterDead || engine_->combatState->isPlayerEscaped) return true;
     if (flow_->getCurrentPhase() == BattlePhase::BATTLE_END) return true;
     return false;
 }

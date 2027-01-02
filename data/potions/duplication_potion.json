@@ -1,0 +1,9 @@
+{
+  "num_id": 27,
+  "id": "DUPLICATION_POTION",
+  "name": "duplication_potion",
+  "rarity": "UNCOMMON",
+  "pool": "SHARED",
+  "target": "SELF",
+  "params": { "amount": 1 }
+}

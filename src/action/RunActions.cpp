@@ -105,8 +105,7 @@ int RunActions::loseHpOutOfCombat(GameEngine& engine, int amount) {
     if (amount <= 0) return 0;
     auto& run = *engine.runState;
     int actual = run.player->loseHp(amount);
-    if (run.player->current_hp <= 0) {
-        // 未来接入蜥蜴尾巴/瓶中精灵时，在此先判复活再置 RUN_OVER
+    if (run.player->current_hp <= 0 && !engine.tryRevivePlayer()) {
         clearTransientContexts(run);
         run.phase = RunPhase::RUN_OVER;
         run.isVictory = false;

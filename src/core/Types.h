@@ -227,7 +227,9 @@ enum class SelectionPurpose {
     PUT_ON_TOP_OF_DRAW,         // 选一张放到抽牌堆顶 (如: 头槌、战吼)
     DUPLICATE_TO_HAND,          // 选一张复制进手牌 (如: 双持)
     PUT_ON_BOTTOM_OF_DRAW_FREE, // 选牌放抽牌堆底并设 freeToPlayOnce (如: 预谋)
-    ADD_DISCOVERY_TO_HAND       // 3 选 1 临时牌进手牌并本回合 0 费 (如: 发现)
+    ADD_DISCOVERY_TO_HAND,      // 3 选 1 临时牌进手牌并本回合 0 费 (如: 发现、攻击/技能/能力/无色药水)
+    DISCARD_AND_DRAW,           // 弃任意张手牌并抽等量牌 (如: 赌徒特酿)
+    MOVE_TO_HAND_FREE           // 选牌移入手牌并本回合 0 费 (如: 液态记忆)
 };
 
 // ==========================================

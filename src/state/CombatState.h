@@ -36,6 +36,7 @@ public:
     int cardsPlayedThisTurn = 0;
     int playerHpLossCount = 0;
     bool isPlayerDead = false;
+    bool isPlayerEscaped = false;
     bool isMonsterDead = false;
     bool hasKilledMonster = false;
 

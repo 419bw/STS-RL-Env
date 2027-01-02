@@ -1,0 +1,9 @@
+{
+  "num_id": 26,
+  "id": "COLORLESS_POTION",
+  "name": "colorless_potion",
+  "rarity": "COMMON",
+  "pool": "SHARED",
+  "target": "NONE",
+  "params": { "copies": 1 }
+}

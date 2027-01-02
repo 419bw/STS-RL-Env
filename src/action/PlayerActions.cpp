@@ -154,6 +154,9 @@ void PlayerActions::chooseCards(GameEngine& engine, CombatFlow& flow, const std:
 
     // ★ 批量路由：遍历 AI 选出的所有牌，倒序推入队列！
     // 为什么要倒序推入？因为 push_front 是插在队头，倒序插才能保证原本的先后顺序！
+    if (ctx.purpose == SelectionPurpose::DISCARD_AND_DRAW && chosenCount > 0) {
+        engine.actionManager.addActionToFront(std::make_unique<DrawCardsAction>(chosenCount));
+    }
     for (auto it = choiceIndices.rbegin(); it != choiceIndices.rend(); ++it) {
         auto selectedCard = ctx.choices[*it];
 
@@ -165,6 +168,7 @@ void PlayerActions::chooseCards(GameEngine& engine, CombatFlow& flow, const std:
                 engine.actionManager.addActionToFront(std::make_unique<MoveCardToHandAction>(selectedCard));
                 break;
             case SelectionPurpose::DISCARD_FROM_HAND:
+            case SelectionPurpose::DISCARD_AND_DRAW:
                 engine.actionManager.addActionToFront(std::make_unique<SpecificCardDiscardAction>(selectedCard));
                 break;
             case SelectionPurpose::UPGRADE_IN_HAND:
@@ -190,6 +194,10 @@ void PlayerActions::chooseCards(GameEngine& engine, CombatFlow& flow, const std:
                 selectedCard->setCostForTurn(0);
                 engine.actionManager.addActionToFront(std::make_unique<MakeTempCardAction>(
                     selectedCard, PileType::HAND, 1));
+                break;
+            case SelectionPurpose::MOVE_TO_HAND_FREE:
+                selectedCard->setCostForTurn(0);
+                engine.actionManager.addActionToFront(std::make_unique<MoveCardToHandAction>(selectedCard));
                 break;
         }
     }
@@ -245,6 +253,11 @@ bool PlayerActions::usePotion(GameEngine& engine, CombatFlow& flow, std::shared_
     auto it = std::find(engine.runState->potions.begin(), engine.runState->potions.end(), potion);
     if (it == engine.runState->potions.end()) {
         STS_LOG(state, "[警告] 未找到该药水！\n");
+        return false;
+    }
+
+    if (!potion->canUse(engine)) {
+        STS_LOG(state, "[警告] 当前无法使用该药水: " << potion->id << "\n");
         return false;
     }
 

@@ -29,7 +29,19 @@ enum class PotionId : uint16_t {
     LIQUID_BRONZE = 19,
     ESSENCE_OF_STEEL = 20,
     REGEN_POTION = 21,
-    COUNT = 22,
+    ELIXIR = 22,
+    ATTACK_POTION = 23,
+    SKILL_POTION = 24,
+    POWER_POTION = 25,
+    COLORLESS_POTION = 26,
+    DUPLICATION_POTION = 27,
+    GAMBLERS_BREW = 28,
+    LIQUID_MEMORIES = 29,
+    SNECKO_OIL = 30,
+    FAIRY_POTION = 31,
+    SMOKE_BOMB = 32,
+    ENTROPIC_BREW = 33,
+    COUNT = 34,
 };
 
 struct PotionDef {
@@ -41,7 +53,7 @@ struct PotionDef {
     PotionTarget target = PotionTarget::SELF;
 };
 
-inline constexpr size_t kMaxPotionNumId = 21;
+inline constexpr size_t kMaxPotionNumId = 33;
 inline constexpr PotionDef kPotionDefs[kMaxPotionNumId + 1] = {
     {false, PotionId::NONE, "", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
     {true, PotionId::STRENGTH_POTION, "strength_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::SELF},
@@ -65,6 +77,18 @@ inline constexpr PotionDef kPotionDefs[kMaxPotionNumId + 1] = {
     {true, PotionId::LIQUID_BRONZE, "liquid_bronze", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::SELF},
     {true, PotionId::ESSENCE_OF_STEEL, "essence_of_steel", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::SELF},
     {true, PotionId::REGEN_POTION, "regen_potion", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::ELIXIR, "elixir", PotionRarity::UNCOMMON, ContentPool::RED, PotionTarget::NONE},
+    {true, PotionId::ATTACK_POTION, "attack_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::NONE},
+    {true, PotionId::SKILL_POTION, "skill_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::NONE},
+    {true, PotionId::POWER_POTION, "power_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::NONE},
+    {true, PotionId::COLORLESS_POTION, "colorless_potion", PotionRarity::COMMON, ContentPool::SHARED, PotionTarget::NONE},
+    {true, PotionId::DUPLICATION_POTION, "duplication_potion", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::GAMBLERS_BREW, "gamblers_brew", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::NONE},
+    {true, PotionId::LIQUID_MEMORIES, "liquid_memories", PotionRarity::UNCOMMON, ContentPool::SHARED, PotionTarget::NONE},
+    {true, PotionId::SNECKO_OIL, "snecko_oil", PotionRarity::RARE, ContentPool::SHARED, PotionTarget::NONE},
+    {true, PotionId::FAIRY_POTION, "fairy_potion", PotionRarity::RARE, ContentPool::SHARED, PotionTarget::SELF},
+    {true, PotionId::SMOKE_BOMB, "smoke_bomb", PotionRarity::RARE, ContentPool::SHARED, PotionTarget::NONE},
+    {true, PotionId::ENTROPIC_BREW, "entropic_brew", PotionRarity::RARE, ContentPool::SHARED, PotionTarget::NONE},
 };
 
 inline const PotionDef& getPotionDef(PotionId id) {
@@ -172,3 +196,43 @@ struct RegenPotionParams {
     int regen = 5;
 };
 inline constexpr RegenPotionParams kRegenPotionParams{};
+
+struct AttackPotionParams {
+    int copies = 1;
+};
+inline constexpr AttackPotionParams kAttackPotionParams{};
+
+struct SkillPotionParams {
+    int copies = 1;
+};
+inline constexpr SkillPotionParams kSkillPotionParams{};
+
+struct PowerPotionParams {
+    int copies = 1;
+};
+inline constexpr PowerPotionParams kPowerPotionParams{};
+
+struct ColorlessPotionParams {
+    int copies = 1;
+};
+inline constexpr ColorlessPotionParams kColorlessPotionParams{};
+
+struct DuplicationPotionParams {
+    int amount = 1;
+};
+inline constexpr DuplicationPotionParams kDuplicationPotionParams{};
+
+struct LiquidMemoriesParams {
+    int cards = 1;
+};
+inline constexpr LiquidMemoriesParams kLiquidMemoriesParams{};
+
+struct SneckoOilParams {
+    int draw = 5;
+};
+inline constexpr SneckoOilParams kSneckoOilParams{};
+
+struct FairyPotionParams {
+    int percent = 30;
+};
+inline constexpr FairyPotionParams kFairyPotionParams{};

@@ -49,7 +49,8 @@ enum class PowerId : uint16_t {
     DOUBLE_TAP = 39,
     GAIN_STRENGTH = 40,
     NO_BLOCK = 41,
-    COUNT = 42,
+    DUPLICATION = 42,
+    COUNT = 43,
 };
 
 struct PowerDef {
@@ -59,7 +60,7 @@ struct PowerDef {
     PowerType type = PowerType::BUFF;
 };
 
-inline constexpr size_t kMaxPowerNumId = 41;
+inline constexpr size_t kMaxPowerNumId = 42;
 inline constexpr PowerDef kPowerDefs[kMaxPowerNumId + 1] = {
     {false, PowerId::NONE, "", PowerType::BUFF},
     {true, PowerId::VULNERABLE, "易伤", PowerType::DEBUFF},
@@ -103,6 +104,7 @@ inline constexpr PowerDef kPowerDefs[kMaxPowerNumId + 1] = {
     {true, PowerId::DOUBLE_TAP, "双发", PowerType::BUFF},
     {true, PowerId::GAIN_STRENGTH, "镣铐", PowerType::DEBUFF},
     {true, PowerId::NO_BLOCK, "无法格挡", PowerType::DEBUFF},
+    {true, PowerId::DUPLICATION, "复制", PowerType::BUFF},
 };
 
 inline const PowerDef& getPowerDef(PowerId id) {

@@ -236,7 +236,8 @@ void RunFlow::finalizeCombat(GameEngine& engine) {
 
     auto& run = *engine.runState;
     bool playerDead = engine.combatState->isPlayerDead;
-    bool earnedReward = engine.combatState->hasKilledMonster;
+    bool playerEscaped = engine.combatState->isPlayerEscaped;
+    bool earnedReward = engine.combatState->hasKilledMonster && !playerEscaped;
     bool wasBoss = (run.currentMapY == kBossLayer);
     bool wasElite = (run.currentNodeType == NodeType::ELITE);
 
@@ -248,7 +249,7 @@ void RunFlow::finalizeCombat(GameEngine& engine) {
         RunActions::clearTransientContexts(run);
         run.phase = RunPhase::RUN_OVER;
         run.isVictory = false;
-    } else if (wasBoss) {
+    } else if (wasBoss && !playerEscaped) {
         RunActions::clearTransientContexts(run);
         run.phase = RunPhase::RUN_OVER;
         run.isVictory = true;
