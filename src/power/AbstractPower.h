@@ -43,7 +43,7 @@ public:
     // ==========================================
     
     // Owner 访问
-    std::shared_ptr<Character> getOwner() const { return owner; }
+    std::shared_ptr<Character> getOwner() const { return owner.lock(); }
     
     // Amount 访问
     int getAmount() const { return amount; }
@@ -163,7 +163,7 @@ protected:
     bool justApplied;
     
     // 拥有者引用
-    std::shared_ptr<Character> owner;
+    std::weak_ptr<Character> owner;
     
     // 允许 Character 访问 owner 进行设置
     friend class Character;

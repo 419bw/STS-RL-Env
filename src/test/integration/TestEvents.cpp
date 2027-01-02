@@ -817,16 +817,16 @@ TEST_CASE("Special one-time events, Pain, WarpedTongs, and face relics", "[run][
         REQUIRE(rFace.player->max_hp == maxHpBefore + 1);
 
         // NlothsMask 只吞掉下一个非 Boss 宝箱的遗物，保留金币并耗尽 counter = -2
-        rFace.treasureCtx = TreasureContext{ChestSize::MEDIUM, false, 45, RelicId::TORII};
+        rFace.treasureCtx = TreasureContext{ChestSize::MEDIUM, false, 45, RelicRarity::COMMON};
         rFace.phase = RunPhase::TREASURE;
         REQUIRE(RunActions::openChest(eTrade));
         REQUIRE(rFace.rewardCtx->gold == 45);
         REQUIRE(rFace.rewardCtx->relic == RelicId::NONE);
         REQUIRE(RunActions::leaveReward(eTrade));
-        rFace.treasureCtx = TreasureContext{ChestSize::MEDIUM, false, 30, RelicId::TORII};
+        rFace.treasureCtx = TreasureContext{ChestSize::MEDIUM, false, 30, RelicRarity::COMMON};
         rFace.phase = RunPhase::TREASURE;
         REQUIRE(RunActions::openChest(eTrade));
-        REQUIRE(rFace.rewardCtx->relic == RelicId::TORII);
+        REQUIRE(rFace.rewardCtx->relic != RelicId::NONE);
         REQUIRE(RunActions::leaveReward(eTrade));
 
         // SsserpentHead 进真正的 UNKNOWN 事件房时 +50 金币

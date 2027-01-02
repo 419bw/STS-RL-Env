@@ -8,7 +8,7 @@ public:
     explicit CorruptionPower(int amount) : AbstractPower(PowerId::CORRUPTION, amount) {}
 
     void onQuery(CardCostQuery& query) override {
-        if (query.player == owner.get()
+        if (query.player == getOwner().get()
             && query.card->type == CardType::SKILL
             && query.card->cost != -1) {
             query.cost = 0;
@@ -16,7 +16,7 @@ public:
     }
 
     void onQuery(CardExhaustQuery& query) override {
-        if (query.player == owner.get() && query.card->type == CardType::SKILL) {
+        if (query.player == getOwner().get() && query.card->type == CardType::SKILL) {
             query.exhaust = true;
         }
     }

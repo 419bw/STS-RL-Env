@@ -57,7 +57,7 @@ struct TreasureContext {
     ChestSize chestSize = ChestSize::SMALL;
     bool opened = false;
     int gold = 0;
-    RelicId relic = RelicId::NONE;
+    RelicRarity relicTier = RelicRarity::COMMON;
 };
 
 struct ShopCardSlot {

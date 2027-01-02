@@ -6,7 +6,7 @@ public:
     explicit BarricadePower(int amount) : AbstractPower(PowerId::BARRICADE, amount) {}
 
     void onQuery(BlockDecayQuery& query) override {
-        if (query.target == owner.get()) {
+        if (query.target == getOwner().get()) {
             query.nextBlock = query.currentBlock;
         }
     }

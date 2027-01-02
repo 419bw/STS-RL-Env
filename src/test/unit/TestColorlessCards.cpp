@@ -27,7 +27,10 @@ TEST_CASE("All 20 uncommon colorless cards exist and healing cards stay out of c
     for (int i = 0; i < 200; ++i) {
         CardId cid = RewardSystem::rollRandomCombatCard(rng, CardColor::COLORLESS);
         REQUIRE(cid != CardId::UNKNOWN);
-        REQUIRE((getCardDef(cid).base.flags & CARD_FLAG_HEALING) == 0);
+        const CardDef& def = getCardDef(cid);
+        REQUIRE((def.base.flags & CARD_FLAG_HEALING) == 0);
+        REQUIRE(def.type != CardType::STATUS);
+        REQUIRE(def.type != CardType::CURSE);
     }
 }
 

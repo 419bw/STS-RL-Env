@@ -400,9 +400,19 @@ TEST_CASE("Reward, Rest, Treasure, and Shop enforce economy and returnPhase cont
         flow.startNewRun(engine, 123, 0, CharacterId::IRONCLAD);
         auto& run = *engine.runState;
 
+        // 进房或跳过不开箱不消耗遗物池；开箱时才抽并记入 seenRelics
+        auto seenBefore = run.seenRelics;
         run.treasureCtx = RewardSystem::buildTreasure(run);
         run.phase = RunPhase::TREASURE;
+        REQUIRE(run.seenRelics == seenBefore);
+        REQUIRE(RunActions::leaveTreasure(engine));
+        REQUIRE(run.seenRelics == seenBefore);
+
+        run.treasureCtx = RewardSystem::buildTreasure(run);
+        run.phase = RunPhase::TREASURE;
+        REQUIRE(run.seenRelics == seenBefore);
         REQUIRE(RunActions::openChest(engine));
+        REQUIRE(run.seenRelics != seenBefore);
         REQUIRE_FALSE(run.treasureCtx.has_value());
         REQUIRE(run.phase == RunPhase::REWARD);
         REQUIRE(run.rewardCtx.has_value());

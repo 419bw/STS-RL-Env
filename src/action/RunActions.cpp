@@ -235,7 +235,7 @@ bool RunActions::openChest(GameEngine& engine) {
 
     RewardContext rCtx;
     rCtx.gold = tCtx.gold;
-    rCtx.relic = tCtx.relic;
+    rCtx.relic = RewardSystem::pickUnownedRelic(run, tCtx.relicTier, {}, run.rng.treasureRng);
     rCtx.cardClaimed = true;
     run.player->forEachRelic([&rCtx](const auto& relic) {
         relic->onChestOpenAfter(rCtx);

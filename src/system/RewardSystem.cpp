@@ -267,7 +267,7 @@ TreasureContext buildTreasure(RunState& run) {
     } else if (relicRoll < commonChance + uncommonChance) {
         tier = RelicRarity::UNCOMMON;
     }
-    ctx.relic = pickUnownedRelic(run, tier, {}, rng);
+    ctx.relicTier = tier;
 
     if (std::uniform_int_distribution<int>(0, 99)(rng) < goldChance) {
         int lo = static_cast<int>(std::round(baseGold * (1.0f - econ.chestGoldVariance)));
@@ -384,6 +384,7 @@ CardId rollRandomCombatCard(RngEngine& rng,
         const CardDef& d = kCardDefs[i];
         if (!d.valid || d.color != color) continue;
         if (type && d.type != *type) continue;
+        if (d.type == CardType::STATUS || d.type == CardType::CURSE) continue;
         if (d.rarity != CardRarity::COMMON
             && d.rarity != CardRarity::UNCOMMON
             && d.rarity != CardRarity::RARE) {

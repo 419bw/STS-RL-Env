@@ -9,7 +9,7 @@ public:
     explicit NoDrawPower(int amount) : AbstractPower(PowerId::NO_DRAW, amount) {}
 
     void onQuery(CanDrawQuery& query) override {
-        if (query.player == owner.get()) {
+        if (query.player == getOwner().get()) {
             query.canDraw = false;
         }
     }
