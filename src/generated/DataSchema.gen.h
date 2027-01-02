@@ -2,4 +2,4 @@
 #pragma once
 #include <cstdint>
 
-inline constexpr uint64_t kDataSchemaHash = 0x7C64EE3B089A189FULL;
+inline constexpr uint64_t kDataSchemaHash = 0x8E07BA3F85B34C19ULL;

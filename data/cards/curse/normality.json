@@ -1,0 +1,10 @@
+{
+  "num_id": 111,
+  "id": "NORMALITY",
+  "name": "凡庸",
+  "color": "CURSE",
+  "rarity": "CURSE",
+  "type": "CURSE",
+  "target": "NONE",
+  "base": { "cost": -2, "flags": ["UNPLAYABLE"] }
+}

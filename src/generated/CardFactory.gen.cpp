@@ -110,6 +110,8 @@ std::shared_ptr<AbstractCard> makeCard_PURITY();
 std::shared_ptr<AbstractCard> makeCard_ENLIGHTENMENT();
 std::shared_ptr<AbstractCard> makeCard_FORETHOUGHT();
 std::shared_ptr<AbstractCard> makeCard_DISCOVERY();
+std::shared_ptr<AbstractCard> makeCard_NORMALITY();
+std::shared_ptr<AbstractCard> makeCard_WRITHE();
 
 std::shared_ptr<AbstractCard> createCard(CardId id) {
     switch (id) {
@@ -222,6 +224,8 @@ std::shared_ptr<AbstractCard> createCard(CardId id) {
         case CardId::ENLIGHTENMENT: return makeCard_ENLIGHTENMENT();
         case CardId::FORETHOUGHT: return makeCard_FORETHOUGHT();
         case CardId::DISCOVERY: return makeCard_DISCOVERY();
+        case CardId::NORMALITY: return makeCard_NORMALITY();
+        case CardId::WRITHE: return makeCard_WRITHE();
         default: return nullptr;
     }
 }

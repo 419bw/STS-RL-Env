@@ -91,6 +91,8 @@ public:
     virtual void use(GameEngine& engine, std::shared_ptr<Character> target) = 0;
     // 回合末仍在手牌中的自触发效果，先于虚无消耗与金字塔弃牌判定执行
     virtual void onEndOfTurnInHand(GameEngine&, const std::shared_ptr<AbstractCard>&) {}
+    // 其他牌判定能否打出时自身仍在手牌中的拦截（如凡庸限制每回合最多 3 张）
+    virtual bool canPlayOtherCardInHand(GameEngine&, const AbstractCard&) const { return true; }
     // 其他牌打出时自身仍在手牌中的被动触发（如疼痛扣血）
     virtual void onOtherCardPlayedInHand(GameEngine&, const std::shared_ptr<AbstractCard>&) {}
     // 被消耗时触发（如哨卫回费）

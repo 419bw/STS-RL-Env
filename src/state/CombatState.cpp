@@ -77,6 +77,7 @@ void CombatState::cleanup(GameEngine& engine) {
     isMonsterDead = false;
     hasKilledMonster = false;
     turnCount = 0;
+    cardsPlayedThisTurn = 0;
     isPlayerTurn = false;
 }
 

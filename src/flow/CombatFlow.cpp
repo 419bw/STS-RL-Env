@@ -106,6 +106,7 @@ void CombatFlow::tick(GameEngine& engine) {
 
         case BattlePhase::PLAYER_TURN_START:
             state.isPlayerTurn = true;
+            state.cardsPlayedThisTurn = 0;
             state.currentPhase = StatePhase::PLAYING_CARD;
             STS_LOG(state, "\n=== [PHASE] 玩家回合开始 ===\n");
 

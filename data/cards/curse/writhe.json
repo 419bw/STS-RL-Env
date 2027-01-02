@@ -1,0 +1,10 @@
+{
+  "num_id": 112,
+  "id": "WRITHE",
+  "name": "苦恼",
+  "color": "CURSE",
+  "rarity": "CURSE",
+  "type": "CURSE",
+  "target": "NONE",
+  "base": { "cost": -2, "flags": ["UNPLAYABLE", "INNATE"] }
+}

@@ -1,5 +1,5 @@
 {
-  "schema_hash": "0x7C64EE3B089A189F",
+  "schema_hash": "0x8E07BA3F85B34C19",
   "cards": {
     "STRIKE": 1,
     "DEFEND": 2,
@@ -109,7 +109,9 @@
     "PURITY": 107,
     "ENLIGHTENMENT": 108,
     "FORETHOUGHT": 109,
-    "DISCOVERY": 110
+    "DISCOVERY": 110,
+    "NORMALITY": 111,
+    "WRITHE": 112
   },
   "powers": {
     "VULNERABLE": 1,

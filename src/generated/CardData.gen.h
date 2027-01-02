@@ -116,7 +116,9 @@ enum class CardId : uint16_t {
     ENLIGHTENMENT = 108,
     FORETHOUGHT = 109,
     DISCOVERY = 110,
-    COUNT = 111,
+    NORMALITY = 111,
+    WRITHE = 112,
+    COUNT = 113,
 };
 
 enum CardFlag : uint16_t {
@@ -150,7 +152,7 @@ struct CardDef {
     CardStats upgraded{};
 };
 
-inline constexpr size_t kMaxCardNumId = 110;
+inline constexpr size_t kMaxCardNumId = 112;
 inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {false, CardId::UNKNOWN, "", CardColor::RED, CardRarity::COMMON, CardType::ATTACK, CardTarget::ENEMY, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::STRIKE, "Strike", CardColor::RED, CardRarity::BASIC, CardType::ATTACK, CardTarget::ENEMY, {1, 6, 0, 0, CARD_FLAG_STRIKE}, {1, 9, 0, 0, CARD_FLAG_STRIKE}},
@@ -263,6 +265,8 @@ inline constexpr CardDef kCardDefs[kMaxCardNumId + 1] = {
     {true, CardId::ENLIGHTENMENT, "开悟", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::FORETHOUGHT, "预谋", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::NONE, {0, 0, 0, 0, CARD_FLAG_NONE}, {0, 0, 0, 0, CARD_FLAG_NONE}},
     {true, CardId::DISCOVERY, "发现", CardColor::COLORLESS, CardRarity::UNCOMMON, CardType::SKILL, CardTarget::SELF, {1, 0, 0, 0, CARD_FLAG_EXHAUST}, {1, 0, 0, 0, CARD_FLAG_NONE}},
+    {true, CardId::NORMALITY, "凡庸", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_UNPLAYABLE}},
+    {true, CardId::WRITHE, "苦恼", CardColor::CURSE, CardRarity::CURSE, CardType::CURSE, CardTarget::NONE, {-2, 0, 0, 0, CARD_FLAG_INNATE | CARD_FLAG_UNPLAYABLE}, {-2, 0, 0, 0, CARD_FLAG_INNATE | CARD_FLAG_UNPLAYABLE}},
 };
 
 inline const CardDef& getCardDef(CardId id) {

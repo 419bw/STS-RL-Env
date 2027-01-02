@@ -40,7 +40,15 @@ bool canPlayCard(GameEngine& engine,
     }
     CanPlayCardQuery query{engine.combatState->player.get(), card.get(), target.get(), true};
     engine.combatState->player->processQuery(query);
-    return query.canPlay;
+    if (!query.canPlay) {
+        return false;
+    }
+    for (const auto& hc : engine.combatState->hand) {
+        if (hc && hc.get() != card.get() && !hc->canPlayOtherCardInHand(engine, *card)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 PlayCardAction::PlayCardAction(std::shared_ptr<AbstractCard> c,
@@ -71,6 +79,7 @@ bool PlayCardAction::update(GameEngine& engine) {
 
     // 整体插到队头并保持内部 FIFO 顺序，防止外层善后或后续排队动作抢先执行
     engine.actionManager.runAsFrontBatch([&]() {
+        combat.cardsPlayedThisTurn++;
         engine.eventBus.publish(EventType::ON_CARD_PLAYING, engine, card.get());
         card->use(engine, target);
         CardPlayedContext playedCtx{card.get(), target, options.afterPlay, rawEnergyOnUse, 0};
